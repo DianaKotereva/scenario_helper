@@ -71,6 +71,9 @@ class EntityRecord:
     source_ids: Optional[List[int]] = None
     actions_by_chapter: Optional[List[ActionByChapter]] = None
     metadata: Dict[str, Any] = field(default_factory=dict)
+    profile_summary: str = ""
+    profile_version: int = 0
+    profile_source_ids: List[int] = field(default_factory=list)
 
 
 @dataclass(slots=True)
@@ -94,3 +97,6 @@ class EntityChapterIndexRecord:
     aliases: List[str]
     mentions_count: int
     metadata: Dict[str, Any] = field(default_factory=dict)
+    profile_summary: str = ""
+    profile_version: int = 0
+    profile_source_ids: List[int] = field(default_factory=list)

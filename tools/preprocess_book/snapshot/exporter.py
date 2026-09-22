@@ -500,6 +500,8 @@ def _extract_merged_entities_and_relations(
             "chapter_ids": chapter_ids,
             "alt_names": sorted(_strip_cluster_suffix(v) for v in (node.alt_names or []) if str(v).strip()),
         }
+        if getattr(node, "profile_summary", "") and getattr(node, "cluster_id", None):
+            entity_payload["cluster_id"] = node.cluster_id
         entity_id = _stable_id("merged_ent", entity_payload)
         alt_names = sorted(
             {
@@ -523,7 +525,11 @@ def _extract_merged_entities_and_relations(
                 source_ids=list(chapter_ids),
                 actions_by_chapter=actions_by_chapter,
                 record_type="merged",
-                metadata={"mentions_count": mentions_count, "origin": "merged_graph"},
+                metadata={"mentions_count": mentions_count, "origin": "merged_graph",
+                          "cluster_id": getattr(node, "cluster_id", None)},
+                profile_summary=getattr(node, "profile_summary", ""),
+                profile_version=getattr(node, "profile_version", 0),
+                profile_source_ids=list(getattr(node, "profile_source_ids", [])),
             )
         )
         entity_index.append(
@@ -533,7 +539,10 @@ def _extract_merged_entities_and_relations(
                 chapters=chapter_ids,
                 aliases=alt_names,
                 mentions_count=mentions_count,
-                metadata={"origin": "merged_graph"},
+                metadata={"origin": "merged_graph", "cluster_id": getattr(node, "cluster_id", None)},
+                profile_summary=getattr(node, "profile_summary", ""),
+                profile_version=getattr(node, "profile_version", 0),
+                profile_source_ids=list(getattr(node, "profile_source_ids", [])),
             )
         )
 
@@ -663,6 +672,11 @@ def export_snapshot(
 
     entities_rows = [asdict(v) for v in raw_entities] + [asdict(v) for v in merged_entities]
     relations_rows = [asdict(v) for v in raw_relations] + [asdict(v) for v in merged_relations]
+
+    # Profile/pair-summary consumers use the merged-only files. Keep these
+    # alongside the canonical mixed snapshots instead of leaving stale files.
+    _write_jsonl(output_dir / "entities_merged.jsonl", [asdict(v) for v in merged_entities])
+    _write_jsonl(output_dir / "relations_merged.jsonl", [asdict(v) for v in merged_relations])
 
     counts = {
         "chapters": _write_jsonl(output_dir / SNAPSHOT_FILENAMES["chapters"], [asdict(v) for v in chapters]),

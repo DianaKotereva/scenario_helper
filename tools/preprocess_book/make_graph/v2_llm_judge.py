@@ -42,6 +42,10 @@ class LLMJudge:
             classification=cluster.classification,
             alt_names=list(cluster.alt_names),
             actions=actions,
+            cluster_id=cluster.cluster_id,
+            profile_summary=getattr(cluster, "profile_summary", ""),
+            profile_version=getattr(cluster, "profile_version", 0),
+            profile_source_ids=list(getattr(cluster, "profile_source_ids", [])),
         )
 
     @staticmethod

@@ -109,7 +109,7 @@ def _filter_payload_to_source_ids(payload: Dict[str, Any], allowed: set[int]) ->
     }
 
 
-def _load_results_from_batch_payloads(results_dir: Path, max_files: int | None = None) -> List[dict]:
+def _load_results_from_batch_payloads(results_dir: Path, max_files: int | None = None, include_empty: bool = False) -> List[dict]:
     items: List[dict] = []
     batch_files = _iter_batch_files(results_dir)
     if not batch_files:
@@ -133,12 +133,16 @@ def _load_results_from_batch_payloads(results_dir: Path, max_files: int | None =
         try:
             payload_raw = json.loads(path.read_text(encoding="utf-8"))
         except Exception:
+            if include_empty:
+                raise
             continue
         if not isinstance(payload_raw, dict):
+            if include_empty:
+                raise ValueError(f"Invalid extraction object: {path}")
             continue
 
         payload = _filter_payload_to_source_ids(payload_raw, allowed)
-        if not payload.get("nodes") and not payload.get("relations"):
+        if not include_empty and not payload.get("nodes") and not payload.get("relations"):
             continue
         payload["_source_id"] = tuple(sorted(allowed))
         payload["_filename"] = path.name
@@ -151,9 +155,10 @@ def load_results(
     results_dir: Path,
     max_files: int | None = None,
     prefer_batch_payloads: bool = True,
+    include_empty: bool = False,
 ) -> List[dict]:
     if prefer_batch_payloads:
-        batch_items = _load_results_from_batch_payloads(results_dir, max_files=max_files)
+        batch_items = _load_results_from_batch_payloads(results_dir, max_files=max_files, include_empty=include_empty)
         if batch_items:
             return batch_items
 

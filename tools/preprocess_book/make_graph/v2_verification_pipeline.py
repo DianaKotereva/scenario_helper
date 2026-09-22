@@ -1,12 +1,18 @@
 ﻿from __future__ import annotations
 
 import asyncio
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict
+import json
 import logging
 import os
 import re
 from difflib import SequenceMatcher
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import TYPE_CHECKING, Dict, List, Tuple
+
+if TYPE_CHECKING:
+    from tools.preprocess_book.services.entity_profiles import EntityProfileService
 
 from src.utils.graph_search import Action, AllBookNodes, BookGraph, BookNode
 from tools.preprocess_book.make_graph.v2_candidate_selector import (
@@ -129,6 +135,8 @@ class VerificationPipelineV2:
         repair_exact_name_only: bool = True,
         verification_last_n: int = V2_VERIFICATION_LAST_N,
         verification_snippets_top_k: int = 5,
+        summary_interval: int = 0,
+        profile_service: EntityProfileService | None = None,
     ):
         self.results_dir = results_dir
         self.output_path = output_path
@@ -167,6 +175,18 @@ class VerificationPipelineV2:
             verification_snippets_top_k=self.verification_snippets_top_k,
         )
         self._judge_semaphore = asyncio.Semaphore(self.judge_concurrency)
+        self.summary_interval = int(summary_interval)
+        if self.summary_interval < 0:
+            raise ValueError("summary_interval must be nonnegative")
+        self._completed_profile_sources: set[int] = set()
+        self.profile_service = profile_service
+        if self.summary_interval and self.profile_service is None:
+            from tools.preprocess_book.services.entity_profiles import EntityProfileService
+            from tools.preprocess_book.utils.llm_factory import create_llm
+            self.profile_service = EntityProfileService(
+                create_llm(llm_type=llm_type), self._judge_semaphore,
+                self.logs_path.with_name(f"{self.logs_path.stem}.profiles.jsonl"),
+            )
         self.dropped_relations_log_path = self.logs_path.with_name(
             f"{self.logs_path.stem}.dropped_relations.jsonl"
         )
@@ -625,6 +645,8 @@ class VerificationPipelineV2:
         passed_generic_guard = self._passes_generic_guard(event, cluster, cand)
         return {
             "candidate_cluster_id": cand.cluster_id,
+            "profile_version": getattr(cluster, "profile_version", 0),
+            "profile_source_ids": list(getattr(cluster, "profile_source_ids", [])),
             "candidate_canonical_name": cluster.canonical_name,
             "candidate_score": {
                 "total": cand.total_score,
@@ -1014,6 +1036,8 @@ class VerificationPipelineV2:
             iterations = iteration
             merges = await self._repair_iteration_async(iteration)
             total_merges += merges
+            if merges and self.summary_interval:
+                await self._update_profiles(f"repair_{iteration}")
             if merges == 0:
                 break
         return total_merges, iterations
@@ -1048,6 +1072,10 @@ class VerificationPipelineV2:
                 classification=cluster.classification,
                 alt_names=list(cluster.alt_names),
                 actions=[Action(action=a, source_id=sid) for a, sid in cluster.actions],
+                cluster_id=cluster.cluster_id,
+                profile_summary=cluster.profile_summary,
+                profile_version=cluster.profile_version,
+                profile_source_ids=list(cluster.profile_source_ids),
             )
             node_key = _unique_key_for_canonical(node.main_name, cluster.cluster_id)
             cluster_to_node_key[cluster.cluster_id] = node_key
@@ -1076,8 +1104,49 @@ class VerificationPipelineV2:
         )
         return BookGraph(nodes=all_nodes, relationships=rel_graph)
 
+    async def _update_profiles(self, reason: str) -> None:
+        clusters = self.cluster_manager.get_active_clusters()
+        characters = [c for c in clusters.values() if c.classification == "персонаж"]
+        updated = await asyncio.gather(*[
+            self.profile_service.update(c, self._completed_profile_sources)
+            for c in characters
+        ])
+        checkpoint = self.logs_path.parent / "profile_checkpoints" / (
+            f"{len(self._completed_profile_sources):04d}_{reason}.json"
+        )
+        checkpoint.parent.mkdir(parents=True, exist_ok=True)
+        checkpoint.write_text(json.dumps({
+            "completed_source_ids": sorted(self._completed_profile_sources),
+            "clusters": {key: asdict(c) for key, c in clusters.items()},
+        }, ensure_ascii=False, indent=2), encoding="utf-8")
+        append_jsonl(self.logs_path, {"stage": "profile_update", "reason": reason,
+                     "completed_source_ids": sorted(self._completed_profile_sources),
+                     "updated": sum(updated), "checkpoint": str(checkpoint)})
+
+    def _validate_profile_boundaries(self, results: List[dict]) -> None:
+        """Do not split chapter-aggregated aliases without source provenance."""
+        if not results:
+            raise ValueError("No extraction batches available for character profiles")
+        seen: set[int] = set()
+        for payload in results:
+            ids = set(payload["_source_id"])
+            if not ids or ids & seen or (seen and min(ids) <= max(seen)):
+                raise ValueError("Profile mode requires ordered, non-overlapping chapter batches")
+            remaining = self.summary_interval - len(seen) % self.summary_interval
+            if len(ids) > remaining:
+                raise ValueError(
+                    "Extraction batch crosses a profile boundary. Use chapter batches "
+                    "aligned with summary_interval; aggregated aliases cannot be safely split."
+                )
+            seen.update(ids)
+        if self.max_files and seen != set(range(self.max_files)):
+            raise ValueError("Incomplete extraction for the requested chapter range")
+
     async def run_async(self) -> BookGraph:
-        results = load_results(self.results_dir, max_files=self.max_files)
+        results = load_results(self.results_dir, max_files=self.max_files,
+                               include_empty=bool(self.summary_interval))
+        if self.summary_interval:
+            self._validate_profile_boundaries(results)
         logger.info(
             "Loaded %s extraction result files from %s", len(results), self.results_dir
         )
@@ -1143,6 +1212,10 @@ class VerificationPipelineV2:
                 )
 
             cumulative_expected_source_ids.update(expected_source_ids)
+            self._completed_profile_sources.update(expected_source_ids)
+            if (self.summary_interval and
+                    len(self._completed_profile_sources) % self.summary_interval == 0):
+                await self._update_profiles("chapter_boundary")
             graph_source_ids = self._extract_source_ids_from_clusters().union(
                 self._extract_source_ids_from_relations_by_source(relations_by_source)
             )
@@ -1174,6 +1247,8 @@ class VerificationPipelineV2:
                     f"source_id={source_id}, missing_current={missing_current}"
                 )
 
+        if self.summary_interval:
+            await self._update_profiles("before_repair")
         repair_merges = 0
         repair_iterations = 0
         if self.enable_bridge_merge:
@@ -1194,4 +1269,7 @@ class VerificationPipelineV2:
         return graph
 
     def run(self) -> BookGraph:
-        return asyncio.run(self.run_async())
+        with ThreadPoolExecutor(max_workers=self.judge_concurrency) as pool:
+            with asyncio.Runner() as runner:
+                runner.get_loop().set_default_executor(pool)
+                return runner.run(self.run_async())

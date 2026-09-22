@@ -507,5 +507,18 @@ class Verification(LLMBase):
             },
         }
 
+        profile = getattr(node, "profile_summary", "")
+        if profile:
+            payload["existing_entity"]["profile"] = {
+                "summary": profile,
+                "version": getattr(node, "profile_version", 0),
+                "source_ids": getattr(node, "profile_source_ids", []),
+                "interpretation": (
+                    "Это сжатый пересказ ранее назначенных фактов, а не независимое "
+                    "доказательство тождества. Учитывай его вместе с действиями и "
+                    "исходными фрагментами; отсутствие факта в профиле не означает "
+                    "его отсутствия в тексте. Новые действия могут быть позднее профиля."
+                ),
+            }
         user_prompt = json.dumps(payload, ensure_ascii=False, indent=2)
         return {"messages": [("user", user_prompt)]}

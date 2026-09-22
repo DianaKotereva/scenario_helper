@@ -103,6 +103,8 @@ async def generate_entity_profiles(
     semaphore = asyncio.Semaphore(max(1, int(concurrency or 1)))
 
     async def _one(entity: Dict[str, Any]) -> str:
+        if entity.get("profile_summary") and entity.get("profile_version", 0) > 0:
+            return str(entity["profile_summary"])
         fallback = _fallback_summary(entity)
         actions = entity.get("actions_by_chapter") or []
         fact_lines: List[str] = []

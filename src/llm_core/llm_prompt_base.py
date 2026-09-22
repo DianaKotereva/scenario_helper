@@ -2,6 +2,7 @@ import asyncio
 import json
 import os
 import re
+import threading
 from datetime import datetime, timezone
 from pathlib import Path
 from abc import ABC, abstractmethod
@@ -15,6 +16,8 @@ from langchain_core.messages.ai import AIMessage
 from langchain_core.output_parsers import BaseOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import Runnable
+
+_TRACE_WRITE_LOCK = threading.Lock()
 
 
 class LLMBase(ABC):
@@ -173,8 +176,13 @@ class LLMBase(ABC):
                 "input": llm_input,
                 "output": llm_output,
             }
-            with trace_path.open("a", encoding="utf-8") as f:
-                f.write(json.dumps(row, ensure_ascii=False) + "\n")
+            with _TRACE_WRITE_LOCK:
+                with trace_path.open("a", encoding="utf-8") as f:
+                    f.write(json.dumps(
+                        row, ensure_ascii=False,
+                        default=lambda value: value.model_dump(mode="json")
+                        if isinstance(value, BaseModel) else str(value),
+                    ) + "\n")
         except Exception:
             # Never break pipeline due to debug trace I/O errors.
             return

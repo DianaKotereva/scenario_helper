@@ -1438,7 +1438,12 @@ class ExtractionService:
                 raw = await chain.ainvoke(llm_input)
         else:
             raw = await chain.ainvoke(llm_input)
-        return self.extractor._process_output(raw)
+        result = self.extractor._process_output(raw)
+        self.extractor._write_llm_trace("extraction_raw", llm_input, {
+            "raw_content": raw.content, "processed": result,
+            "usage": getattr(raw, "usage_metadata", None),
+        })
+        return result
 
     async def _invoke_raw_llm_with(
         self,
@@ -1452,7 +1457,12 @@ class ExtractionService:
                 raw = await chain.ainvoke(llm_input)
         else:
             raw = await chain.ainvoke(llm_input)
-        return extractor._process_output(raw)
+        result = extractor._process_output(raw)
+        extractor._write_llm_trace("extraction_raw", llm_input, {
+            "raw_content": raw.content, "processed": result,
+            "usage": getattr(raw, "usage_metadata", None),
+        })
+        return result
 
     async def _invoke_extraction_for_batch(
         self,

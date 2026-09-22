@@ -54,6 +54,10 @@ class EntityCluster:
     last_seen_chapter: int = 0
     is_active: bool = True
     merged_into: str | None = None
+    profile_summary: str = ""
+    profile_version: int = 0
+    profile_fingerprint: str = ""
+    profile_source_ids: List[int] = field(default_factory=list)
 
     def profile_text(self, last_n: int = 10) -> str:
         payload = [a for a, _sid in self.actions[-last_n:]]

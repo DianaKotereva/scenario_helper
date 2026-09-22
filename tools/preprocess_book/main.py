@@ -336,6 +336,10 @@ def main():
         help="Maximum allowed relation evidence drop ratio vs baseline.",
     )
 
+    parser.add_argument(
+        "--entity-summary-interval", type=int, default=0,
+        help="Update character profiles after N chapters and use them in merge (0 disables; use 10).",
+    )
     args = parser.parse_args()
 
     book_path = Path(args.book_path)
@@ -464,6 +468,7 @@ def main():
             judge_concurrency=judge_concurrency,
             verification_last_n=verification_last_n,
             verification_snippets_top_k=snippets_top_k,
+            summary_interval=args.entity_summary_interval,
         )
         book_graph = pipeline.run()
         logger.info(

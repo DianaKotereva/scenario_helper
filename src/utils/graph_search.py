@@ -29,6 +29,10 @@ class BookNode:
     actions: Optional[List[Action]] = field(
         default_factory=list
     )  # Краткий пересказ всех действий, которые делал персонаж в книге.
+    cluster_id: Optional[str] = None
+    profile_summary: str = ""
+    profile_version: int = 0
+    profile_source_ids: List[int] = field(default_factory=list)
 
 
 @dataclass
