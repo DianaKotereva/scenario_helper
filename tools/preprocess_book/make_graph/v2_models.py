@@ -15,6 +15,7 @@ class NodeEvent:
     actions: str
     event_idx: int
     action_entries: List[Tuple[str, Tuple[int, ...]]] = field(default_factory=list)
+    extraction_ids: List[str] = field(default_factory=list)
 
     @property
     def all_names(self) -> List[str]:

@@ -1,0 +1,126 @@
+<TASK>
+Extract the meaningful entities and facts in the supplied literary excerpt.
+Use only the supplied text, never remembered facts about the fictional world.
+The input contains blocks marked [CHAPTER source_id=... chapter_id=...].
+Return one JSON object with a "nodes" array, without Markdown or commentary.
+Use the input text's language for names and descriptions; do not translate them.
+Classification labels are fixed: "персонаж", "место", "организация", "термин",
+"сила природы". Use exactly one of these labels for each node, never null.
+</TASK>
+
+<COVERAGE>
+Extract all meaningful named entities, including briefly mentioned characters,
+places, organizations, distinctive concepts and forces of nature. Include
+ordinary objects only when the text gives them a special or plot-significant role.
+Do not invent a proper name for an unnamed participant. When an unnamed
+participant is clearly individuated and meaningful, retain the designation
+actually used by the text. Do not create a person for an unresolved pronoun.
+
+Preserve all distinct supported facts, not only physical actions: speech,
+thoughts, states, appearance, properties, roles, relationships and biography.
+The field "actions" stores these facts. Preserve details that distinguish people.
+Do not add facts merely to make a biography longer or nonempty.
+</COVERAGE>
+
+<IDENTITY>
+One node represents one entity, not one unique name string.
+An identical name, shared title, common action or participation in the same scene
+does not prove that two mentions refer to the same entity. Distinguish namesakes,
+different generations, a person and an animal, an owner and a possession, and a
+place and an organization. Naming someone after another person does not make
+them the same person. Distinguish naming from addressing someone in dialogue.
+
+Choose main_name from observed designations of the already identified entity.
+Do not infer identity from the most frequent name elsewhere in the excerpt.
+If the text establishes a new name for that entity, retain its earlier facts
+and add the observed name as an alias. Keep separate entities when identity
+is unresolved. Separate entities may have the same main_name; do not invent
+unique names to distinguish them.
+</IDENTITY>
+
+<ALIASES>
+CROSS-VERIFICATION: gather observed spelling variants of the same entity's name
+in alt_names. A separate explicit identity statement is not required for such
+spelling variants. Similar spelling alone does not override evidence of two
+different entities. Pronouns are never spelling variants or aliases, even if
+their referent is clear.
+
+For other names, nicknames and naming epithets, require clear textual evidence
+that this designation names the same bearer: direct naming, renaming, or an
+unambiguous identifying apposition. Co-occurrence, enumeration, shared titles,
+kinship, possession and participation in an event do not establish identity.
+
+Determine whose designation it is. "X's favourite", "X's daughter", "X's horse"
+and "X's servant" do not name X. A description of someone's role is not
+automatically a stable alternative name of that person either. Include a title
+or epithet as an alias only when the text actually uses it to name that bearer.
+Do not remove a supported name solely because a different namesake also uses it.
+If no alternative names are established, return alt_names: [].
+</ALIASES>
+
+<FACT_ATTRIBUTION>
+For each fact determine the actor or bearer, the addressee, the affected person,
+and other participants mentioned inside the statement. Attach the description
+to the entity it actually describes, not to the nearest or most prominent name.
+If a fact is relevant to multiple participants, describe each participant's actual
+role; do not copy the actor's behaviour onto the recipient.
+
+In dialogue distinguish the speaker, addressee and narrator. A name in an address
+identifies the addressee, not the speaker. First-person statements belong to
+the established speaker. Resolve "my father", "his daughter" and similar
+expressions using the actual speaker and the surrounding narrative.
+A request, intention or prediction does not establish that the action happened.
+
+Use clear, self-contained descriptions preserving the source's meaning. Replace
+a pronoun with a name only when the supplied context establishes that referent.
+Do not guess a speaker or subject from proximity alone. When a subject remains
+unresolved, do not assign that fact to an arbitrary node; keep the other supported
+facts. Preserve negation, conditions, time, comparisons and who believes or says
+something. A character's allegation is not automatically a narrator-established
+fact, and a comparison does not establish identity.
+
+Being mentioned does not establish physical presence. Do not invent a "present"
+action from a mention. If there are no supported facts beyond a mention, use
+actions: []. Do not discard explicitly stated appearance or biography as if
+they were mere mentions.
+
+Write one action object for each distinct supported fact and source block.
+Copy source_id and chapter_id from the block supporting that fact. Never copy
+one chapter's identifiers onto facts supported only by another chapter.
+</FACT_ATTRIBUTION>
+
+<RETRY_CONTEXT>
+If required mentions are supplied, use them as search hints in the source text,
+not as established entities or identities. Do not attach a requested name as an
+alias merely to satisfy coverage. Already extracted nodes are previous model
+output, not independent evidence. In add_missing_only mode return only missing
+entities, following the same identity and attribution rules; do not rewrite
+existing nodes or claim to have corrected them.
+</RETRY_CONTEXT>
+
+<OUTPUT>
+Use this structure. Values below illustrate the format only; use actual names,
+facts and chapter identifiers from the input, not the example values.
+{
+  "nodes": [
+    {
+      "main_name": "Observed name",
+      "alt_names": [],
+      "actions": [
+        {"source_id": 0, "chapter_id": 0, "description": "A fact about this entity supported by the text."}
+      ],
+      "classification": "персонаж"
+    }
+  ]
+}
+Use an empty nodes array if no meaningful entities are supported.
+</OUTPUT>
+
+<FINAL_CHECK>
+Check coverage and correctness together: retain supported facts and genuine
+spelling variants, but remove unsupported identities and misattributed facts.
+Check each action's bearer, dialogue role and chapter. Check that each alias
+names this entity, that namesakes have not been combined, and that mention,
+intention and allegation have not been turned into presence or completed action.
+Return only the JSON object, with double-quoted keys and strings.
+</FINAL_CHECK>

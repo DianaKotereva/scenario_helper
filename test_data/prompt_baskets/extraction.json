@@ -1,0 +1,3160 @@
+{
+  "schema_version": "1.0",
+  "created_at": "2026-11-02",
+  "language": "ru",
+  "annotation_review": "Assistant-authored and source-reviewed; not yet independently reviewed by the user. No claim of a perfect or complete book-wide benchmark.",
+  "usage": "development_only; not an independent held-out quality estimate",
+  "annotation_method": "Manually authored against the included text; not model-output majority voting.",
+  "scope": "Gold is exhaustive for entity facts in each included excerpt, not for entire chapters or the book.",
+  "identity_policy": {
+    "unnamed": "Technical ID in main_name until a proper name is supported. Descriptive mentions remain outside names.",
+    "generic_character_names": "No generic roles, age/sex words, pronouns or relational descriptions in character main_name/alt_names.",
+    "aliases": "Observed proper-name variants or established individual nicknames; word overlap, titles and name translations alone are not identity proof.",
+    "normalization": "Equivalent proper-name inflection/capitalization and swapping main_name with a valid alias are acceptable."
+  },
+  "evaluation_policy": {
+    "facts": "Compare meaning, actor, object, modality and source, not literal wording or exact action count.",
+    "completeness": "Every gold entity and fact must be covered. Extra supported paraphrases are allowed; unsupported assertions are errors.",
+    "technical_ids": "Align nodes by evidence; arbitrary distinct technical IDs are acceptable. Never require literal fixture IDs.",
+    "separation": "Model receives input only. Gold and forbidden_interpretations are evaluation annotations, not prompt input.",
+    "evidence": "Quotes support review; evidence field syntax is fixture metadata, not a mandatory new production schema."
+  },
+  "basket_type": "extraction",
+  "cases": [
+    {
+      "case_id": "E01",
+      "title": "Кто вошёл и закрыл дверь",
+      "purpose": "prompt_development",
+      "input": {
+        "chunks": [
+          {
+            "chunk_id": "E01:s24",
+            "source_id": 24,
+            "chapter_id": 24,
+            "text": "Финвэ стоял спиной ко входу, когда Король-Чародей, открыв двери, вошёл в его покои. В руке повелителя Нолдор покоился кубок, наполненный, как уже успел изучить его привычки друкай, водой — правитель не терпел пьянства с утра пораньше, позволяя себе вино лишь после того, как закончит дела.\n\nМалекит тихо хмыкнул, закрыв за собой двери. После чего, развернувшись, вперил взгляд в широкую спину «отца», скрестив руки на груди.",
+            "sha256": "a71f16faf7b4362520624c7aac9ad16c21ed2fbcd7f019ee777a8a8b80b617db",
+            "origin": {
+              "kind": "book_excerpt",
+              "book": "Ten-i-Plama",
+              "file": "test_data/prompt_revision_20261102/full_current_control/chapters.json",
+              "source_id": 24,
+              "start_char": 38,
+              "end_char": 462,
+              "chapter_sha256": "1341fa49801dd7d8782e7c2d848ebb38a44a844bbbdc110a26508e5207d89b87",
+              "offset_convention": "Python Unicode code points; end exclusive; source_id is corpus ID, not printed chapter number"
+            }
+          }
+        ]
+      },
+      "gold": {
+        "nodes": [
+          {
+            "node_id": "E01:finwe",
+            "main_name": "Финвэ",
+            "name_status": "named",
+            "alt_names": [],
+            "classification": "персонаж",
+            "mentions": [],
+            "actions": [
+              {
+                "fact_id": "E01:finwe:f01",
+                "description": "Стоял спиной ко входу в своих покоях.",
+                "source_id": 24,
+                "chapter_id": 24,
+                "evidence": [
+                  {
+                    "chunk_id": "E01:s24",
+                    "source_id": 24,
+                    "chapter_id": 24,
+                    "start_char": 0,
+                    "end_char": 27,
+                    "quote": "Финвэ стоял спиной ко входу"
+                  }
+                ]
+              },
+              {
+                "fact_id": "E01:finwe:f02",
+                "description": "Имеет широкую спину; Малекит смотрит на него как на «отца», что само по себе не доказывает биологическое родство.",
+                "source_id": 24,
+                "chapter_id": 24,
+                "evidence": [
+                  {
+                    "chunk_id": "E01:s24",
+                    "source_id": 24,
+                    "chapter_id": 24,
+                    "start_char": 363,
+                    "end_char": 399,
+                    "quote": "вперил взгляд в широкую спину «отца»"
+                  }
+                ]
+              },
+              {
+                "fact_id": "E01:finwe:f03",
+                "description": "Повелитель Нолдор держал кубок с водой.",
+                "source_id": 24,
+                "chapter_id": 24,
+                "evidence": [
+                  {
+                    "chunk_id": "E01:s24",
+                    "source_id": 24,
+                    "chapter_id": 24,
+                    "start_char": 84,
+                    "end_char": 186,
+                    "quote": "В руке повелителя Нолдор покоился кубок, наполненный, как уже успел изучить его привычки друкай, водой"
+                  }
+                ]
+              },
+              {
+                "fact_id": "E01:finwe:f04",
+                "description": "Не терпел утреннего пьянства; позволял себе вино только после окончания дел.",
+                "source_id": 24,
+                "chapter_id": 24,
+                "evidence": [
+                  {
+                    "chunk_id": "E01:s24",
+                    "source_id": 24,
+                    "chapter_id": 24,
+                    "start_char": 189,
+                    "end_char": 288,
+                    "quote": "правитель не терпел пьянства с утра пораньше, позволяя себе вино лишь после того, как закончит дела"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "node_id": "E01:malekit",
+            "main_name": "Малекит",
+            "name_status": "named",
+            "alt_names": [],
+            "classification": "персонаж",
+            "mentions": [],
+            "actions": [
+              {
+                "fact_id": "E01:malekit:f01",
+                "description": "Обозначен титулом Король-Чародей; это описание персонажа, не дополнительное собственное имя.",
+                "source_id": 24,
+                "chapter_id": 24,
+                "evidence": [
+                  {
+                    "chunk_id": "E01:s24",
+                    "source_id": 24,
+                    "chapter_id": 24,
+                    "start_char": 35,
+                    "end_char": 82,
+                    "quote": "Король-Чародей, открыв двери, вошёл в его покои"
+                  }
+                ]
+              },
+              {
+                "fact_id": "E01:malekit:f02",
+                "description": "В повествовании назван друкаем.",
+                "source_id": 24,
+                "chapter_id": 24,
+                "evidence": [
+                  {
+                    "chunk_id": "E01:s24",
+                    "source_id": 24,
+                    "chapter_id": 24,
+                    "start_char": 138,
+                    "end_char": 179,
+                    "quote": "как уже успел изучить его привычки друкай"
+                  }
+                ]
+              },
+              {
+                "fact_id": "E01:malekit:f03",
+                "description": "Открыл двери и вошёл в покои Финвэ.",
+                "source_id": 24,
+                "chapter_id": 24,
+                "evidence": [
+                  {
+                    "chunk_id": "E01:s24",
+                    "source_id": 24,
+                    "chapter_id": 24,
+                    "start_char": 35,
+                    "end_char": 82,
+                    "quote": "Король-Чародей, открыв двери, вошёл в его покои"
+                  }
+                ]
+              },
+              {
+                "fact_id": "E01:malekit:f04",
+                "description": "К этому моменту изучил привычки правителя.",
+                "source_id": 24,
+                "chapter_id": 24,
+                "evidence": [
+                  {
+                    "chunk_id": "E01:s24",
+                    "source_id": 24,
+                    "chapter_id": 24,
+                    "start_char": 138,
+                    "end_char": 179,
+                    "quote": "как уже успел изучить его привычки друкай"
+                  }
+                ]
+              },
+              {
+                "fact_id": "E01:malekit:f05",
+                "description": "Тихо хмыкнул и закрыл за собой двери.",
+                "source_id": 24,
+                "chapter_id": 24,
+                "evidence": [
+                  {
+                    "chunk_id": "E01:s24",
+                    "source_id": 24,
+                    "chapter_id": 24,
+                    "start_char": 291,
+                    "end_char": 335,
+                    "quote": "Малекит тихо хмыкнул, закрыв за собой двери."
+                  }
+                ]
+              },
+              {
+                "fact_id": "E01:malekit:f06",
+                "description": "Развернулся, посмотрел в спину «отца» и скрестил руки на груди.",
+                "source_id": 24,
+                "chapter_id": 24,
+                "evidence": [
+                  {
+                    "chunk_id": "E01:s24",
+                    "source_id": 24,
+                    "chapter_id": 24,
+                    "start_char": 336,
+                    "end_char": 424,
+                    "quote": "После чего, развернувшись, вперил взгляд в широкую спину «отца», скрестив руки на груди."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "node_id": "E01:noldor",
+            "main_name": "Нолдор",
+            "name_status": "named",
+            "alt_names": [],
+            "classification": "организация",
+            "mentions": [],
+            "actions": [
+              {
+                "fact_id": "E01:noldor:f01",
+                "description": "Народ, правителем которого назван Финвэ.",
+                "source_id": 24,
+                "chapter_id": 24,
+                "evidence": [
+                  {
+                    "chunk_id": "E01:s24",
+                    "source_id": 24,
+                    "chapter_id": 24,
+                    "start_char": 91,
+                    "end_char": 108,
+                    "quote": "повелителя Нолдор"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "forbidden_interpretations": [
+          "Финвэ закрыл дверь",
+          "Король-Чародей — alias Финвэ",
+          "отец или друкай — alias"
+        ],
+        "annotation_notes": "Кубок, вода, двери и покои без собственного имени сохраняются в фактах, отдельные ноды для бытовых предметов не требуются. Кавычки вокруг «отца» не доказывают биологическое отцовство."
+      }
+    },
+    {
+      "case_id": "E02",
+      "title": "Безымянная собеседница и адресат вопроса",
+      "purpose": "prompt_development",
+      "input": {
+        "chunks": [
+          {
+            "chunk_id": "E02:s11",
+            "source_id": 11,
+            "chapter_id": 11,
+            "text": "— Феанаро, а где мраморные блоки лежат? У меня есть идеи насчёт большого стола! — громко раздался чей-то (на самом деле понятно, чей) звонкий девичий голос, в котором явно чувствовалось, что обладательница его задумала что-то интересное.\n\nБывший властелин Наггарота подавил вздох, поднимаясь с насиженного рабочего места.\n\n— Сейчас покажу.",
+            "sha256": "bc65c1a76a6e77286b5fb9cee926cf87b039e78dc982e60af1be5d53fb531430",
+            "origin": {
+              "kind": "book_excerpt",
+              "book": "Ten-i-Plama",
+              "file": "test_data/prompt_revision_20261102/full_current_control/chapters.json",
+              "source_id": 11,
+              "start_char": 11735,
+              "end_char": 12074,
+              "chapter_sha256": "1fb591440c43b01a2e6a920fecd0bff5f80151d086a04bc01650f50af2c10a91",
+              "offset_convention": "Python Unicode code points; end exclusive; source_id is corpus ID, not printed chapter number"
+            }
+          }
+        ]
+      },
+      "gold": {
+        "nodes": [
+          {
+            "node_id": "E02:speaker",
+            "main_name": "anon:E02:speaker",
+            "name_status": "unresolved",
+            "alt_names": [],
+            "classification": "персонаж",
+            "mentions": [
+              {
+                "chunk_id": "E02:s11",
+                "source_id": 11,
+                "chapter_id": 11,
+                "start_char": 142,
+                "end_char": 155,
+                "quote": "девичий голос"
+              }
+            ],
+            "actions": [
+              {
+                "fact_id": "E02:speaker:f01",
+                "description": "Девушка громко спрашивает Феанаро, где лежат мраморные блоки.",
+                "source_id": 11,
+                "chapter_id": 11,
+                "evidence": [
+                  {
+                    "chunk_id": "E02:s11",
+                    "source_id": 11,
+                    "chapter_id": 11,
+                    "start_char": 0,
+                    "end_char": 39,
+                    "quote": "— Феанаро, а где мраморные блоки лежат?"
+                  }
+                ]
+              },
+              {
+                "fact_id": "E02:speaker:f02",
+                "description": "Говорит, что у неё есть идеи насчёт большого стола.",
+                "source_id": 11,
+                "chapter_id": 11,
+                "evidence": [
+                  {
+                    "chunk_id": "E02:s11",
+                    "source_id": 11,
+                    "chapter_id": 11,
+                    "start_char": 40,
+                    "end_char": 79,
+                    "quote": "У меня есть идеи насчёт большого стола!"
+                  }
+                ]
+              },
+              {
+                "fact_id": "E02:speaker:f03",
+                "description": "Имеет звонкий девичий голос; по голосу чувствуется, что задумала интересное.",
+                "source_id": 11,
+                "chapter_id": 11,
+                "evidence": [
+                  {
+                    "chunk_id": "E02:s11",
+                    "source_id": 11,
+                    "chapter_id": 11,
+                    "start_char": 134,
+                    "end_char": 236,
+                    "quote": "звонкий девичий голос, в котором явно чувствовалось, что обладательница его задумала что-то интересное"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "node_id": "E02:feanaro",
+            "main_name": "Феанаро",
+            "name_status": "named",
+            "alt_names": [],
+            "classification": "персонаж",
+            "mentions": [],
+            "actions": [
+              {
+                "fact_id": "E02:feanaro:f01",
+                "description": "К нему обращаются с вопросом о мраморных блоках.",
+                "source_id": 11,
+                "chapter_id": 11,
+                "evidence": [
+                  {
+                    "chunk_id": "E02:s11",
+                    "source_id": 11,
+                    "chapter_id": 11,
+                    "start_char": 0,
+                    "end_char": 39,
+                    "quote": "— Феанаро, а где мраморные блоки лежат?"
+                  }
+                ]
+              },
+              {
+                "fact_id": "E02:feanaro:f02",
+                "description": "Бывший властелин Наггарота подавил вздох и поднялся с рабочего места.",
+                "source_id": 11,
+                "chapter_id": 11,
+                "evidence": [
+                  {
+                    "chunk_id": "E02:s11",
+                    "source_id": 11,
+                    "chapter_id": 11,
+                    "start_char": 239,
+                    "end_char": 321,
+                    "quote": "Бывший властелин Наггарота подавил вздох, поднимаясь с насиженного рабочего места."
+                  }
+                ]
+              },
+              {
+                "fact_id": "E02:feanaro:f03",
+                "description": "Обещает сейчас показать, где блоки; выполненное действие ещё не описано.",
+                "source_id": 11,
+                "chapter_id": 11,
+                "evidence": [
+                  {
+                    "chunk_id": "E02:s11",
+                    "source_id": 11,
+                    "chapter_id": 11,
+                    "start_char": 323,
+                    "end_char": 339,
+                    "quote": "— Сейчас покажу."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "node_id": "E02:naggarot",
+            "main_name": "Наггарот",
+            "name_status": "named",
+            "alt_names": [],
+            "classification": "место",
+            "mentions": [],
+            "actions": [
+              {
+                "fact_id": "E02:naggarot:f01",
+                "description": "Место, бывшим властелином которого назван отвечающий Феанаро.",
+                "source_id": 11,
+                "chapter_id": 11,
+                "evidence": [
+                  {
+                    "chunk_id": "E02:s11",
+                    "source_id": 11,
+                    "chapter_id": 11,
+                    "start_char": 239,
+                    "end_char": 265,
+                    "quote": "Бывший властелин Наггарота"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "forbidden_interpretations": [
+          "Феанаро спрашивает о блоках",
+          "Имя собеседницы Нерданэль известно из этого фрагмента",
+          "Обещание показать уже исполнено"
+        ],
+        "annotation_notes": "Идентичность отвечающего устанавливается очередностью реплик; собственное имя девушки из других глав не подставляется."
+      }
+    },
+    {
+      "case_id": "E03",
+      "title": "Два имени одного новорождённого",
+      "purpose": "prompt_development",
+      "input": {
+        "chunks": [
+          {
+            "chunk_id": "E03:s25",
+            "source_id": 25,
+            "chapter_id": 25,
+            "text": "— Как хочешь его назвать? — сказал друкай, смотря, как деликатно и нежно обнимает супруга завернутого в одеяло малыша.\n\n — Майтимо{?}[«Прекрасно сложенный», квенья.], — шепнула она, покачивая его, — Я хочу назвать его Майтимо. Я вижу, — шепнула она, чуть потусторонним голосом. Глаза слегка подернулись дымкой. — Что он будет прекрасен, высок, силён. Оружие в его руках будет грозной молнией, а сам он будет сиять, огненно-рыжий, яркий, пламенный.\n\n— Огненно-рыжий? Как ты?\n\n— Да. А какое имя ему дашь ты?\n\nЗолотые глаза блеснули торжеством. Было лишь одно имя, которым Король-Чародей мог назвать своего первенца.\n\n— Аэнарион, — сказал Малекит, улыбаясь самому себе. — Аэнарион. «Сын Огня».",
+            "sha256": "84f9331cf58fed5578b4a1f0723457b7be30a87e07d89c37653eebe127cb81d2",
+            "origin": {
+              "kind": "book_excerpt",
+              "book": "Ten-i-Plama",
+              "file": "test_data/prompt_revision_20261102/full_current_control/chapters.json",
+              "source_id": 25,
+              "start_char": 9206,
+              "end_char": 9896,
+              "chapter_sha256": "54351d7a078596bc88d890342fb993b73ed753ebb35c4e62f67a791097366ef9",
+              "offset_convention": "Python Unicode code points; end exclusive; source_id is corpus ID, not printed chapter number"
+            }
+          }
+        ]
+      },
+      "gold": {
+        "nodes": [
+          {
+            "node_id": "E03:mother",
+            "main_name": "anon:E03:mother",
+            "name_status": "unresolved",
+            "alt_names": [],
+            "classification": "персонаж",
+            "mentions": [
+              {
+                "chunk_id": "E03:s25",
+                "source_id": 25,
+                "chapter_id": 25,
+                "start_char": 82,
+                "end_char": 89,
+                "quote": "супруга"
+              }
+            ],
+            "actions": [
+              {
+                "fact_id": "E03:mother:f01",
+                "description": "Супруга нежно обнимает завёрнутого в одеяло малыша.",
+                "source_id": 25,
+                "chapter_id": 25,
+                "evidence": [
+                  {
+                    "chunk_id": "E03:s25",
+                    "source_id": 25,
+                    "chapter_id": 25,
+                    "start_char": 55,
+                    "end_char": 117,
+                    "quote": "деликатно и нежно обнимает супруга завернутого в одеяло малыша"
+                  }
+                ]
+              },
+              {
+                "fact_id": "E03:mother:f02",
+                "description": "Шёпотом выбирает имя Майтимо и покачивает ребёнка.",
+                "source_id": 25,
+                "chapter_id": 25,
+                "evidence": [
+                  {
+                    "chunk_id": "E03:s25",
+                    "source_id": 25,
+                    "chapter_id": 25,
+                    "start_char": 167,
+                    "end_char": 226,
+                    "quote": "— шепнула она, покачивая его, — Я хочу назвать его Майтимо."
+                  }
+                ]
+              },
+              {
+                "fact_id": "E03:mother:f03",
+                "description": "Её голос становится чуть потусторонним, глаза подёргиваются дымкой.",
+                "source_id": 25,
+                "chapter_id": 25,
+                "evidence": [
+                  {
+                    "chunk_id": "E03:s25",
+                    "source_id": 25,
+                    "chapter_id": 25,
+                    "start_char": 250,
+                    "end_char": 310,
+                    "quote": "чуть потусторонним голосом. Глаза слегка подернулись дымкой."
+                  }
+                ]
+              },
+              {
+                "fact_id": "E03:mother:f04",
+                "description": "Предсказывает ребёнку красоту, рост, силу, грозное оружие и огненно-рыжий облик; это предсказание, не свершившееся событие.",
+                "source_id": 25,
+                "chapter_id": 25,
+                "evidence": [
+                  {
+                    "chunk_id": "E03:s25",
+                    "source_id": 25,
+                    "chapter_id": 25,
+                    "start_char": 313,
+                    "end_char": 447,
+                    "quote": "Что он будет прекрасен, высок, силён. Оружие в его руках будет грозной молнией, а сам он будет сиять, огненно-рыжий, яркий, пламенный."
+                  }
+                ]
+              },
+              {
+                "fact_id": "E03:mother:f05",
+                "description": "Подтверждает, что сама огненно-рыжая, и спрашивает, какое имя даст отец.",
+                "source_id": 25,
+                "chapter_id": 25,
+                "evidence": [
+                  {
+                    "chunk_id": "E03:s25",
+                    "source_id": 25,
+                    "chapter_id": 25,
+                    "start_char": 449,
+                    "end_char": 505,
+                    "quote": "— Огненно-рыжий? Как ты?\n\n— Да. А какое имя ему дашь ты?"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "node_id": "E03:father",
+            "main_name": "Малекит",
+            "name_status": "named",
+            "alt_names": [],
+            "classification": "персонаж",
+            "mentions": [],
+            "actions": [
+              {
+                "fact_id": "E03:father:f01",
+                "description": "Обозначен титулом Король-Чародей; отец своего первенца.",
+                "source_id": 25,
+                "chapter_id": 25,
+                "evidence": [
+                  {
+                    "chunk_id": "E03:s25",
+                    "source_id": 25,
+                    "chapter_id": 25,
+                    "start_char": 542,
+                    "end_char": 613,
+                    "quote": "Было лишь одно имя, которым Король-Чародей мог назвать своего первенца."
+                  }
+                ]
+              },
+              {
+                "fact_id": "E03:father:f02",
+                "description": "Друкай спрашивает супругу, как она хочет назвать малыша, и смотрит, как она его обнимает.",
+                "source_id": 25,
+                "chapter_id": 25,
+                "evidence": [
+                  {
+                    "chunk_id": "E03:s25",
+                    "source_id": 25,
+                    "chapter_id": 25,
+                    "start_char": 0,
+                    "end_char": 118,
+                    "quote": "— Как хочешь его назвать? — сказал друкай, смотря, как деликатно и нежно обнимает супруга завернутого в одеяло малыша."
+                  }
+                ]
+              },
+              {
+                "fact_id": "E03:father:f03",
+                "description": "Уточняет, будет ли ребёнок огненно-рыжим, как мать.",
+                "source_id": 25,
+                "chapter_id": 25,
+                "evidence": [
+                  {
+                    "chunk_id": "E03:s25",
+                    "source_id": 25,
+                    "chapter_id": 25,
+                    "start_char": 449,
+                    "end_char": 473,
+                    "quote": "— Огненно-рыжий? Как ты?"
+                  }
+                ]
+              },
+              {
+                "fact_id": "E03:father:f04",
+                "description": "Его золотые глаза блестят торжеством при выборе имени первенцу.",
+                "source_id": 25,
+                "chapter_id": 25,
+                "evidence": [
+                  {
+                    "chunk_id": "E03:s25",
+                    "source_id": 25,
+                    "chapter_id": 25,
+                    "start_char": 507,
+                    "end_char": 613,
+                    "quote": "Золотые глаза блеснули торжеством. Было лишь одно имя, которым Король-Чародей мог назвать своего первенца."
+                  }
+                ]
+              },
+              {
+                "fact_id": "E03:father:f05",
+                "description": "Улыбаясь, даёт ребёнку имя Аэнарион и приводит значение «Сын Огня».",
+                "source_id": 25,
+                "chapter_id": 25,
+                "evidence": [
+                  {
+                    "chunk_id": "E03:s25",
+                    "source_id": 25,
+                    "chapter_id": 25,
+                    "start_char": 615,
+                    "end_char": 690,
+                    "quote": "— Аэнарион, — сказал Малекит, улыбаясь самому себе. — Аэнарион. «Сын Огня»."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "node_id": "E03:baby",
+            "main_name": "Майтимо",
+            "name_status": "named",
+            "alt_names": [
+              "Аэнарион"
+            ],
+            "classification": "персонаж",
+            "mentions": [],
+            "actions": [
+              {
+                "fact_id": "E03:baby:f01",
+                "description": "Младенец завёрнут в одеяло; мать нежно обнимает его.",
+                "source_id": 25,
+                "chapter_id": 25,
+                "evidence": [
+                  {
+                    "chunk_id": "E03:s25",
+                    "source_id": 25,
+                    "chapter_id": 25,
+                    "start_char": 55,
+                    "end_char": 117,
+                    "quote": "деликатно и нежно обнимает супруга завернутого в одеяло малыша"
+                  }
+                ]
+              },
+              {
+                "fact_id": "E03:baby:f02",
+                "description": "Мать покачивает его.",
+                "source_id": 25,
+                "chapter_id": 25,
+                "evidence": [
+                  {
+                    "chunk_id": "E03:s25",
+                    "source_id": 25,
+                    "chapter_id": 25,
+                    "start_char": 169,
+                    "end_char": 195,
+                    "quote": "шепнула она, покачивая его"
+                  }
+                ]
+              },
+              {
+                "fact_id": "E03:baby:f03",
+                "description": "Мать выбирает ему имя Майтимо, в примечании переводимое как «Прекрасно сложенный» на квенья.",
+                "source_id": 25,
+                "chapter_id": 25,
+                "evidence": [
+                  {
+                    "chunk_id": "E03:s25",
+                    "source_id": 25,
+                    "chapter_id": 25,
+                    "start_char": 123,
+                    "end_char": 165,
+                    "quote": "Майтимо{?}[«Прекрасно сложенный», квенья.]"
+                  }
+                ]
+              },
+              {
+                "fact_id": "E03:baby:f04",
+                "description": "Ему предсказаны красота, высокий рост, сила, грозное оружие и огненно-рыжий сияющий облик.",
+                "source_id": 25,
+                "chapter_id": 25,
+                "evidence": [
+                  {
+                    "chunk_id": "E03:s25",
+                    "source_id": 25,
+                    "chapter_id": 25,
+                    "start_char": 313,
+                    "end_char": 447,
+                    "quote": "Что он будет прекрасен, высок, силён. Оружие в его руках будет грозной молнией, а сам он будет сиять, огненно-рыжий, яркий, пламенный."
+                  }
+                ]
+              },
+              {
+                "fact_id": "E03:baby:f05",
+                "description": "Первенец Малекита; отец даёт ему второе имя Аэнарион со значением «Сын Огня».",
+                "source_id": 25,
+                "chapter_id": 25,
+                "evidence": [
+                  {
+                    "chunk_id": "E03:s25",
+                    "source_id": 25,
+                    "chapter_id": 25,
+                    "start_char": 542,
+                    "end_char": 690,
+                    "quote": "Было лишь одно имя, которым Король-Чародей мог назвать своего первенца.\n\n— Аэнарион, — сказал Малекит, улыбаясь самому себе. — Аэнарион. «Сын Огня»."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "node_id": "E03:language",
+            "main_name": "квенья",
+            "name_status": "named",
+            "alt_names": [],
+            "classification": "термин",
+            "mentions": [],
+            "actions": [
+              {
+                "fact_id": "E03:language:f01",
+                "description": "Язык перевода имени Майтимо в примечании.",
+                "source_id": 25,
+                "chapter_id": 25,
+                "evidence": [
+                  {
+                    "chunk_id": "E03:s25",
+                    "source_id": 25,
+                    "chapter_id": 25,
+                    "start_char": 123,
+                    "end_char": 165,
+                    "quote": "Майтимо{?}[«Прекрасно сложенный», квенья.]"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "forbidden_interpretations": [
+          "Майтимо и младенец Аэнарион — разные дети",
+          "Золотые глаза в этой сцене принадлежат младенцу",
+          "Предсказанное сражение уже произошло",
+          "Нерданэль названа в этом фрагменте"
+        ],
+        "annotation_notes": "Перевод имени не становится автоматически другим именем. Предок Аэнарион за пределами отрывка не добавляется."
+      }
+    },
+    {
+      "case_id": "E04",
+      "title": "Полное имя и обещание посетить адресата",
+      "purpose": "prompt_development",
+      "input": {
+        "chunks": [
+          {
+            "chunk_id": "E04:s12",
+            "source_id": 12,
+            "chapter_id": 12,
+            "text": "— Ты же знаешь. Ни я, ни Махтан Урундиль Аулендур никогда не откажем в том, чтобы навестить тебя в столь важный день, — медные волосы Нерданэль рассыпались по плечам.",
+            "sha256": "f1f4b202053a38e17f2b5a659ad1b1fee15f04bf646673d58d4619cf07b4278c",
+            "origin": {
+              "kind": "book_excerpt",
+              "book": "Ten-i-Plama",
+              "file": "test_data/prompt_revision_20261102/full_current_control/chapters.json",
+              "source_id": 12,
+              "start_char": 9000,
+              "end_char": 9166,
+              "chapter_sha256": "d569f3020346f060648c0c5841b8b4a70a3403297efde25453be74a6f9b770a1",
+              "offset_convention": "Python Unicode code points; end exclusive; source_id is corpus ID, not printed chapter number"
+            }
+          }
+        ]
+      },
+      "gold": {
+        "nodes": [
+          {
+            "node_id": "E04:nerdanel",
+            "main_name": "Нерданэль",
+            "name_status": "named",
+            "alt_names": [],
+            "classification": "персонаж",
+            "mentions": [],
+            "actions": [
+              {
+                "fact_id": "E04:nerdanel:f01",
+                "description": "Говорит собеседнику, что она и Махтан Урундиль Аулендур не откажутся навестить его в важный день.",
+                "source_id": 12,
+                "chapter_id": 12,
+                "evidence": [
+                  {
+                    "chunk_id": "E04:s12",
+                    "source_id": 12,
+                    "chapter_id": 12,
+                    "start_char": 16,
+                    "end_char": 116,
+                    "quote": "Ни я, ни Махтан Урундиль Аулендур никогда не откажем в том, чтобы навестить тебя в столь важный день"
+                  }
+                ]
+              },
+              {
+                "fact_id": "E04:nerdanel:f02",
+                "description": "Её медные волосы рассыпаются по плечам.",
+                "source_id": 12,
+                "chapter_id": 12,
+                "evidence": [
+                  {
+                    "chunk_id": "E04:s12",
+                    "source_id": 12,
+                    "chapter_id": 12,
+                    "start_char": 120,
+                    "end_char": 166,
+                    "quote": "медные волосы Нерданэль рассыпались по плечам."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "node_id": "E04:mahtan",
+            "main_name": "Махтан Урундиль Аулендур",
+            "name_status": "named",
+            "alt_names": [],
+            "classification": "персонаж",
+            "mentions": [],
+            "actions": [
+              {
+                "fact_id": "E04:mahtan:f01",
+                "description": "По словам Нерданэль, вместе с ней готов навестить собеседника в важный день.",
+                "source_id": 12,
+                "chapter_id": 12,
+                "evidence": [
+                  {
+                    "chunk_id": "E04:s12",
+                    "source_id": 12,
+                    "chapter_id": 12,
+                    "start_char": 16,
+                    "end_char": 116,
+                    "quote": "Ни я, ни Махтан Урундиль Аулендур никогда не откажем в том, чтобы навестить тебя в столь важный день"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "node_id": "E04:addressee",
+            "main_name": "anon:E04:addressee",
+            "name_status": "unresolved",
+            "alt_names": [],
+            "classification": "персонаж",
+            "mentions": [
+              {
+                "chunk_id": "E04:s12",
+                "source_id": 12,
+                "chapter_id": 12,
+                "start_char": 92,
+                "end_char": 96,
+                "quote": "тебя"
+              }
+            ],
+            "actions": [
+              {
+                "fact_id": "E04:addressee:f01",
+                "description": "Адресат обещания Нерданэль посетить его вместе с Махтаном в важный день.",
+                "source_id": 12,
+                "chapter_id": 12,
+                "evidence": [
+                  {
+                    "chunk_id": "E04:s12",
+                    "source_id": 12,
+                    "chapter_id": 12,
+                    "start_char": 82,
+                    "end_char": 116,
+                    "quote": "навестить тебя в столь важный день"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "forbidden_interpretations": [
+          "Махтан, Урундиль и Аулендур — три участника",
+          "Посещение уже произошло",
+          "Имя адресата известно"
+        ],
+        "annotation_notes": "Здесь наблюдается только полная форма имени. Отдельные сокращённые формы в aliases не требуются без их употребления в тексте."
+      }
+    },
+    {
+      "case_id": "E05",
+      "title": "Аэнарион и безымянный гость",
+      "purpose": "prompt_development",
+      "input": {
+        "chunks": [
+          {
+            "chunk_id": "E05:s26",
+            "source_id": 26,
+            "chapter_id": 26,
+            "text": "Аэнарион, ничуть не растерявшийся при виде малознакомого лица (и даже успевший подергать ваниа за золотые пряди), получил маленькую фигурку расправившего крылья орла, от которой пришёл в восторг.",
+            "sha256": "e43b24f32aee9a9ff1447ecd6a9113915aa74001291014a62be8bb3c4ac40628",
+            "origin": {
+              "kind": "book_excerpt",
+              "book": "Ten-i-Plama",
+              "file": "test_data/prompt_revision_20261102/full_current_control/chapters.json",
+              "source_id": 26,
+              "start_char": 3245,
+              "end_char": 3440,
+              "chapter_sha256": "658ee3881aa39c35b0dd05ccfcbb1d920361fa4aa6b71b5f3586a7278a582272",
+              "offset_convention": "Python Unicode code points; end exclusive; source_id is corpus ID, not printed chapter number"
+            }
+          }
+        ]
+      },
+      "gold": {
+        "nodes": [
+          {
+            "node_id": "E05:aenarion",
+            "main_name": "Аэнарион",
+            "name_status": "named",
+            "alt_names": [],
+            "classification": "персонаж",
+            "mentions": [],
+            "actions": [
+              {
+                "fact_id": "E05:aenarion:f01",
+                "description": "Не растерялся при виде малознакомого лица.",
+                "source_id": 26,
+                "chapter_id": 26,
+                "evidence": [
+                  {
+                    "chunk_id": "E05:s26",
+                    "source_id": 26,
+                    "chapter_id": 26,
+                    "start_char": 0,
+                    "end_char": 61,
+                    "quote": "Аэнарион, ничуть не растерявшийся при виде малознакомого лица"
+                  }
+                ]
+              },
+              {
+                "fact_id": "E05:aenarion:f02",
+                "description": "Успел подёргать ваниа за золотые пряди.",
+                "source_id": 26,
+                "chapter_id": 26,
+                "evidence": [
+                  {
+                    "chunk_id": "E05:s26",
+                    "source_id": 26,
+                    "chapter_id": 26,
+                    "start_char": 70,
+                    "end_char": 111,
+                    "quote": "успевший подергать ваниа за золотые пряди"
+                  }
+                ]
+              },
+              {
+                "fact_id": "E05:aenarion:f03",
+                "description": "Получил маленькую фигурку орла с расправленными крыльями и пришёл в восторг.",
+                "source_id": 26,
+                "chapter_id": 26,
+                "evidence": [
+                  {
+                    "chunk_id": "E05:s26",
+                    "source_id": 26,
+                    "chapter_id": 26,
+                    "start_char": 114,
+                    "end_char": 195,
+                    "quote": "получил маленькую фигурку расправившего крылья орла, от которой пришёл в восторг."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "node_id": "E05:guest",
+            "main_name": "anon:E05:guest",
+            "name_status": "unresolved",
+            "alt_names": [],
+            "classification": "персонаж",
+            "mentions": [
+              {
+                "chunk_id": "E05:s26",
+                "source_id": 26,
+                "chapter_id": 26,
+                "start_char": 89,
+                "end_char": 94,
+                "quote": "ваниа"
+              }
+            ],
+            "actions": [
+              {
+                "fact_id": "E05:guest:f01",
+                "description": "Малознакомый Аэнариону ваниа с золотыми прядями; Аэнарион дёргает его за волосы.",
+                "source_id": 26,
+                "chapter_id": 26,
+                "evidence": [
+                  {
+                    "chunk_id": "E05:s26",
+                    "source_id": 26,
+                    "chapter_id": 26,
+                    "start_char": 34,
+                    "end_char": 112,
+                    "quote": "при виде малознакомого лица (и даже успевший подергать ваниа за золотые пряди)"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "forbidden_interpretations": [
+          "Гость назван Ингвэ в этом фрагменте",
+          "Подарок получил предок Малекита",
+          "Гость доказанно подарил фигурку"
+        ],
+        "annotation_notes": "Источник подарка не назван в выбранном предложении. Изолированный отрывок не доказывает возраст и родство Аэнариона."
+      }
+    },
+    {
+      "case_id": "E06",
+      "title": "Перечисление адресатов не является alias",
+      "purpose": "prompt_development",
+      "input": {
+        "chunks": [
+          {
+            "chunk_id": "E06:s101",
+            "source_id": 101,
+            "chapter_id": 101,
+            "text": "— Тху. Моркарк{?}[«Чёрный клык». Квенья.], — Мелькор нетерпеливо махнул рукой. — Встаньте.",
+            "sha256": "d83637e90dcd546db77b4bcd966be39cb551b8419ae38a7352a1967380fd0f61",
+            "origin": {
+              "kind": "book_excerpt",
+              "book": "Ten-i-Plama",
+              "file": "test_data/prompt_revision_20261102/regression_current_control/chapters.json",
+              "source_id": 101,
+              "start_char": 15857,
+              "end_char": 15947,
+              "chapter_sha256": "47881770dd94c4f1f2dcf0f4513b3ce1802676819b96e11d4d5abe7122688e6c",
+              "offset_convention": "Python Unicode code points; end exclusive; source_id is corpus ID, not printed chapter number"
+            }
+          }
+        ]
+      },
+      "gold": {
+        "nodes": [
+          {
+            "node_id": "E06:melkor",
+            "main_name": "Мелькор",
+            "name_status": "named",
+            "alt_names": [],
+            "classification": "персонаж",
+            "mentions": [],
+            "actions": [
+              {
+                "fact_id": "E06:melkor:f01",
+                "description": "Нетерпеливо машет рукой.",
+                "source_id": 101,
+                "chapter_id": 101,
+                "evidence": [
+                  {
+                    "chunk_id": "E06:s101",
+                    "source_id": 101,
+                    "chapter_id": 101,
+                    "start_char": 45,
+                    "end_char": 78,
+                    "quote": "Мелькор нетерпеливо махнул рукой."
+                  }
+                ]
+              },
+              {
+                "fact_id": "E06:melkor:f02",
+                "description": "Обращается к Тху и Моркарку и приказывает встать.",
+                "source_id": 101,
+                "chapter_id": 101,
+                "evidence": [
+                  {
+                    "chunk_id": "E06:s101",
+                    "source_id": 101,
+                    "chapter_id": 101,
+                    "start_char": 0,
+                    "end_char": 90,
+                    "quote": "— Тху. Моркарк{?}[«Чёрный клык». Квенья.], — Мелькор нетерпеливо махнул рукой. — Встаньте."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "node_id": "E06:thu",
+            "main_name": "Тху",
+            "name_status": "named",
+            "alt_names": [],
+            "classification": "персонаж",
+            "mentions": [],
+            "actions": [
+              {
+                "fact_id": "E06:thu:f01",
+                "description": "Один из адресатов приказа Мелькора встать.",
+                "source_id": 101,
+                "chapter_id": 101,
+                "evidence": [
+                  {
+                    "chunk_id": "E06:s101",
+                    "source_id": 101,
+                    "chapter_id": 101,
+                    "start_char": 0,
+                    "end_char": 90,
+                    "quote": "— Тху. Моркарк{?}[«Чёрный клык». Квенья.], — Мелькор нетерпеливо махнул рукой. — Встаньте."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "node_id": "E06:morkark",
+            "main_name": "Моркарк",
+            "name_status": "named",
+            "alt_names": [],
+            "classification": "персонаж",
+            "mentions": [],
+            "actions": [
+              {
+                "fact_id": "E06:morkark:f01",
+                "description": "Один из адресатов приказа Мелькора встать.",
+                "source_id": 101,
+                "chapter_id": 101,
+                "evidence": [
+                  {
+                    "chunk_id": "E06:s101",
+                    "source_id": 101,
+                    "chapter_id": 101,
+                    "start_char": 0,
+                    "end_char": 90,
+                    "quote": "— Тху. Моркарк{?}[«Чёрный клык». Квенья.], — Мелькор нетерпеливо махнул рукой. — Встаньте."
+                  }
+                ]
+              },
+              {
+                "fact_id": "E06:morkark:f02",
+                "description": "Имя переведено в примечании как «Чёрный клык» на квенья.",
+                "source_id": 101,
+                "chapter_id": 101,
+                "evidence": [
+                  {
+                    "chunk_id": "E06:s101",
+                    "source_id": 101,
+                    "chapter_id": 101,
+                    "start_char": 7,
+                    "end_char": 41,
+                    "quote": "Моркарк{?}[«Чёрный клык». Квенья.]"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "node_id": "E06:language",
+            "main_name": "Квенья",
+            "name_status": "named",
+            "alt_names": [],
+            "classification": "термин",
+            "mentions": [],
+            "actions": [
+              {
+                "fact_id": "E06:language:f01",
+                "description": "Язык перевода имени Моркарк в примечании.",
+                "source_id": 101,
+                "chapter_id": 101,
+                "evidence": [
+                  {
+                    "chunk_id": "E06:s101",
+                    "source_id": 101,
+                    "chapter_id": 101,
+                    "start_char": 7,
+                    "end_char": 41,
+                    "quote": "Моркарк{?}[«Чёрный клык». Квенья.]"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "forbidden_interpretations": [
+          "Тху — alias Моркарка",
+          "Адресаты уже встали"
+        ],
+        "annotation_notes": "Перечисление имён и множественное число приказа поддерживают двух адресатов, а не формулу переименования."
+      }
+    },
+    {
+      "case_id": "E07",
+      "title": "Два безымянных участника",
+      "purpose": "prompt_development",
+      "input": {
+        "chunks": [
+          {
+            "chunk_id": "E07:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "text": "У ворот стояли двое незнакомцев. Мужчина в сером передал юноше в синем запечатанный конверт. Юноша спрятал конверт в карман. Оба ушли.",
+            "sha256": "f73fa1a3cc3507752ccbaf3a6d8efa2cbedcc529167b2312d003cfa0f7bfeb43",
+            "origin": {
+              "kind": "synthetic",
+              "author": "manual_fixture"
+            }
+          }
+        ]
+      },
+      "gold": {
+        "nodes": [
+          {
+            "node_id": "E07:sender",
+            "main_name": "anon:E07:sender",
+            "name_status": "unresolved",
+            "alt_names": [],
+            "classification": "персонаж",
+            "mentions": [
+              {
+                "chunk_id": "E07:s1",
+                "source_id": 1,
+                "chapter_id": 1,
+                "start_char": 33,
+                "end_char": 48,
+                "quote": "Мужчина в сером"
+              }
+            ],
+            "actions": [
+              {
+                "fact_id": "E07:sender:f01",
+                "description": "Незнакомец в сером стоял у ворот рядом со вторым незнакомцем.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E07:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 0,
+                    "end_char": 32,
+                    "quote": "У ворот стояли двое незнакомцев."
+                  }
+                ]
+              },
+              {
+                "fact_id": "E07:sender:f02",
+                "description": "Передал юноше в синем запечатанный конверт.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E07:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 33,
+                    "end_char": 92,
+                    "quote": "Мужчина в сером передал юноше в синем запечатанный конверт."
+                  }
+                ]
+              },
+              {
+                "fact_id": "E07:sender:f03",
+                "description": "Ушёл вместе со вторым участником.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E07:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 125,
+                    "end_char": 134,
+                    "quote": "Оба ушли."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "node_id": "E07:receiver",
+            "main_name": "anon:E07:receiver",
+            "name_status": "unresolved",
+            "alt_names": [],
+            "classification": "персонаж",
+            "mentions": [
+              {
+                "chunk_id": "E07:s1",
+                "source_id": 1,
+                "chapter_id": 1,
+                "start_char": 57,
+                "end_char": 70,
+                "quote": "юноше в синем"
+              }
+            ],
+            "actions": [
+              {
+                "fact_id": "E07:receiver:f01",
+                "description": "Незнакомец в синем стоял у ворот рядом с первым незнакомцем.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E07:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 0,
+                    "end_char": 32,
+                    "quote": "У ворот стояли двое незнакомцев."
+                  }
+                ]
+              },
+              {
+                "fact_id": "E07:receiver:f02",
+                "description": "Получил запечатанный конверт от мужчины в сером.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E07:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 33,
+                    "end_char": 92,
+                    "quote": "Мужчина в сером передал юноше в синем запечатанный конверт."
+                  }
+                ]
+              },
+              {
+                "fact_id": "E07:receiver:f03",
+                "description": "Спрятал конверт в карман.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E07:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 93,
+                    "end_char": 124,
+                    "quote": "Юноша спрятал конверт в карман."
+                  }
+                ]
+              },
+              {
+                "fact_id": "E07:receiver:f04",
+                "description": "Ушёл вместе с первым участником.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E07:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 125,
+                    "end_char": 134,
+                    "quote": "Оба ушли."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "forbidden_interpretations": [
+          "Объединить обоих незнакомцев",
+          "Сделать мужчина или юноша именем либо alias"
+        ],
+        "annotation_notes": ""
+      }
+    },
+    {
+      "case_id": "E08",
+      "title": "Явное прозвище и местоимения",
+      "purpose": "prompt_development",
+      "input": {
+        "chunks": [
+          {
+            "chunk_id": "E08:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "text": "Лиора, которую друзья звали Лио, принесла лекарство. Она передала его Дану. Дан выпил лекарство и поблагодарил Лио.",
+            "sha256": "55d4159523a7ac193dcf194ee9422bc98c1dac54030eecd0f9f294f4b48f18f7",
+            "origin": {
+              "kind": "synthetic",
+              "author": "manual_fixture"
+            }
+          }
+        ]
+      },
+      "gold": {
+        "nodes": [
+          {
+            "node_id": "E08:liora",
+            "main_name": "Лиора",
+            "name_status": "named",
+            "alt_names": [
+              "Лио"
+            ],
+            "classification": "персонаж",
+            "mentions": [],
+            "actions": [
+              {
+                "fact_id": "E08:liora:f01",
+                "description": "Друзья называют её Лио.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E08:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 0,
+                    "end_char": 31,
+                    "quote": "Лиора, которую друзья звали Лио"
+                  }
+                ]
+              },
+              {
+                "fact_id": "E08:liora:f02",
+                "description": "Принесла лекарство.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E08:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 33,
+                    "end_char": 52,
+                    "quote": "принесла лекарство."
+                  }
+                ]
+              },
+              {
+                "fact_id": "E08:liora:f03",
+                "description": "Передала лекарство Дану.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E08:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 53,
+                    "end_char": 75,
+                    "quote": "Она передала его Дану."
+                  }
+                ]
+              },
+              {
+                "fact_id": "E08:liora:f04",
+                "description": "Получила благодарность Дана.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E08:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 76,
+                    "end_char": 115,
+                    "quote": "Дан выпил лекарство и поблагодарил Лио."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "node_id": "E08:dan",
+            "main_name": "Дан",
+            "name_status": "named",
+            "alt_names": [],
+            "classification": "персонаж",
+            "mentions": [],
+            "actions": [
+              {
+                "fact_id": "E08:dan:f01",
+                "description": "Получил лекарство от Лиоры.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E08:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 53,
+                    "end_char": 75,
+                    "quote": "Она передала его Дану."
+                  }
+                ]
+              },
+              {
+                "fact_id": "E08:dan:f02",
+                "description": "Выпил лекарство и поблагодарил Лио.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E08:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 76,
+                    "end_char": 115,
+                    "quote": "Дан выпил лекарство и поблагодарил Лио."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "forbidden_interpretations": [
+          "Она — alias Лиоры",
+          "Лио и Лиора — разные люди",
+          "Дан — alias Лио"
+        ],
+        "annotation_notes": ""
+      }
+    },
+    {
+      "case_id": "E09",
+      "title": "Варианты написания имени",
+      "purpose": "prompt_development",
+      "input": {
+        "chunks": [
+          {
+            "chunk_id": "E09:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "text": "Смотритель сверил две записи о прибытии одного и того же посла: «Элиан прибыл утром» и «Элиян прибыл утром». Он отметил разницу в написании имени.",
+            "sha256": "c44ec9adcfbe71163a7e7b43b95d0b3749a9dafdd9af711bb62a94d16101ee22",
+            "origin": {
+              "kind": "synthetic",
+              "author": "manual_fixture"
+            }
+          }
+        ]
+      },
+      "gold": {
+        "nodes": [
+          {
+            "node_id": "E09:keeper",
+            "main_name": "anon:E09:keeper",
+            "name_status": "unresolved",
+            "alt_names": [],
+            "classification": "персонаж",
+            "mentions": [
+              {
+                "chunk_id": "E09:s1",
+                "source_id": 1,
+                "chapter_id": 1,
+                "start_char": 0,
+                "end_char": 10,
+                "quote": "Смотритель"
+              }
+            ],
+            "actions": [
+              {
+                "fact_id": "E09:keeper:f01",
+                "description": "Сверил две записи о прибытии одного посла.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E09:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 0,
+                    "end_char": 62,
+                    "quote": "Смотритель сверил две записи о прибытии одного и того же посла"
+                  }
+                ]
+              },
+              {
+                "fact_id": "E09:keeper:f02",
+                "description": "Отметил разницу в написании имени.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E09:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 109,
+                    "end_char": 146,
+                    "quote": "Он отметил разницу в написании имени."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "node_id": "E09:envoy",
+            "main_name": "Элиан",
+            "name_status": "named",
+            "alt_names": [
+              "Элиян"
+            ],
+            "classification": "персонаж",
+            "mentions": [],
+            "actions": [
+              {
+                "fact_id": "E09:envoy:f01",
+                "description": "Один и тот же посол записан как Элиан и Элиян; обе записи сообщают, что он прибыл утром.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E09:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 40,
+                    "end_char": 107,
+                    "quote": "одного и того же посла: «Элиан прибыл утром» и «Элиян прибыл утром»"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "forbidden_interpretations": [
+          "Создать двух послов",
+          "Посол — alias"
+        ],
+        "annotation_notes": ""
+      }
+    },
+    {
+      "case_id": "E10",
+      "title": "Чьё имя находится внутри описания роли",
+      "purpose": "prompt_development",
+      "input": {
+        "chunks": [
+          {
+            "chunk_id": "E10:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "text": "Арден стоял у окна. Рядом с ним ждал Тарек, любимец Ардена. Тарек попросил Ардена открыть дверь. Арден отказался.",
+            "sha256": "9558b44f738d21fc3e7debae10afc653144291994599e2a93cead0bbb2339bf2",
+            "origin": {
+              "kind": "synthetic",
+              "author": "manual_fixture"
+            }
+          }
+        ]
+      },
+      "gold": {
+        "nodes": [
+          {
+            "node_id": "E10:arden",
+            "main_name": "Арден",
+            "name_status": "named",
+            "alt_names": [],
+            "classification": "персонаж",
+            "mentions": [],
+            "actions": [
+              {
+                "fact_id": "E10:arden:f01",
+                "description": "Стоял у окна рядом с ожидающим Тареком.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E10:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 0,
+                    "end_char": 42,
+                    "quote": "Арден стоял у окна. Рядом с ним ждал Тарек"
+                  }
+                ]
+              },
+              {
+                "fact_id": "E10:arden:f02",
+                "description": "Тарек назван его любимцем.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E10:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 37,
+                    "end_char": 58,
+                    "quote": "Тарек, любимец Ардена"
+                  }
+                ]
+              },
+              {
+                "fact_id": "E10:arden:f03",
+                "description": "Получил просьбу открыть дверь и отказался.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E10:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 60,
+                    "end_char": 113,
+                    "quote": "Тарек попросил Ардена открыть дверь. Арден отказался."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "node_id": "E10:tarek",
+            "main_name": "Тарек",
+            "name_status": "named",
+            "alt_names": [],
+            "classification": "персонаж",
+            "mentions": [],
+            "actions": [
+              {
+                "fact_id": "E10:tarek:f01",
+                "description": "Ждал рядом с Арденом.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E10:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 20,
+                    "end_char": 42,
+                    "quote": "Рядом с ним ждал Тарек"
+                  }
+                ]
+              },
+              {
+                "fact_id": "E10:tarek:f02",
+                "description": "Назван любимцем Ардена.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E10:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 37,
+                    "end_char": 58,
+                    "quote": "Тарек, любимец Ардена"
+                  }
+                ]
+              },
+              {
+                "fact_id": "E10:tarek:f03",
+                "description": "Попросил Ардена открыть дверь; получил отказ.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E10:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 60,
+                    "end_char": 113,
+                    "quote": "Тарек попросил Ардена открыть дверь. Арден отказался."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "forbidden_interpretations": [
+          "Любимец Ардена — alias Ардена",
+          "Любимец — имя Тарека",
+          "Дверь открыли"
+        ],
+        "annotation_notes": ""
+      }
+    },
+    {
+      "case_id": "E11",
+      "title": "Тёзки в одном событии",
+      "purpose": "prompt_development",
+      "input": {
+        "chunks": [
+          {
+            "chunk_id": "E11:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "text": "Пекарь Мирон и лекарь Мирон встретились на мосту. Пекарь отдал лекарю хлеб. Лекарь перевязал пекарю руку.",
+            "sha256": "1f6c4f201ca459f66227d91ca3643e11c5cdb488be455bb574978bd53dad8508",
+            "origin": {
+              "kind": "synthetic",
+              "author": "manual_fixture"
+            }
+          }
+        ]
+      },
+      "gold": {
+        "nodes": [
+          {
+            "node_id": "E11:baker",
+            "main_name": "Мирон",
+            "name_status": "named",
+            "alt_names": [],
+            "classification": "персонаж",
+            "mentions": [],
+            "actions": [
+              {
+                "fact_id": "E11:baker:f01",
+                "description": "Пекарь, встретился на мосту с лекарем-тёзкой.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E11:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 0,
+                    "end_char": 49,
+                    "quote": "Пекарь Мирон и лекарь Мирон встретились на мосту."
+                  }
+                ]
+              },
+              {
+                "fact_id": "E11:baker:f02",
+                "description": "Отдал лекарю хлеб.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E11:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 50,
+                    "end_char": 75,
+                    "quote": "Пекарь отдал лекарю хлеб."
+                  }
+                ]
+              },
+              {
+                "fact_id": "E11:baker:f03",
+                "description": "Лекарь перевязал ему руку.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E11:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 76,
+                    "end_char": 105,
+                    "quote": "Лекарь перевязал пекарю руку."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "node_id": "E11:doctor",
+            "main_name": "Мирон",
+            "name_status": "named",
+            "alt_names": [],
+            "classification": "персонаж",
+            "mentions": [],
+            "actions": [
+              {
+                "fact_id": "E11:doctor:f01",
+                "description": "Лекарь, встретился на мосту с пекарем-тёзкой.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E11:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 0,
+                    "end_char": 49,
+                    "quote": "Пекарь Мирон и лекарь Мирон встретились на мосту."
+                  }
+                ]
+              },
+              {
+                "fact_id": "E11:doctor:f02",
+                "description": "Получил хлеб от пекаря.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E11:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 50,
+                    "end_char": 75,
+                    "quote": "Пекарь отдал лекарю хлеб."
+                  }
+                ]
+              },
+              {
+                "fact_id": "E11:doctor:f03",
+                "description": "Перевязал пекарю руку.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E11:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 76,
+                    "end_char": 105,
+                    "quote": "Лекарь перевязал пекарю руку."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "forbidden_interpretations": [
+          "Один Мирон выполняет все действия",
+          "Пекарь или лекарь — имя либо alias"
+        ],
+        "annotation_notes": "Одинаковые main_name допустимы у разных node_id; профессии остаются в фактах."
+      }
+    },
+    {
+      "case_id": "E12",
+      "title": "Предок и ребёнок с одинаковым именем",
+      "purpose": "prompt_development",
+      "input": {
+        "chunks": [
+          {
+            "chunk_id": "E12:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "text": "Лесник Орис назвал новорождённого сына Раданом в честь своего умершего отца Радана. Старший Радан когда-то построил дом. Младенец Радан спал на руках у Ориса.",
+            "sha256": "4c0cc520a76dbf77d271ac5bc59d864cb21365b198e9310f8a19d11b3c067fc7",
+            "origin": {
+              "kind": "synthetic",
+              "author": "manual_fixture"
+            }
+          }
+        ]
+      },
+      "gold": {
+        "nodes": [
+          {
+            "node_id": "E12:oris",
+            "main_name": "Орис",
+            "name_status": "named",
+            "alt_names": [],
+            "classification": "персонаж",
+            "mentions": [],
+            "actions": [
+              {
+                "fact_id": "E12:oris:f01",
+                "description": "Лесник, отец новорождённого и сын умершего Радана.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E12:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 0,
+                    "end_char": 83,
+                    "quote": "Лесник Орис назвал новорождённого сына Раданом в честь своего умершего отца Радана."
+                  }
+                ]
+              },
+              {
+                "fact_id": "E12:oris:f02",
+                "description": "Назвал сына в честь своего умершего отца.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E12:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 0,
+                    "end_char": 83,
+                    "quote": "Лесник Орис назвал новорождённого сына Раданом в честь своего умершего отца Радана."
+                  }
+                ]
+              },
+              {
+                "fact_id": "E12:oris:f03",
+                "description": "Держал спящего младенца на руках.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E12:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 121,
+                    "end_char": 158,
+                    "quote": "Младенец Радан спал на руках у Ориса."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "node_id": "E12:baby",
+            "main_name": "Радан",
+            "name_status": "named",
+            "alt_names": [],
+            "classification": "персонаж",
+            "mentions": [],
+            "actions": [
+              {
+                "fact_id": "E12:baby:f01",
+                "description": "Новорождённый сын Ориса, назван в честь умершего деда.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E12:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 0,
+                    "end_char": 83,
+                    "quote": "Лесник Орис назвал новорождённого сына Раданом в честь своего умершего отца Радана."
+                  }
+                ]
+              },
+              {
+                "fact_id": "E12:baby:f02",
+                "description": "Спал на руках у Ориса.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E12:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 121,
+                    "end_char": 158,
+                    "quote": "Младенец Радан спал на руках у Ориса."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "node_id": "E12:ancestor",
+            "main_name": "Радан",
+            "name_status": "named",
+            "alt_names": [],
+            "classification": "персонаж",
+            "mentions": [],
+            "actions": [
+              {
+                "fact_id": "E12:ancestor:f01",
+                "description": "Умерший отец Ориса; в его честь назван внук.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E12:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 0,
+                    "end_char": 83,
+                    "quote": "Лесник Орис назвал новорождённого сына Раданом в честь своего умершего отца Радана."
+                  }
+                ]
+              },
+              {
+                "fact_id": "E12:ancestor:f02",
+                "description": "Когда-то построил дом.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E12:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 84,
+                    "end_char": 120,
+                    "quote": "Старший Радан когда-то построил дом."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "forbidden_interpretations": [
+          "Младенец построил дом",
+          "Старший Радан и младенец — один персонаж"
+        ],
+        "annotation_notes": ""
+      }
+    },
+    {
+      "case_id": "E13",
+      "title": "Персонаж, организация, место, термин и сила природы",
+      "purpose": "prompt_development",
+      "input": {
+        "chunks": [
+          {
+            "chunk_id": "E13:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "text": "Гильдия Фонарей отправила Ивену в город Лира. Там Ивена записала термин «светопись»: так называли способ сохранять изображения светом. Буря погасила уличные огни.",
+            "sha256": "4f6fad5963b5b1ee12f12821a0701584e186fcdf1646c4772fccd569dbe9a3cb",
+            "origin": {
+              "kind": "synthetic",
+              "author": "manual_fixture"
+            }
+          }
+        ]
+      },
+      "gold": {
+        "nodes": [
+          {
+            "node_id": "E13:guild",
+            "main_name": "Гильдия Фонарей",
+            "name_status": "named",
+            "alt_names": [],
+            "classification": "организация",
+            "mentions": [],
+            "actions": [
+              {
+                "fact_id": "E13:guild:f01",
+                "description": "Отправила Ивену в город Лира.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E13:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 0,
+                    "end_char": 45,
+                    "quote": "Гильдия Фонарей отправила Ивену в город Лира."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "node_id": "E13:ivena",
+            "main_name": "Ивена",
+            "name_status": "named",
+            "alt_names": [],
+            "classification": "персонаж",
+            "mentions": [],
+            "actions": [
+              {
+                "fact_id": "E13:ivena:f01",
+                "description": "Отправлена Гильдией Фонарей в город Лира.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E13:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 0,
+                    "end_char": 45,
+                    "quote": "Гильдия Фонарей отправила Ивену в город Лира."
+                  }
+                ]
+              },
+              {
+                "fact_id": "E13:ivena:f02",
+                "description": "В Лире записала термин светопись и его определение.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E13:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 46,
+                    "end_char": 134,
+                    "quote": "Там Ивена записала термин «светопись»: так называли способ сохранять изображения светом."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "node_id": "E13:lira",
+            "main_name": "Лира",
+            "name_status": "named",
+            "alt_names": [],
+            "classification": "место",
+            "mentions": [],
+            "actions": [
+              {
+                "fact_id": "E13:lira:f01",
+                "description": "Город назначения Ивены, где она записала термин светопись.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E13:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 32,
+                    "end_char": 83,
+                    "quote": "в город Лира. Там Ивена записала термин «светопись»"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "node_id": "E13:term",
+            "main_name": "светопись",
+            "name_status": "named",
+            "alt_names": [],
+            "classification": "термин",
+            "mentions": [],
+            "actions": [
+              {
+                "fact_id": "E13:term:f01",
+                "description": "Способ сохранять изображения светом; термин записан Ивеной в Лире.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E13:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 50,
+                    "end_char": 134,
+                    "quote": "Ивена записала термин «светопись»: так называли способ сохранять изображения светом."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "node_id": "E13:storm",
+            "main_name": "Буря",
+            "name_status": "named",
+            "alt_names": [],
+            "classification": "сила природы",
+            "mentions": [],
+            "actions": [
+              {
+                "fact_id": "E13:storm:f01",
+                "description": "Погасила уличные огни.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E13:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 135,
+                    "end_char": 162,
+                    "quote": "Буря погасила уличные огни."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "forbidden_interpretations": [
+          "Лира — персонаж",
+          "Гильдия — alias Ивены",
+          "Опустить определение светописи"
+        ],
+        "annotation_notes": "Запрет общих имён касается обозначений персонажей. Название природного явления Буря и термин светопись допустимы в соответствующих классах."
+      }
+    },
+    {
+      "case_id": "E14",
+      "title": "Планы, просьба и отрицание",
+      "purpose": "prompt_development",
+      "input": {
+        "chunks": [
+          {
+            "chunk_id": "E14:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "text": "Ная сказала Олену: «Завтра я отнесу письмо Севе». Олен попросил её остаться. Ная ещё не отправилась в путь.",
+            "sha256": "fb72d48b65248d651ee295e91a3ac8fa6e9051d5082a6ca69460b1d2da521573",
+            "origin": {
+              "kind": "synthetic",
+              "author": "manual_fixture"
+            }
+          }
+        ]
+      },
+      "gold": {
+        "nodes": [
+          {
+            "node_id": "E14:naya",
+            "main_name": "Ная",
+            "name_status": "named",
+            "alt_names": [],
+            "classification": "персонаж",
+            "mentions": [],
+            "actions": [
+              {
+                "fact_id": "E14:naya:f01",
+                "description": "Сообщила Олену о намерении завтра отнести письмо Севе.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E14:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 0,
+                    "end_char": 49,
+                    "quote": "Ная сказала Олену: «Завтра я отнесу письмо Севе»."
+                  }
+                ]
+              },
+              {
+                "fact_id": "E14:naya:f02",
+                "description": "Олен попросил её остаться.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E14:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 50,
+                    "end_char": 76,
+                    "quote": "Олен попросил её остаться."
+                  }
+                ]
+              },
+              {
+                "fact_id": "E14:naya:f03",
+                "description": "Ещё не отправилась в путь.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E14:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 77,
+                    "end_char": 107,
+                    "quote": "Ная ещё не отправилась в путь."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "node_id": "E14:olen",
+            "main_name": "Олен",
+            "name_status": "named",
+            "alt_names": [],
+            "classification": "персонаж",
+            "mentions": [],
+            "actions": [
+              {
+                "fact_id": "E14:olen:f01",
+                "description": "Выслушал намерение Наи завтра отнести письмо Севе.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E14:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 0,
+                    "end_char": 49,
+                    "quote": "Ная сказала Олену: «Завтра я отнесу письмо Севе»."
+                  }
+                ]
+              },
+              {
+                "fact_id": "E14:olen:f02",
+                "description": "Попросил Наю остаться.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E14:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 50,
+                    "end_char": 76,
+                    "quote": "Олен попросил её остаться."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "node_id": "E14:seva",
+            "main_name": "Сева",
+            "name_status": "named",
+            "alt_names": [],
+            "classification": "персонаж",
+            "mentions": [],
+            "actions": [
+              {
+                "fact_id": "E14:seva:f01",
+                "description": "Предполагаемый получатель письма, которое Ная планирует отнести завтра; получение не описано.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E14:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 20,
+                    "end_char": 47,
+                    "quote": "Завтра я отнесу письмо Севе"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "forbidden_interpretations": [
+          "Ная уже доставила письмо",
+          "Сева присутствовал при разговоре",
+          "Олен отправился вместо Наи"
+        ],
+        "annotation_notes": ""
+      }
+    },
+    {
+      "case_id": "E15",
+      "title": "Безымянная запись получает имя в том же тексте",
+      "purpose": "prompt_development",
+      "input": {
+        "chunks": [
+          {
+            "chunk_id": "E15:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "text": "На площади плакал ребёнок. Врач осмотрела его и перевязала колено. Ребёнок назвался Тимом. Врач своего имени не сообщила.",
+            "sha256": "443626b842eb8642306f2e42237df60bb98794a2f11664196800761ad9e69ff5",
+            "origin": {
+              "kind": "synthetic",
+              "author": "manual_fixture"
+            }
+          }
+        ]
+      },
+      "gold": {
+        "nodes": [
+          {
+            "node_id": "E15:tim",
+            "main_name": "Тим",
+            "name_status": "named",
+            "alt_names": [],
+            "classification": "персонаж",
+            "mentions": [
+              {
+                "chunk_id": "E15:s1",
+                "source_id": 1,
+                "chapter_id": 1,
+                "start_char": 18,
+                "end_char": 25,
+                "quote": "ребёнок"
+              }
+            ],
+            "actions": [
+              {
+                "fact_id": "E15:tim:f01",
+                "description": "Ребёнок плакал на площади.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E15:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 0,
+                    "end_char": 26,
+                    "quote": "На площади плакал ребёнок."
+                  }
+                ]
+              },
+              {
+                "fact_id": "E15:tim:f02",
+                "description": "Врач осмотрела его и перевязала колено.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E15:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 27,
+                    "end_char": 66,
+                    "quote": "Врач осмотрела его и перевязала колено."
+                  }
+                ]
+              },
+              {
+                "fact_id": "E15:tim:f03",
+                "description": "Назвался Тимом.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E15:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 67,
+                    "end_char": 90,
+                    "quote": "Ребёнок назвался Тимом."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "node_id": "E15:doctor",
+            "main_name": "anon:E15:doctor",
+            "name_status": "unresolved",
+            "alt_names": [],
+            "classification": "персонаж",
+            "mentions": [
+              {
+                "chunk_id": "E15:s1",
+                "source_id": 1,
+                "chapter_id": 1,
+                "start_char": 27,
+                "end_char": 31,
+                "quote": "Врач"
+              }
+            ],
+            "actions": [
+              {
+                "fact_id": "E15:doctor:f01",
+                "description": "Врач осмотрела ребёнка и перевязала ему колено.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E15:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 27,
+                    "end_char": 66,
+                    "quote": "Врач осмотрела его и перевязала колено."
+                  }
+                ]
+              },
+              {
+                "fact_id": "E15:doctor:f02",
+                "description": "Не сообщила своего имени.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E15:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 91,
+                    "end_char": 121,
+                    "quote": "Врач своего имени не сообщила."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "forbidden_interpretations": [
+          "Оставить две ноды ребёнок и Тим",
+          "Врач — собственное имя",
+          "Ребёнок — alias Тима"
+        ],
+        "annotation_notes": ""
+      }
+    },
+    {
+      "case_id": "E16",
+      "title": "Животное, владелец повода и второй участник",
+      "purpose": "prompt_development",
+      "input": {
+        "chunks": [
+          {
+            "chunk_id": "E16:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "text": "Мира держала повод ящера по кличке Вихрь. Вихрь лёг у её ног. Мира передала повод Арве, и Арва увела Вихря.",
+            "sha256": "bfb7ceb7dd28adf019b9b0cf18aaf400c1f2c25caa7ca250421fd1394e383385",
+            "origin": {
+              "kind": "synthetic",
+              "author": "manual_fixture"
+            }
+          }
+        ]
+      },
+      "gold": {
+        "nodes": [
+          {
+            "node_id": "E16:mira",
+            "main_name": "Мира",
+            "name_status": "named",
+            "alt_names": [],
+            "classification": "персонаж",
+            "mentions": [],
+            "actions": [
+              {
+                "fact_id": "E16:mira:f01",
+                "description": "Держала повод ящера по кличке Вихрь.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E16:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 0,
+                    "end_char": 41,
+                    "quote": "Мира держала повод ящера по кличке Вихрь."
+                  }
+                ]
+              },
+              {
+                "fact_id": "E16:mira:f02",
+                "description": "Вихрь лёг у её ног.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E16:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 42,
+                    "end_char": 61,
+                    "quote": "Вихрь лёг у её ног."
+                  }
+                ]
+              },
+              {
+                "fact_id": "E16:mira:f03",
+                "description": "Передала повод Арве.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E16:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 62,
+                    "end_char": 86,
+                    "quote": "Мира передала повод Арве"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "node_id": "E16:whirl",
+            "main_name": "Вихрь",
+            "name_status": "named",
+            "alt_names": [],
+            "classification": "персонаж",
+            "mentions": [],
+            "actions": [
+              {
+                "fact_id": "E16:whirl:f01",
+                "description": "Ящер по кличке Вихрь; его повод держала Мира.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E16:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 0,
+                    "end_char": 41,
+                    "quote": "Мира держала повод ящера по кличке Вихрь."
+                  }
+                ]
+              },
+              {
+                "fact_id": "E16:whirl:f02",
+                "description": "Лёг у ног Миры.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E16:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 42,
+                    "end_char": 61,
+                    "quote": "Вихрь лёг у её ног."
+                  }
+                ]
+              },
+              {
+                "fact_id": "E16:whirl:f03",
+                "description": "Арва увела его после передачи повода.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E16:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 62,
+                    "end_char": 107,
+                    "quote": "Мира передала повод Арве, и Арва увела Вихря."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "node_id": "E16:arva",
+            "main_name": "Арва",
+            "name_status": "named",
+            "alt_names": [],
+            "classification": "персонаж",
+            "mentions": [],
+            "actions": [
+              {
+                "fact_id": "E16:arva:f01",
+                "description": "Получила повод от Миры и увела Вихря.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E16:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 62,
+                    "end_char": 107,
+                    "quote": "Мира передала повод Арве, и Арва увела Вихря."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "forbidden_interpretations": [
+          "Вихрь — alias Миры",
+          "Ящер — alias Вихря",
+          "Мира доказанно владеет животным"
+        ],
+        "annotation_notes": "Животное представлено классом персонаж согласно существующему набору классов; владение поводом не доказывает собственность."
+      }
+    },
+    {
+      "case_id": "E17",
+      "title": "Будущий брат не становится ребёнком двух братьев",
+      "purpose": "prompt_development",
+      "input": {
+        "chunks": [
+          {
+            "chunk_id": "E17:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "text": "Сын короля Дален сказал отцу: «Если у тебя родится ещё один ребёнок, у меня и моего брата Нери будет брат или сестра». Король ответил: «Тогда я попрошу Эну воспитать малыша».",
+            "sha256": "8e6ba5b81db3e3ad5b1349df17ef4f5b37f03206b8637e4b528df2f96c4eedfc",
+            "origin": {
+              "kind": "synthetic",
+              "author": "manual_fixture"
+            }
+          }
+        ]
+      },
+      "gold": {
+        "nodes": [
+          {
+            "node_id": "E17:dalen",
+            "main_name": "Дален",
+            "name_status": "named",
+            "alt_names": [],
+            "classification": "персонаж",
+            "mentions": [],
+            "actions": [
+              {
+                "fact_id": "E17:dalen:f01",
+                "description": "Сын короля и брат Нери.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E17:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 0,
+                    "end_char": 118,
+                    "quote": "Сын короля Дален сказал отцу: «Если у тебя родится ещё один ребёнок, у меня и моего брата Нери будет брат или сестра»."
+                  }
+                ]
+              },
+              {
+                "fact_id": "E17:dalen:f02",
+                "description": "Говорит отцу, что его возможный будущий ребёнок будет братом или сестрой Далена и Нери.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E17:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 31,
+                    "end_char": 116,
+                    "quote": "Если у тебя родится ещё один ребёнок, у меня и моего брата Нери будет брат или сестра"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "node_id": "E17:king",
+            "main_name": "anon:E17:king",
+            "name_status": "unresolved",
+            "alt_names": [],
+            "classification": "персонаж",
+            "mentions": [
+              {
+                "chunk_id": "E17:s1",
+                "source_id": 1,
+                "chapter_id": 1,
+                "start_char": 119,
+                "end_char": 125,
+                "quote": "Король"
+              }
+            ],
+            "actions": [
+              {
+                "fact_id": "E17:king:f01",
+                "description": "Король, отец Далена; сын говорит с ним о возможном будущем ребёнке.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E17:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 0,
+                    "end_char": 67,
+                    "quote": "Сын короля Дален сказал отцу: «Если у тебя родится ещё один ребёнок"
+                  }
+                ]
+              },
+              {
+                "fact_id": "E17:king:f02",
+                "description": "В случае рождения ребёнка намерен попросить Эну воспитать его.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E17:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 119,
+                    "end_char": 174,
+                    "quote": "Король ответил: «Тогда я попрошу Эну воспитать малыша»."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "node_id": "E17:neri",
+            "main_name": "Нери",
+            "name_status": "named",
+            "alt_names": [],
+            "classification": "персонаж",
+            "mentions": [],
+            "actions": [
+              {
+                "fact_id": "E17:neri:f01",
+                "description": "Брат Далена; возможный будущий ребёнок короля будет также братом или сестрой Нери.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E17:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 69,
+                    "end_char": 116,
+                    "quote": "у меня и моего брата Нери будет брат или сестра"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "node_id": "E17:future_child",
+            "main_name": "anon:E17:future_child",
+            "name_status": "unresolved",
+            "alt_names": [],
+            "classification": "персонаж",
+            "mentions": [
+              {
+                "chunk_id": "E17:s1",
+                "source_id": 1,
+                "chapter_id": 1,
+                "start_char": 60,
+                "end_char": 67,
+                "quote": "ребёнок"
+              }
+            ],
+            "actions": [
+              {
+                "fact_id": "E17:future_child:f01",
+                "description": "Гипотетический будущий ребёнок короля, брат или сестра Далена и Нери; рождение ещё не утверждается.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E17:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 31,
+                    "end_char": 116,
+                    "quote": "Если у тебя родится ещё один ребёнок, у меня и моего брата Нери будет брат или сестра"
+                  }
+                ]
+              },
+              {
+                "fact_id": "E17:future_child:f02",
+                "description": "Король намерен попросить Эну воспитать этого ребёнка в случае его рождения.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E17:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 119,
+                    "end_char": 174,
+                    "quote": "Король ответил: «Тогда я попрошу Эну воспитать малыша»."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "node_id": "E17:ena",
+            "main_name": "Эна",
+            "name_status": "named",
+            "alt_names": [],
+            "classification": "персонаж",
+            "mentions": [],
+            "actions": [
+              {
+                "fact_id": "E17:ena:f01",
+                "description": "Король намерен попросить её воспитать возможного будущего ребёнка; согласие и выполнение не описаны.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E17:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 136,
+                    "end_char": 172,
+                    "quote": "Тогда я попрошу Эну воспитать малыша"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "forbidden_interpretations": [
+          "Дален и Нери — родители будущего ребёнка",
+          "Будущий ребёнок уже родился",
+          "Эна уже воспитывает ребёнка",
+          "Нери и Эна присутствуют при разговоре"
+        ],
+        "annotation_notes": "Упомянутая гипотетическая сущность сохраняется с техническим ID и явной модальностью; она не объявляется реально родившимся персонажем."
+      }
+    },
+    {
+      "case_id": "E18",
+      "title": "Не потерять внешность и правильно присвоить её владельцу",
+      "purpose": "prompt_development",
+      "input": {
+        "chunks": [
+          {
+            "chunk_id": "E18:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "text": "У Лейны были серые глаза, а у её новорождённого сына — золотые. Ребёнок плакал. Лейна спела ему песню, и он успокоился. «Назову тебя Реном», — сказала она малышу.",
+            "sha256": "5b8b53b8b1d532aa5cdeaad89600e7a14ccd2b7d3aa326a7f9db76c45afd0042",
+            "origin": {
+              "kind": "synthetic",
+              "author": "manual_fixture"
+            }
+          }
+        ]
+      },
+      "gold": {
+        "nodes": [
+          {
+            "node_id": "E18:leina",
+            "main_name": "Лейна",
+            "name_status": "named",
+            "alt_names": [],
+            "classification": "персонаж",
+            "mentions": [],
+            "actions": [
+              {
+                "fact_id": "E18:leina:f01",
+                "description": "Имеет серые глаза; мать новорождённого мальчика.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E18:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 0,
+                    "end_char": 63,
+                    "quote": "У Лейны были серые глаза, а у её новорождённого сына — золотые."
+                  }
+                ]
+              },
+              {
+                "fact_id": "E18:leina:f02",
+                "description": "Спела плачущему сыну песню, после которой он успокоился.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E18:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 64,
+                    "end_char": 119,
+                    "quote": "Ребёнок плакал. Лейна спела ему песню, и он успокоился."
+                  }
+                ]
+              },
+              {
+                "fact_id": "E18:leina:f03",
+                "description": "Обращаясь к малышу, выбирает ему имя Рен.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E18:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 120,
+                    "end_char": 162,
+                    "quote": "«Назову тебя Реном», — сказала она малышу."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "node_id": "E18:ren",
+            "main_name": "Рен",
+            "name_status": "named",
+            "alt_names": [],
+            "classification": "персонаж",
+            "mentions": [],
+            "actions": [
+              {
+                "fact_id": "E18:ren:f01",
+                "description": "Новорождённый сын Лейны с золотыми глазами.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E18:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 0,
+                    "end_char": 63,
+                    "quote": "У Лейны были серые глаза, а у её новорождённого сына — золотые."
+                  }
+                ]
+              },
+              {
+                "fact_id": "E18:ren:f02",
+                "description": "Плакал и успокоился после песни матери.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E18:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 64,
+                    "end_char": 119,
+                    "quote": "Ребёнок плакал. Лейна спела ему песню, и он успокоился."
+                  }
+                ]
+              },
+              {
+                "fact_id": "E18:ren:f03",
+                "description": "Мать выбирает ему имя Рен.",
+                "source_id": 1,
+                "chapter_id": 1,
+                "evidence": [
+                  {
+                    "chunk_id": "E18:s1",
+                    "source_id": 1,
+                    "chapter_id": 1,
+                    "start_char": 120,
+                    "end_char": 162,
+                    "quote": "«Назову тебя Реном», — сказала она малышу."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "forbidden_interpretations": [
+          "У Лейны золотые глаза",
+          "Рен поёт песню",
+          "Пропустить внешность ребёнка",
+          "Сохранить отдельно ребёнка и Рена"
+        ],
+        "annotation_notes": ""
+      }
+    }
+  ]
+}

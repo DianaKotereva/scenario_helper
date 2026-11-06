@@ -1,0 +1,112 @@
+[
+  {
+    "run": "full_attribution_v2",
+    "status": "complete",
+    "command": [
+      "C:\\Users\\Диана\\scenario_helper\\scenario_helper\\scenatio_helper\\.venv-night\\Scripts\\python.exe",
+      "-c",
+      "from dotenv import load_dotenv; import runpy; load_dotenv('.env'); runpy.run_path('scripts/run_summary_experiment.py', run_name='__main__')",
+      "--run-dir",
+      "C:\\Users\\Диана\\scenario_helper\\scenario_helper\\scenatio_helper\\test_data\\prompt_revision_20261102\\full_attribution_v2",
+      "--chunk-size",
+      "6000",
+      "--overlap",
+      "250",
+      "--concurrency",
+      "200",
+      "--chapters",
+      "30",
+      "--summary-interval",
+      "10",
+      "--names-prompt",
+      "tools/preprocess_book/prompts/variants/names_attribution_v2.txt"
+    ],
+    "exit_code": 0
+  },
+  {
+    "run": "full_current_control",
+    "status": "complete",
+    "command": [
+      "C:\\Users\\Диана\\scenario_helper\\scenario_helper\\scenatio_helper\\.venv-night\\Scripts\\python.exe",
+      "-c",
+      "from dotenv import load_dotenv; import runpy; load_dotenv('.env'); runpy.run_path('scripts/run_summary_experiment.py', run_name='__main__')",
+      "--run-dir",
+      "C:\\Users\\Диана\\scenario_helper\\scenario_helper\\scenatio_helper\\test_data\\prompt_revision_20261102\\full_current_control",
+      "--chunk-size",
+      "6000",
+      "--overlap",
+      "250",
+      "--concurrency",
+      "200",
+      "--chapters",
+      "30",
+      "--summary-interval",
+      "10"
+    ],
+    "exit_code": 0
+  },
+  {
+    "run": "regression_precision_v2",
+    "status": "complete",
+    "command": [
+      "C:\\Users\\Диана\\scenario_helper\\scenario_helper\\scenatio_helper\\.venv-night\\Scripts\\python.exe",
+      "-c",
+      "from dotenv import load_dotenv; import runpy; load_dotenv('.env'); runpy.run_path('scripts/run_extraction_regressions.py', run_name='__main__')",
+      "--run-dir",
+      "C:\\Users\\Диана\\scenario_helper\\scenario_helper\\scenatio_helper\\test_data\\prompt_revision_20261102\\regression_precision_v2",
+      "--chunk-size",
+      "6000",
+      "--overlap",
+      "250",
+      "--concurrency",
+      "200",
+      "--report",
+      "C:\\Users\\Диана\\scenario_helper\\scenario_helper\\ideas\\prompt_revision_20261102\\regression_precision_v2.json",
+      "--names-prompt",
+      "tools/preprocess_book/prompts/variants/names_precision_v2.txt"
+    ],
+    "exit_code": 0
+  },
+  {
+    "run": "regression_attribution_v2",
+    "status": "complete",
+    "command": [
+      "C:\\Users\\Диана\\scenario_helper\\scenario_helper\\scenatio_helper\\.venv-night\\Scripts\\python.exe",
+      "-c",
+      "from dotenv import load_dotenv; import runpy; load_dotenv('.env'); runpy.run_path('scripts/run_extraction_regressions.py', run_name='__main__')",
+      "--run-dir",
+      "C:\\Users\\Диана\\scenario_helper\\scenario_helper\\scenatio_helper\\test_data\\prompt_revision_20261102\\regression_attribution_v2",
+      "--chunk-size",
+      "6000",
+      "--overlap",
+      "250",
+      "--concurrency",
+      "200",
+      "--report",
+      "C:\\Users\\Диана\\scenario_helper\\scenario_helper\\ideas\\prompt_revision_20261102\\regression_attribution_v2.json",
+      "--names-prompt",
+      "tools/preprocess_book/prompts/variants/names_attribution_v2.txt"
+    ],
+    "exit_code": 0
+  },
+  {
+    "run": "regression_current_control",
+    "status": "complete",
+    "command": [
+      "C:\\Users\\Диана\\scenario_helper\\scenario_helper\\scenatio_helper\\.venv-night\\Scripts\\python.exe",
+      "-c",
+      "from dotenv import load_dotenv; import runpy; load_dotenv('.env'); runpy.run_path('scripts/run_extraction_regressions.py', run_name='__main__')",
+      "--run-dir",
+      "C:\\Users\\Диана\\scenario_helper\\scenario_helper\\scenatio_helper\\test_data\\prompt_revision_20261102\\regression_current_control",
+      "--chunk-size",
+      "6000",
+      "--overlap",
+      "250",
+      "--concurrency",
+      "200",
+      "--report",
+      "C:\\Users\\Диана\\scenario_helper\\scenario_helper\\ideas\\prompt_revision_20261102\\regression_current_control.json"
+    ],
+    "exit_code": 0
+  }
+]

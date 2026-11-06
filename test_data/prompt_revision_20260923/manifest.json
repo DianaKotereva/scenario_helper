@@ -1,0 +1,38 @@
+{
+  "status": "blocked_by_provider_402",
+  "variants": {
+    "names_precision_v2": {
+      "prompt_file": "tools\\preprocess_book\\prompts\\variants\\names_precision_v2.txt",
+      "prompt_sha256": "8c7129107c10328dec150b3565ba901831d1bb1e9fa73a627e79eeb141c69be5",
+      "characters": 6644,
+      "full_run_status": "not_started_provider_402",
+      "probe": {
+        "status": "failed",
+        "status_code": 402,
+        "error_type": "APIStatusError"
+      }
+    },
+    "names_attribution_v2": {
+      "prompt_file": "tools\\preprocess_book\\prompts\\variants\\names_attribution_v2.txt",
+      "prompt_sha256": "6cb470a577928c6333a853ed988707066de0404d8dd6e1d03c2844c214aead3d",
+      "characters": 6156,
+      "full_run_status": "not_started_provider_402"
+    }
+  },
+  "baseline_prompt_sha256": "7185f14165c13bfbdd2dfe773e5327c0eb9378817e92437ccb7c822c033cdcd8",
+  "relations_prompt_sha256": "3707c52f5e3ba0ded2dfaade114fda300016541288f78308095d72bc829fafe7",
+  "chunk_size": 6000,
+  "overlap": 250,
+  "concurrency": 200,
+  "summary_interval": 10,
+  "model": "deepseek-chat",
+  "temperature": 0,
+  "input_chunks": 146,
+  "input_groups": {
+    "main30": 65,
+    "regressions": 81
+  },
+  "local_smoke_checks_passed": 4,
+  "existing_tests_passed": 36,
+  "semantic_quality_comparison": "not_available_no_new_model_responses"
+}

@@ -1,0 +1,257 @@
+{
+  "status": "ok",
+  "counts": {
+    "chapters": 30,
+    "chunks": 295,
+    "entities_total": 340,
+    "entities_raw": 0,
+    "entities_merged": 340,
+    "relations_total": 1752,
+    "relations_raw": 0,
+    "relations_merged": 1752,
+    "entity_chapter_index": 340
+  },
+  "merge_checks": {
+    "merged_without_chapters": 0,
+    "merged_relation_orphans": 0,
+    "alias_collision_count": 59
+  },
+  "errors": [],
+  "warnings": [
+    {
+      "type": "alias_collisions",
+      "count": 59,
+      "sample": [
+        {
+          "alias": "тирион",
+          "entity_ids": [
+            "merged_ent:42e8ca809ec08b1d2cef0826aeed0ad05c1bf9be",
+            "merged_ent:8e2acc79a865ec3d4acfcac5f45766e60fd18fa8"
+          ]
+        },
+        {
+          "alias": "слаанеш",
+          "entity_ids": [
+            "merged_ent:e5fa145f9d0756d39adaf0b8e4f4c77e651d9d02",
+            "merged_ent:f26e52c44a525ae13f0d5f2972edde78fd023f6e"
+          ]
+        },
+        {
+          "alias": "наггаронд",
+          "entity_ids": [
+            "merged_ent:b6c21a31921d0adb0839c91fb7a7f6fde3228ee2",
+            "merged_ent:cf41ec35e3a7b4fd0def084d4f20f58a773f22ca"
+          ]
+        },
+        {
+          "alias": "пламя азуриана",
+          "entity_ids": [
+            "merged_ent:92b269b55cc03723b49af5423198ac2f4d5335a7",
+            "merged_ent:e4e2653624e39f4c2b56af3a56447da8e12fc57d"
+          ]
+        },
+        {
+          "alias": "хаос",
+          "entity_ids": [
+            "merged_ent:6aa26463a1f44a36db8fdfe7d446caa2e5f38111",
+            "merged_ent:c5cb39aef2eef8d6db0e52d31346151fced4a18b",
+            "merged_ent:c8c758bd840b847d4a9ae8a1f669077c2c9cb841"
+          ]
+        },
+        {
+          "alias": "кхорн",
+          "entity_ids": [
+            "merged_ent:0ec7041e46516c0f114df7dba8471386544bbfc5",
+            "merged_ent:5b15d329a33e7ff37c5a9bc871035074f44acbd6"
+          ]
+        },
+        {
+          "alias": "тзинч",
+          "entity_ids": [
+            "merged_ent:1733cdf370c950a25cc7fce15fd896271912f15c",
+            "merged_ent:8cacb8de5ebb66bb14bcef491c89cbfcbdb982c0"
+          ]
+        },
+        {
+          "alias": "тьма",
+          "entity_ids": [
+            "merged_ent:2100f11172d1cc3ede991cffd8cd52a829d6aa59",
+            "merged_ent:de8792683ecc82b3a5eb9ee9c8ca9df8460979cf"
+          ]
+        },
+        {
+          "alias": "эльдар",
+          "entity_ids": [
+            "merged_ent:2868b0ecbd400191816f0d42bf7bc01246abacba",
+            "merged_ent:c3ae7d6ae9de2f0829163536186b49b3b8dac41d",
+            "merged_ent:d4f988c9be0f257c4a567da3db050cf5689f783a",
+            "merged_ent:ff1cc32f332ca490ac0b853e311a17b05ffc4dbd"
+          ]
+        },
+        {
+          "alias": "нолдор",
+          "entity_ids": [
+            "merged_ent:f13a7c0148a56b13b8238bd8bfeef741b9995b73",
+            "merged_ent:ff1cc32f332ca490ac0b853e311a17b05ffc4dbd"
+          ]
+        },
+        {
+          "alias": "аулендур",
+          "entity_ids": [
+            "merged_ent:0c06c519d7b39a8715dd16a2a9d9af523ec91099",
+            "merged_ent:2a5033afdbd847b509196ab39c2e40c14799a3e5",
+            "merged_ent:74ae387351dd1af8b7648451276036ab8f3e74e7",
+            "merged_ent:8cf94c563f5d06b68b4ba1f873455f5dcb71dcb1",
+            "merged_ent:972bdc14d2fd53ab0707f031620898cf5c85030d",
+            "merged_ent:a1a209e5b2658ce734713cc5df12245c6bb689d4",
+            "merged_ent:bd9bce25b75ffcd765ddd2d8513d6128bf8b0a9a"
+          ]
+        },
+        {
+          "alias": "махтан",
+          "entity_ids": [
+            "merged_ent:74ae387351dd1af8b7648451276036ab8f3e74e7",
+            "merged_ent:a3df4fdee2b32fa60074b0e03fbd74b0fff1ff4c"
+          ]
+        },
+        {
+          "alias": "вала",
+          "entity_ids": [
+            "merged_ent:32908e3f3132f08aa01ab5f20cc522f0e2208bcb",
+            "merged_ent:91b4bbafd113bcab3371d4a6eac2bb6a78755b5d",
+            "merged_ent:ee15d9bb90dff42ff9cb0f330feccf5e12dcb5a4"
+          ]
+        },
+        {
+          "alias": "румиль",
+          "entity_ids": [
+            "merged_ent:6fd26ff8bd6b6460aa434b2024a5ec6a0b1abe1a",
+            "merged_ent:a361ab020b50e691035a8cca12e6b53da897c3d3"
+          ]
+        },
+        {
+          "alias": "друкаи",
+          "entity_ids": [
+            "merged_ent:ed93e764545618c65b85065f7b4b111de66728f8",
+            "merged_ent:ffa41d87f9cfd83b3df275bbba5f45d1be3568aa"
+          ]
+        },
+        {
+          "alias": "малекит",
+          "entity_ids": [
+            "merged_ent:0c06c519d7b39a8715dd16a2a9d9af523ec91099",
+            "merged_ent:972bdc14d2fd53ab0707f031620898cf5c85030d",
+            "merged_ent:b5c547c4b6e91eaa99e7b53a4832096f6d266f05"
+          ]
+        },
+        {
+          "alias": "друкай",
+          "entity_ids": [
+            "merged_ent:972bdc14d2fd53ab0707f031620898cf5c85030d",
+            "merged_ent:b5c547c4b6e91eaa99e7b53a4832096f6d266f05",
+            "merged_ent:d23087949ce92042c57ffe5758203de5592c464f",
+            "merged_ent:ed93e764545618c65b85065f7b4b111de66728f8"
+          ]
+        },
+        {
+          "alias": "король-феникс",
+          "entity_ids": [
+            "merged_ent:0ad43d961af4954cdc15bbd7011f3a04125acaf5",
+            "merged_ent:972bdc14d2fd53ab0707f031620898cf5c85030d"
+          ]
+        },
+        {
+          "alias": "король-чародей",
+          "entity_ids": [
+            "merged_ent:0c06c519d7b39a8715dd16a2a9d9af523ec91099",
+            "merged_ent:87645d3f815075ab3873858dc8fbb382c7807b25",
+            "merged_ent:972bdc14d2fd53ab0707f031620898cf5c85030d",
+            "merged_ent:b5c547c4b6e91eaa99e7b53a4832096f6d266f05",
+            "merged_ent:c0442d60b37a4e504bd814c907733b26d760abd1"
+          ]
+        },
+        {
+          "alias": "курьо",
+          "entity_ids": [
+            "merged_ent:0c06c519d7b39a8715dd16a2a9d9af523ec91099",
+            "merged_ent:972bdc14d2fd53ab0707f031620898cf5c85030d"
+          ]
+        },
+        {
+          "alias": "принц нолдор",
+          "entity_ids": [
+            "merged_ent:0c06c519d7b39a8715dd16a2a9d9af523ec91099",
+            "merged_ent:972bdc14d2fd53ab0707f031620898cf5c85030d",
+            "merged_ent:b5c547c4b6e91eaa99e7b53a4832096f6d266f05",
+            "merged_ent:d23087949ce92042c57ffe5758203de5592c464f"
+          ]
+        },
+        {
+          "alias": "тёмный эльф",
+          "entity_ids": [
+            "merged_ent:7bb4f7fd3409343b14ee2bce81f6be1619f933b3",
+            "merged_ent:972bdc14d2fd53ab0707f031620898cf5c85030d",
+            "merged_ent:b5c547c4b6e91eaa99e7b53a4832096f6d266f05"
+          ]
+        },
+        {
+          "alias": "феанаро",
+          "entity_ids": [
+            "merged_ent:0c06c519d7b39a8715dd16a2a9d9af523ec91099",
+            "merged_ent:972bdc14d2fd53ab0707f031620898cf5c85030d",
+            "merged_ent:b5c547c4b6e91eaa99e7b53a4832096f6d266f05"
+          ]
+        },
+        {
+          "alias": "чародей",
+          "entity_ids": [
+            "merged_ent:972bdc14d2fd53ab0707f031620898cf5c85030d",
+            "merged_ent:b5c547c4b6e91eaa99e7b53a4832096f6d266f05"
+          ]
+        },
+        {
+          "alias": "былой владыка наггарота",
+          "entity_ids": [
+            "merged_ent:972bdc14d2fd53ab0707f031620898cf5c85030d",
+            "merged_ent:b5c547c4b6e91eaa99e7b53a4832096f6d266f05"
+          ]
+        },
+        {
+          "alias": "былой повелитель наггарота",
+          "entity_ids": [
+            "merged_ent:972bdc14d2fd53ab0707f031620898cf5c85030d",
+            "merged_ent:b5c547c4b6e91eaa99e7b53a4832096f6d266f05"
+          ]
+        },
+        {
+          "alias": "внук",
+          "entity_ids": [
+            "merged_ent:0c06c519d7b39a8715dd16a2a9d9af523ec91099",
+            "merged_ent:972bdc14d2fd53ab0707f031620898cf5c85030d"
+          ]
+        },
+        {
+          "alias": "нолдо",
+          "entity_ids": [
+            "merged_ent:7c4ab1fd6de1a7eee45e87e540198a608f993445",
+            "merged_ent:972bdc14d2fd53ab0707f031620898cf5c85030d"
+          ]
+        },
+        {
+          "alias": "первенец финвэ",
+          "entity_ids": [
+            "merged_ent:0c06c519d7b39a8715dd16a2a9d9af523ec91099",
+            "merged_ent:972bdc14d2fd53ab0707f031620898cf5c85030d"
+          ]
+        },
+        {
+          "alias": "племянник",
+          "entity_ids": [
+            "merged_ent:972bdc14d2fd53ab0707f031620898cf5c85030d",
+            "merged_ent:b0e883924d7af348bbab89e7ded6b7b5414163c2"
+          ]
+        }
+      ]
+    }
+  ]
+}

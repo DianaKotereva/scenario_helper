@@ -31,6 +31,8 @@ from tools.preprocess_book.make_graph.v2_models import (
 from tools.preprocess_book.config.preprocess_settings import V2_VERIFICATION_LAST_N
 from tools.preprocess_book.storage.storage import FileManager
 
+from tools.preprocess_book.services.action_evidence import action_entries_payload
+
 logger = logging.getLogger(__name__)
 
 GENERIC_NAME_TOKENS = {
@@ -129,7 +131,7 @@ class VerificationPipelineV2:
         llm_enabled: bool = True,
         max_files: int | None = None,
         enable_bridge_merge: bool = True,
-        judge_concurrency: int = 6,
+        judge_concurrency: int | None = None,
         strict_source_coverage: bool | None = None,
         strict_extraction_coverage: bool | None = None,
         repair_exact_name_only: bool = True,
@@ -137,6 +139,7 @@ class VerificationPipelineV2:
         verification_snippets_top_k: int = 5,
         summary_interval: int = 0,
         profile_service: EntityProfileService | None = None,
+        semaphore: asyncio.Semaphore | None = None,
     ):
         self.results_dir = results_dir
         self.output_path = output_path
@@ -144,7 +147,8 @@ class VerificationPipelineV2:
         self.top_k = top_k
         self.max_files = max_files
         self.enable_bridge_merge = enable_bridge_merge
-        self.judge_concurrency = max(1, judge_concurrency)
+        from tools.preprocess_book.config.preprocess_settings import PARALLEL_CONCURRENCY
+        self.judge_concurrency = max(1, judge_concurrency or PARALLEL_CONCURRENCY)
         self.strict_source_coverage = (
             bool(strict_source_coverage)
             if strict_source_coverage is not None
@@ -174,7 +178,7 @@ class VerificationPipelineV2:
             verification_last_n=self.verification_last_n,
             verification_snippets_top_k=self.verification_snippets_top_k,
         )
-        self._judge_semaphore = asyncio.Semaphore(self.judge_concurrency)
+        self._judge_semaphore = semaphore or asyncio.Semaphore(self.judge_concurrency)
         self.summary_interval = int(summary_interval)
         if self.summary_interval < 0:
             raise ValueError("summary_interval must be nonnegative")
@@ -625,6 +629,7 @@ class VerificationPipelineV2:
             actions=self._flatten_actions(raw_actions),
             event_idx=idx,
             action_entries=self._extract_action_entries(raw_actions, source_id),
+            extraction_ids=list(raw.get("extraction_ids") or []),
         )
 
     async def _judge_candidate_async(self, event: NodeEvent, cand, cluster) -> dict:
@@ -636,7 +641,7 @@ class VerificationPipelineV2:
                     "alt_names": event.alt_names,
                     "kinship_aliases": event.kinship_aliases,
                     "classification": event.classification,
-                    "actions": event.actions,
+                    "actions": action_entries_payload(event.action_entries),
                 },
                 source_id=event.source_id,
             )
@@ -843,7 +848,7 @@ class VerificationPipelineV2:
             "alt_names": cluster.alt_names,
             "kinship_aliases": list(getattr(cluster, "kinship_aliases", [])),
             "classification": cluster.classification,
-            "actions": cluster.profile_text(last_n=12),
+            "actions": action_entries_payload(cluster.actions[-12:]),
         }
 
     def _pick_merge_direction(self, a_root: str, b_root: str) -> tuple[str, str]:
@@ -1192,6 +1197,7 @@ class VerificationPipelineV2:
                         "stage": "per_event",
                         "source_id": source_id,
                         "event_idx": event.event_idx,
+                        "extraction_ids": event.extraction_ids,
                         "main_name": event.main_name,
                         "classification": event.classification,
                         "action": action,

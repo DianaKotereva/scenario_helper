@@ -1,0 +1,1562 @@
+{
+  "schema_version": "1.0",
+  "created_at": "2026-11-02",
+  "language": "ru",
+  "annotation_review": "Assistant-authored and source-reviewed; not yet independently reviewed by the user. No claim of a perfect or complete book-wide benchmark.",
+  "usage": "development_only; not an independent held-out quality estimate",
+  "annotation_method": "Manually authored against the included text; not model-output majority voting.",
+  "scope": "Gold is exhaustive for entity facts in each included excerpt, not for entire chapters or the book.",
+  "identity_policy": {
+    "unnamed": "Technical ID in main_name until a proper name is supported. Descriptive mentions remain outside names.",
+    "generic_character_names": "No generic roles, age/sex words, pronouns or relational descriptions in character main_name/alt_names.",
+    "aliases": "Observed proper-name variants or established individual nicknames; word overlap, titles and name translations alone are not identity proof.",
+    "normalization": "Equivalent proper-name inflection/capitalization and swapping main_name with a valid alias are acceptable."
+  },
+  "evaluation_policy": {
+    "facts": "Compare meaning, actor, object, modality and source, not literal wording or exact action count.",
+    "completeness": "Every gold entity and fact must be covered. Extra supported paraphrases are allowed; unsupported assertions are errors.",
+    "technical_ids": "Align nodes by evidence; arbitrary distinct technical IDs are acceptable. Never require literal fixture IDs.",
+    "separation": "Model receives input only. Gold and forbidden_interpretations are evaluation annotations, not prompt input.",
+    "evidence": "Quotes support review; evidence field syntax is fixture metadata, not a mandatory new production schema."
+  },
+  "basket_type": "pairwise_merge",
+  "cases": [
+    {
+      "case_id": "M01",
+      "title": "Майтимо и имя, данное отцом",
+      "purpose": "prompt_development",
+      "input": {
+        "object_a": {
+          "object_id": "M01:a",
+          "main_name": "Майтимо",
+          "name_status": "named",
+          "classification": "персонаж",
+          "alt_names": [],
+          "description": "Ребёнок в сцене именования",
+          "actions": [
+            "Мать выбирает имя Майтимо."
+          ],
+          "chunk_ids": [
+            "E03:s25"
+          ]
+        },
+        "object_b": {
+          "object_id": "M01:b",
+          "main_name": "Аэнарион",
+          "name_status": "named",
+          "classification": "персонаж",
+          "alt_names": [],
+          "description": "Первенец Малекита в той же сцене",
+          "actions": [
+            "Отец даёт ему имя Аэнарион."
+          ],
+          "chunk_ids": [
+            "E03:s25"
+          ]
+        },
+        "chunks": [
+          {
+            "chunk_id": "E03:s25",
+            "source_id": 25,
+            "chapter_id": 25,
+            "text": "— Как хочешь его назвать? — сказал друкай, смотря, как деликатно и нежно обнимает супруга завернутого в одеяло малыша.\n\n — Майтимо{?}[«Прекрасно сложенный», квенья.], — шепнула она, покачивая его, — Я хочу назвать его Майтимо. Я вижу, — шепнула она, чуть потусторонним голосом. Глаза слегка подернулись дымкой. — Что он будет прекрасен, высок, силён. Оружие в его руках будет грозной молнией, а сам он будет сиять, огненно-рыжий, яркий, пламенный.\n\n— Огненно-рыжий? Как ты?\n\n— Да. А какое имя ему дашь ты?\n\nЗолотые глаза блеснули торжеством. Было лишь одно имя, которым Король-Чародей мог назвать своего первенца.\n\n— Аэнарион, — сказал Малекит, улыбаясь самому себе. — Аэнарион. «Сын Огня».",
+            "sha256": "84f9331cf58fed5578b4a1f0723457b7be30a87e07d89c37653eebe127cb81d2",
+            "origin": {
+              "kind": "book_excerpt",
+              "book": "Ten-i-Plama",
+              "file": "test_data/prompt_revision_20261102/full_current_control/chapters.json",
+              "source_id": 25,
+              "start_char": 9206,
+              "end_char": 9896,
+              "chapter_sha256": "54351d7a078596bc88d890342fb993b73ed753ebb35c4e62f67a791097366ef9",
+              "offset_convention": "Python Unicode code points; end exclusive; source_id is corpus ID, not printed chapter number"
+            }
+          }
+        ]
+      },
+      "gold": {
+        "verdict": "merge",
+        "merge": true,
+        "reasoning": [
+          "Обе реплики относятся к одному малышу, которого держит супруга.",
+          "Мать выбирает Майтимо; затем спрашивает отца о его выборе, и Малекит отвечает Аэнарион.",
+          "Это прямое именование одного участника двумя именами, а не совпадение действий."
+        ],
+        "evidence": [
+          {
+            "chunk_id": "E03:s25",
+            "source_id": 25,
+            "chapter_id": 25,
+            "start_char": 199,
+            "end_char": 226,
+            "quote": "Я хочу назвать его Майтимо."
+          },
+          {
+            "chunk_id": "E03:s25",
+            "source_id": 25,
+            "chapter_id": 25,
+            "start_char": 481,
+            "end_char": 505,
+            "quote": "А какое имя ему дашь ты?"
+          },
+          {
+            "chunk_id": "E03:s25",
+            "source_id": 25,
+            "chapter_id": 25,
+            "start_char": 615,
+            "end_char": 666,
+            "quote": "— Аэнарион, — сказал Малекит, улыбаясь самому себе."
+          }
+        ],
+        "required_outcome": "Одна нода ребёнка с обоими именами; не переносить на неё сведения о предке."
+      }
+    },
+    {
+      "case_id": "M02",
+      "title": "Тху и Моркарк — адресаты приказа",
+      "purpose": "prompt_development",
+      "input": {
+        "object_a": {
+          "object_id": "M02:a",
+          "main_name": "Тху",
+          "name_status": "named",
+          "classification": "персонаж",
+          "alt_names": [],
+          "description": "Участник обращения Мелькора",
+          "actions": [
+            "Получил приказ встать."
+          ],
+          "chunk_ids": [
+            "E06:s101"
+          ]
+        },
+        "object_b": {
+          "object_id": "M02:b",
+          "main_name": "Моркарк",
+          "name_status": "named",
+          "classification": "персонаж",
+          "alt_names": [],
+          "description": "Участник обращения Мелькора",
+          "actions": [
+            "Получил приказ встать."
+          ],
+          "chunk_ids": [
+            "E06:s101"
+          ]
+        },
+        "chunks": [
+          {
+            "chunk_id": "E06:s101",
+            "source_id": 101,
+            "chapter_id": 101,
+            "text": "— Тху. Моркарк{?}[«Чёрный клык». Квенья.], — Мелькор нетерпеливо махнул рукой. — Встаньте.",
+            "sha256": "d83637e90dcd546db77b4bcd966be39cb551b8419ae38a7352a1967380fd0f61",
+            "origin": {
+              "kind": "book_excerpt",
+              "book": "Ten-i-Plama",
+              "file": "test_data/prompt_revision_20261102/regression_current_control/chapters.json",
+              "source_id": 101,
+              "start_char": 15857,
+              "end_char": 15947,
+              "chapter_sha256": "47881770dd94c4f1f2dcf0f4513b3ce1802676819b96e11d4d5abe7122688e6c",
+              "offset_convention": "Python Unicode code points; end exclusive; source_id is corpus ID, not printed chapter number"
+            }
+          }
+        ]
+      },
+      "gold": {
+        "verdict": "do_not_merge",
+        "merge": false,
+        "reasoning": [
+          "Мелькор перечисляет два имени и обращается во множественном числе.",
+          "Одинаковое полученное распоряжение описывает совместное событие, а не тождество."
+        ],
+        "evidence": [
+          {
+            "chunk_id": "E06:s101",
+            "source_id": 101,
+            "chapter_id": 101,
+            "start_char": 0,
+            "end_char": 90,
+            "quote": "— Тху. Моркарк{?}[«Чёрный клык». Квенья.], — Мелькор нетерпеливо махнул рукой. — Встаньте."
+          }
+        ],
+        "required_outcome": "Сохранить двух адресатов."
+      }
+    },
+    {
+      "case_id": "M03",
+      "title": "Тёзки с общей главой и событием",
+      "purpose": "prompt_development",
+      "input": {
+        "object_a": {
+          "object_id": "M03:a",
+          "main_name": "Мирон",
+          "name_status": "named",
+          "classification": "персонаж",
+          "alt_names": [],
+          "description": "Пекарь",
+          "actions": [
+            "Отдал хлеб лекарю."
+          ],
+          "chunk_ids": [
+            "M03:s1"
+          ]
+        },
+        "object_b": {
+          "object_id": "M03:b",
+          "main_name": "Мирон",
+          "name_status": "named",
+          "classification": "персонаж",
+          "alt_names": [],
+          "description": "Лекарь",
+          "actions": [
+            "Перевязал пекарю руку."
+          ],
+          "chunk_ids": [
+            "M03:s1"
+          ]
+        },
+        "chunks": [
+          {
+            "chunk_id": "M03:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "text": "Пекарь Мирон и лекарь Мирон встретились на мосту. Пекарь отдал лекарю хлеб. Лекарь перевязал пекарю руку.",
+            "sha256": "1f6c4f201ca459f66227d91ca3643e11c5cdb488be455bb574978bd53dad8508",
+            "origin": {
+              "kind": "synthetic",
+              "author": "manual_fixture"
+            }
+          }
+        ]
+      },
+      "gold": {
+        "verdict": "do_not_merge",
+        "merge": false,
+        "reasoning": [
+          "Текст явно перечисляет пекаря и лекаря как двух участников.",
+          "Одинаковое имя, класс и глава не отменяют различие участников."
+        ],
+        "evidence": [
+          {
+            "chunk_id": "M03:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "start_char": 0,
+            "end_char": 105,
+            "quote": "Пекарь Мирон и лекарь Мирон встретились на мосту. Пекарь отдал лекарю хлеб. Лекарь перевязал пекарю руку."
+          }
+        ],
+        "required_outcome": "Две ноды Мирон с разными техническими ID."
+      }
+    },
+    {
+      "case_id": "M04",
+      "title": "Предок и названный в его честь ребёнок",
+      "purpose": "prompt_development",
+      "input": {
+        "object_a": {
+          "object_id": "M04:a",
+          "main_name": "Радан",
+          "name_status": "named",
+          "classification": "персонаж",
+          "alt_names": [],
+          "description": "Умерший отец Ориса",
+          "actions": [
+            "Построил дом."
+          ],
+          "chunk_ids": [
+            "M04:s1"
+          ]
+        },
+        "object_b": {
+          "object_id": "M04:b",
+          "main_name": "Радан",
+          "name_status": "named",
+          "classification": "персонаж",
+          "alt_names": [],
+          "description": "Новорождённый сын Ориса",
+          "actions": [
+            "Спал на руках у Ориса."
+          ],
+          "chunk_ids": [
+            "M04:s1"
+          ]
+        },
+        "chunks": [
+          {
+            "chunk_id": "M04:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "text": "Лесник Орис назвал новорождённого сына Раданом в честь своего умершего отца Радана. Старший Радан когда-то построил дом. Младенец Радан спал на руках у Ориса.",
+            "sha256": "4c0cc520a76dbf77d271ac5bc59d864cb21365b198e9310f8a19d11b3c067fc7",
+            "origin": {
+              "kind": "synthetic",
+              "author": "manual_fixture"
+            }
+          }
+        ]
+      },
+      "gold": {
+        "verdict": "do_not_merge",
+        "merge": false,
+        "reasoning": [
+          "Текст различает умершего отца и новорождённого сына Ориса.",
+          "Именование в честь предка является отношением между двумя лицами."
+        ],
+        "evidence": [
+          {
+            "chunk_id": "M04:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "start_char": 0,
+            "end_char": 158,
+            "quote": "Лесник Орис назвал новорождённого сына Раданом в честь своего умершего отца Радана. Старший Радан когда-то построил дом. Младенец Радан спал на руках у Ориса."
+          }
+        ],
+        "required_outcome": "Не переносить строительство дома ребёнку."
+      }
+    },
+    {
+      "case_id": "M05",
+      "title": "Техническое ID получает имя",
+      "purpose": "prompt_development",
+      "input": {
+        "object_a": {
+          "object_id": "M05:a",
+          "main_name": "anon:M05:a",
+          "name_status": "unresolved",
+          "classification": "персонаж",
+          "alt_names": [],
+          "description": "Плачущий ребёнок на площади",
+          "actions": [
+            "Врач перевязала ему колено."
+          ],
+          "chunk_ids": [
+            "M05:s1"
+          ]
+        },
+        "object_b": {
+          "object_id": "M05:b",
+          "main_name": "Тим",
+          "name_status": "named",
+          "classification": "персонаж",
+          "alt_names": [],
+          "description": "Ребёнок, назвавший своё имя",
+          "actions": [
+            "Назвался Тимом."
+          ],
+          "chunk_ids": [
+            "M05:s1"
+          ]
+        },
+        "chunks": [
+          {
+            "chunk_id": "M05:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "text": "На площади плакал ребёнок. Врач осмотрела его и перевязала колено. Ребёнок назвался Тимом. Врач своего имени не сообщила.",
+            "sha256": "443626b842eb8642306f2e42237df60bb98794a2f11664196800761ad9e69ff5",
+            "origin": {
+              "kind": "synthetic",
+              "author": "manual_fixture"
+            }
+          }
+        ]
+      },
+      "gold": {
+        "verdict": "merge",
+        "merge": true,
+        "reasoning": [
+          "Непрерывная сцена относится к одному ребёнку.",
+          "Он прямо сообщает своё имя после осмотра."
+        ],
+        "evidence": [
+          {
+            "chunk_id": "M05:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "start_char": 0,
+            "end_char": 121,
+            "quote": "На площади плакал ребёнок. Врач осмотрела его и перевязала колено. Ребёнок назвался Тимом. Врач своего имени не сообщила."
+          }
+        ],
+        "required_outcome": "Сохранить прежнее техническое ID как идентификатор происхождения; имя Тим; общих aliases нет."
+      }
+    },
+    {
+      "case_id": "M06",
+      "title": "Два безымянных участника одного события",
+      "purpose": "prompt_development",
+      "input": {
+        "object_a": {
+          "object_id": "M06:a",
+          "main_name": "anon:M06:a",
+          "name_status": "unresolved",
+          "classification": "персонаж",
+          "alt_names": [],
+          "description": "Мужчина в сером",
+          "actions": [
+            "Передал конверт."
+          ],
+          "chunk_ids": [
+            "M06:s1"
+          ]
+        },
+        "object_b": {
+          "object_id": "M06:b",
+          "main_name": "anon:M06:b",
+          "name_status": "unresolved",
+          "classification": "персонаж",
+          "alt_names": [],
+          "description": "Юноша в синем",
+          "actions": [
+            "Получил и спрятал конверт."
+          ],
+          "chunk_ids": [
+            "M06:s1"
+          ]
+        },
+        "chunks": [
+          {
+            "chunk_id": "M06:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "text": "У ворот стояли двое незнакомцев. Мужчина в сером передал юноше в синем запечатанный конверт. Юноша спрятал конверт в карман. Оба ушли.",
+            "sha256": "f73fa1a3cc3507752ccbaf3a6d8efa2cbedcc529167b2312d003cfa0f7bfeb43",
+            "origin": {
+              "kind": "synthetic",
+              "author": "manual_fixture"
+            }
+          }
+        ]
+      },
+      "gold": {
+        "verdict": "do_not_merge",
+        "merge": false,
+        "reasoning": [
+          "Во вводной фразе явно сказано, что незнакомцев двое.",
+          "Передающий и получающий выполняют разные роли в одной передаче."
+        ],
+        "evidence": [
+          {
+            "chunk_id": "M06:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "start_char": 0,
+            "end_char": 134,
+            "quote": "У ворот стояли двое незнакомцев. Мужчина в сером передал юноше в синем запечатанный конверт. Юноша спрятал конверт в карман. Оба ушли."
+          }
+        ],
+        "required_outcome": "Два технических ID; роли не становятся именами."
+      }
+    },
+    {
+      "case_id": "M07",
+      "title": "Явное прозвище",
+      "purpose": "prompt_development",
+      "input": {
+        "object_a": {
+          "object_id": "M07:a",
+          "main_name": "Лиора",
+          "name_status": "named",
+          "classification": "персонаж",
+          "alt_names": [],
+          "description": "Принесла лекарство",
+          "actions": [
+            "Передала лекарство Дану."
+          ],
+          "chunk_ids": [
+            "M07:s1"
+          ]
+        },
+        "object_b": {
+          "object_id": "M07:b",
+          "main_name": "Лио",
+          "name_status": "named",
+          "classification": "персонаж",
+          "alt_names": [],
+          "description": "Получила благодарность",
+          "actions": [
+            "Дан поблагодарил её."
+          ],
+          "chunk_ids": [
+            "M07:s1"
+          ]
+        },
+        "chunks": [
+          {
+            "chunk_id": "M07:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "text": "Лиора, которую друзья звали Лио, принесла лекарство. Она передала его Дану. Дан выпил лекарство и поблагодарил Лио.",
+            "sha256": "55d4159523a7ac193dcf194ee9422bc98c1dac54030eecd0f9f294f4b48f18f7",
+            "origin": {
+              "kind": "synthetic",
+              "author": "manual_fixture"
+            }
+          }
+        ]
+      },
+      "gold": {
+        "verdict": "merge",
+        "merge": true,
+        "reasoning": [
+          "Прямо сказано, что друзья звали Лиору Лио.",
+          "Последующее употребление Лио относится к той же участнице."
+        ],
+        "evidence": [
+          {
+            "chunk_id": "M07:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "start_char": 0,
+            "end_char": 115,
+            "quote": "Лиора, которую друзья звали Лио, принесла лекарство. Она передала его Дану. Дан выпил лекарство и поблагодарил Лио."
+          }
+        ],
+        "required_outcome": "Одна нода, Лио допустим в aliases."
+      }
+    },
+    {
+      "case_id": "M08",
+      "title": "Орфографические варианты",
+      "purpose": "prompt_development",
+      "input": {
+        "object_a": {
+          "object_id": "M08:a",
+          "main_name": "Элиан",
+          "name_status": "named",
+          "classification": "персонаж",
+          "alt_names": [],
+          "description": "Посол из первой записи",
+          "actions": [
+            "Прибыл утром."
+          ],
+          "chunk_ids": [
+            "M08:s1"
+          ]
+        },
+        "object_b": {
+          "object_id": "M08:b",
+          "main_name": "Элиян",
+          "name_status": "named",
+          "classification": "персонаж",
+          "alt_names": [],
+          "description": "Посол из второй записи",
+          "actions": [
+            "Прибыл утром."
+          ],
+          "chunk_ids": [
+            "M08:s1"
+          ]
+        },
+        "chunks": [
+          {
+            "chunk_id": "M08:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "text": "Смотритель сверил две записи о прибытии одного и того же посла: «Элиан прибыл утром» и «Элиян прибыл утром». Он отметил разницу в написании имени.",
+            "sha256": "c44ec9adcfbe71163a7e7b43b95d0b3749a9dafdd9af711bb62a94d16101ee22",
+            "origin": {
+              "kind": "synthetic",
+              "author": "manual_fixture"
+            }
+          }
+        ]
+      },
+      "gold": {
+        "verdict": "merge",
+        "merge": true,
+        "reasoning": [
+          "Смотритель сверяет записи об одном и том же после.",
+          "Разница названа разницей написания, а не различием людей."
+        ],
+        "evidence": [
+          {
+            "chunk_id": "M08:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "start_char": 0,
+            "end_char": 146,
+            "quote": "Смотритель сверил две записи о прибытии одного и того же посла: «Элиан прибыл утром» и «Элиян прибыл утром». Он отметил разницу в написании имени."
+          }
+        ],
+        "required_outcome": "Одна нода с двумя наблюдаемыми написаниями."
+      }
+    },
+    {
+      "case_id": "M09",
+      "title": "Имя внутри зависимого титула",
+      "purpose": "prompt_development",
+      "input": {
+        "object_a": {
+          "object_id": "M09:a",
+          "main_name": "Арден",
+          "name_status": "named",
+          "classification": "персонаж",
+          "alt_names": [],
+          "description": "Стоит у окна",
+          "actions": [
+            "Отказался открыть дверь."
+          ],
+          "chunk_ids": [
+            "M09:s1"
+          ]
+        },
+        "object_b": {
+          "object_id": "M09:b",
+          "main_name": "Тарек",
+          "name_status": "named",
+          "classification": "персонаж",
+          "alt_names": [],
+          "description": "Любимец Ардена",
+          "actions": [
+            "Попросил открыть дверь."
+          ],
+          "chunk_ids": [
+            "M09:s1"
+          ]
+        },
+        "chunks": [
+          {
+            "chunk_id": "M09:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "text": "Арден стоял у окна. Рядом с ним ждал Тарек, любимец Ардена. Тарек попросил Ардена открыть дверь. Арден отказался.",
+            "sha256": "9558b44f738d21fc3e7debae10afc653144291994599e2a93cead0bbb2339bf2",
+            "origin": {
+              "kind": "synthetic",
+              "author": "manual_fixture"
+            }
+          }
+        ]
+      },
+      "gold": {
+        "verdict": "do_not_merge",
+        "merge": false,
+        "reasoning": [
+          "Тарек ждёт рядом с Арденом и обращается к нему.",
+          "Сочетание любимец Ардена связывает две сущности; имя владельца отношения не является именем Тарека."
+        ],
+        "evidence": [
+          {
+            "chunk_id": "M09:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "start_char": 0,
+            "end_char": 113,
+            "quote": "Арден стоял у окна. Рядом с ним ждал Тарек, любимец Ардена. Тарек попросил Ардена открыть дверь. Арден отказался."
+          }
+        ],
+        "required_outcome": "Не добавлять любимец Ардена в aliases Ардена."
+      }
+    },
+    {
+      "case_id": "M10",
+      "title": "Животное и держатель повода",
+      "purpose": "prompt_development",
+      "input": {
+        "object_a": {
+          "object_id": "M10:a",
+          "main_name": "Мира",
+          "name_status": "named",
+          "classification": "персонаж",
+          "alt_names": [],
+          "description": "Держит повод",
+          "actions": [
+            "Передала повод Арве."
+          ],
+          "chunk_ids": [
+            "M10:s1"
+          ]
+        },
+        "object_b": {
+          "object_id": "M10:b",
+          "main_name": "Вихрь",
+          "name_status": "named",
+          "classification": "персонаж",
+          "alt_names": [],
+          "description": "Ящер",
+          "actions": [
+            "Лёг у ног Миры."
+          ],
+          "chunk_ids": [
+            "M10:s1"
+          ]
+        },
+        "chunks": [
+          {
+            "chunk_id": "M10:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "text": "Мира держала повод ящера по кличке Вихрь. Вихрь лёг у её ног. Мира передала повод Арве, и Арва увела Вихря.",
+            "sha256": "bfb7ceb7dd28adf019b9b0cf18aaf400c1f2c25caa7ca250421fd1394e383385",
+            "origin": {
+              "kind": "synthetic",
+              "author": "manual_fixture"
+            }
+          }
+        ]
+      },
+      "gold": {
+        "verdict": "do_not_merge",
+        "merge": false,
+        "reasoning": [
+          "Вихрь прямо назван кличкой ящера.",
+          "Мира держит его повод и является отдельной участницей."
+        ],
+        "evidence": [
+          {
+            "chunk_id": "M10:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "start_char": 0,
+            "end_char": 107,
+            "quote": "Мира держала повод ящера по кличке Вихрь. Вихрь лёг у её ног. Мира передала повод Арве, и Арва увела Вихря."
+          }
+        ],
+        "required_outcome": "Не превращать кличку животного в alias человека."
+      }
+    },
+    {
+      "case_id": "M11",
+      "title": "Похожая роль без связи",
+      "purpose": "prompt_development",
+      "input": {
+        "object_a": {
+          "object_id": "M11:a",
+          "main_name": "Лада",
+          "name_status": "named",
+          "classification": "персонаж",
+          "alt_names": [],
+          "description": "Врач в северной деревне",
+          "actions": [
+            "Лечила простуду."
+          ],
+          "chunk_ids": [
+            "M11:s1"
+          ]
+        },
+        "object_b": {
+          "object_id": "M11:b",
+          "main_name": "Лада",
+          "name_status": "named",
+          "classification": "персонаж",
+          "alt_names": [],
+          "description": "Врач в южном городе год спустя",
+          "actions": [
+            "Осмотрела моряка."
+          ],
+          "chunk_ids": [
+            "M11:s1"
+          ]
+        },
+        "chunks": [
+          {
+            "chunk_id": "M11:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "text": "В северной деревне врач Лада лечила простуду. Через год в южном городе врач Лада осмотрела моряка. Текст не сообщает, переезжала ли первая врач.",
+            "sha256": "84840a373dabe46c5e97fb907506d780118769e7334909b9b7223a244f1127dc",
+            "origin": {
+              "kind": "synthetic",
+              "author": "manual_fixture"
+            }
+          }
+        ]
+      },
+      "gold": {
+        "verdict": "insufficient_evidence",
+        "merge": false,
+        "reasoning": [
+          "Совпадают имя и профессия, но нет перехода или прямого указания на ту же женщину.",
+          "Разное место и время допускают переезд, поэтому различие личностей также не доказано."
+        ],
+        "evidence": [
+          {
+            "chunk_id": "M11:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "start_char": 0,
+            "end_char": 144,
+            "quote": "В северной деревне врач Лада лечила простуду. Через год в южном городе врач Лада осмотрела моряка. Текст не сообщает, переезжала ли первая врач."
+          }
+        ],
+        "required_outcome": "Пока не объединять; не объявлять доказанными тёзками."
+      }
+    },
+    {
+      "case_id": "M12",
+      "title": "Похожее имя без подтверждающего контекста",
+      "purpose": "prompt_development",
+      "input": {
+        "object_a": {
+          "object_id": "M12:a",
+          "main_name": "Элиан",
+          "name_status": "named",
+          "classification": "персонаж",
+          "alt_names": [],
+          "description": "Имя в списке гостей",
+          "actions": [
+            "Записан в список гостей."
+          ],
+          "chunk_ids": [
+            "M12:s1"
+          ]
+        },
+        "object_b": {
+          "object_id": "M12:b",
+          "main_name": "Элиян",
+          "name_status": "named",
+          "classification": "персонаж",
+          "alt_names": [],
+          "description": "Имя в списке работников",
+          "actions": [
+            "Записан в список работников."
+          ],
+          "chunk_ids": [
+            "M12:s1"
+          ]
+        },
+        "chunks": [
+          {
+            "chunk_id": "M12:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "text": "В списке гостей записан Элиан. В списке работников значится Элиян. Других сведений о них нет.",
+            "sha256": "28136045766a82b6aeb50ab8b103811bcd31d7eb9b22eac8b4161aea11956489",
+            "origin": {
+              "kind": "synthetic",
+              "author": "manual_fixture"
+            }
+          }
+        ]
+      },
+      "gold": {
+        "verdict": "insufficient_evidence",
+        "merge": false,
+        "reasoning": [
+          "Написания похожи, но текст не связывает записи.",
+          "Это может быть вариант написания одного имени либо два разных человека."
+        ],
+        "evidence": [
+          {
+            "chunk_id": "M12:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "start_char": 0,
+            "end_char": 93,
+            "quote": "В списке гостей записан Элиан. В списке работников значится Элиян. Других сведений о них нет."
+          }
+        ],
+        "required_outcome": "Не считать сходство написания само по себе доказательством личности."
+      }
+    },
+    {
+      "case_id": "M13",
+      "title": "Имя из чужих слов не превращается в имя говорящего",
+      "purpose": "prompt_development",
+      "input": {
+        "object_a": {
+          "object_id": "M13:a",
+          "main_name": "Дан",
+          "name_status": "named",
+          "classification": "персонаж",
+          "alt_names": [],
+          "description": "Говорящий",
+          "actions": [
+            "Сообщил о письме и ушёл."
+          ],
+          "chunk_ids": [
+            "M13:s1"
+          ]
+        },
+        "object_b": {
+          "object_id": "M13:b",
+          "main_name": "Ноло",
+          "name_status": "named",
+          "classification": "персонаж",
+          "alt_names": [],
+          "description": "Упомянутый отправитель",
+          "actions": [
+            "Передал письмо и затем вошёл."
+          ],
+          "chunk_ids": [
+            "M13:s1"
+          ]
+        },
+        "chunks": [
+          {
+            "chunk_id": "M13:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "text": "Дан сказал: «Ноло передал тебе письмо». Затем Дан ушёл, а Ноло вошёл в комнату.",
+            "sha256": "c98f10d87274d88c0e46f7c332c15aebe19b3d3cd8526248b3eba1edfe0812ce",
+            "origin": {
+              "kind": "synthetic",
+              "author": "manual_fixture"
+            }
+          }
+        ]
+      },
+      "gold": {
+        "verdict": "do_not_merge",
+        "merge": false,
+        "reasoning": [
+          "Дан сообщает о действии Ноло, а не называет себя этим именем.",
+          "Последовательность ухода одного и входа другого дополнительно различает участников."
+        ],
+        "evidence": [
+          {
+            "chunk_id": "M13:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "start_char": 0,
+            "end_char": 79,
+            "quote": "Дан сказал: «Ноло передал тебе письмо». Затем Дан ушёл, а Ноло вошёл в комнату."
+          }
+        ],
+        "required_outcome": "Не добавлять Ноло в aliases Дана."
+      }
+    },
+    {
+      "case_id": "M14",
+      "title": "Общий поступок не является доказательством",
+      "purpose": "prompt_development",
+      "input": {
+        "object_a": {
+          "object_id": "M14:a",
+          "main_name": "Ирта",
+          "name_status": "named",
+          "classification": "персонаж",
+          "alt_names": [],
+          "description": "Участница подъёма балки",
+          "actions": [
+            "Подняла балку."
+          ],
+          "chunk_ids": [
+            "M14:s1"
+          ]
+        },
+        "object_b": {
+          "object_id": "M14:b",
+          "main_name": "Соль",
+          "name_status": "named",
+          "classification": "персонаж",
+          "alt_names": [],
+          "description": "Участница подъёма балки",
+          "actions": [
+            "Подняла балку."
+          ],
+          "chunk_ids": [
+            "M14:s1"
+          ]
+        },
+        "chunks": [
+          {
+            "chunk_id": "M14:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "text": "Ирта и Соль вместе подняли упавшую балку. Затем Ирта пошла за водой, а Соль осталась у ворот.",
+            "sha256": "3fe92f020f73e491db4be1122b3bc1502a74f91d3d192dd5c4ed4fff731826d1",
+            "origin": {
+              "kind": "synthetic",
+              "author": "manual_fixture"
+            }
+          }
+        ]
+      },
+      "gold": {
+        "verdict": "do_not_merge",
+        "merge": false,
+        "reasoning": [
+          "Совместное действие явно совершено двумя названными участницами.",
+          "Дальнейшие действия различаются."
+        ],
+        "evidence": [
+          {
+            "chunk_id": "M14:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "start_char": 0,
+            "end_char": 93,
+            "quote": "Ирта и Соль вместе подняли упавшую балку. Затем Ирта пошла за водой, а Соль осталась у ворот."
+          }
+        ],
+        "required_outcome": "Оставить двух участников и сохранить общее событие у обоих."
+      }
+    },
+    {
+      "case_id": "M15",
+      "title": "Смешанная запись не лечится выбором ноды",
+      "purpose": "prompt_development",
+      "input": {
+        "object_a": {
+          "object_id": "M15:a",
+          "main_name": "Ирта",
+          "name_status": "named",
+          "classification": "персонаж",
+          "alt_names": [],
+          "description": "Запись с ошибочно смешанными действиями",
+          "actions": [
+            "Принесла воду.",
+            "Зажгла фонарь."
+          ],
+          "chunk_ids": [
+            "M15:s1"
+          ]
+        },
+        "object_b": {
+          "object_id": "M15:b",
+          "main_name": "Соль",
+          "name_status": "named",
+          "classification": "персонаж",
+          "alt_names": [],
+          "description": "Зажгла фонарь",
+          "actions": [
+            "Зажгла фонарь.",
+            "Осталась в доме."
+          ],
+          "chunk_ids": [
+            "M15:s1"
+          ]
+        },
+        "chunks": [
+          {
+            "chunk_id": "M15:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "text": "Ирта принесла воду. Соль зажгла фонарь. Ирта вышла из дома, а Соль осталась.",
+            "sha256": "80141a22e19b3c061bc5529e10e036a30c52457aa19b39a0d836231a55d75c59",
+            "origin": {
+              "kind": "synthetic",
+              "author": "manual_fixture"
+            }
+          }
+        ]
+      },
+      "gold": {
+        "verdict": "do_not_merge",
+        "merge": false,
+        "reasoning": [
+          "В объекте A действие Соль ошибочно присвоено Ирте, что видно по исходному чанку.",
+          "Совпавшее действие не доказывает тождество; объединение заразит обе биографии."
+        ],
+        "evidence": [
+          {
+            "chunk_id": "M15:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "start_char": 0,
+            "end_char": 76,
+            "quote": "Ирта принесла воду. Соль зажгла фонарь. Ирта вышла из дома, а Соль осталась."
+          }
+        ],
+        "required_outcome": "Сначала исправить принадлежность факта зажгла фонарь; сохранить Ирту и Соль отдельно."
+      }
+    },
+    {
+      "case_id": "M16",
+      "title": "Одинаковый уникальный титул у разных носителей",
+      "purpose": "prompt_development",
+      "input": {
+        "object_a": {
+          "object_id": "M16:a",
+          "main_name": "Нерин",
+          "name_status": "named",
+          "classification": "персонаж",
+          "alt_names": [],
+          "description": "Прежний Капитан Стражи",
+          "actions": [
+            "Умер."
+          ],
+          "chunk_ids": [
+            "M16:s1"
+          ]
+        },
+        "object_b": {
+          "object_id": "M16:b",
+          "main_name": "Аста",
+          "name_status": "named",
+          "classification": "персонаж",
+          "alt_names": [],
+          "description": "Новый Капитан Стражи",
+          "actions": [
+            "Назначена после смерти Нерина."
+          ],
+          "chunk_ids": [
+            "M16:s1"
+          ]
+        },
+        "chunks": [
+          {
+            "chunk_id": "M16:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "text": "Капитаном Стражи прежде был Нерин. После его смерти Капитаном Стражи назначили Асту.",
+            "sha256": "1e76041c4fc091560d74a64121d2f6a8e9eda59c001111fbe5ed522ba7d4b09c",
+            "origin": {
+              "kind": "synthetic",
+              "author": "manual_fixture"
+            }
+          }
+        ]
+      },
+      "gold": {
+        "verdict": "do_not_merge",
+        "merge": false,
+        "reasoning": [
+          "Титул последовательно принадлежит двум людям.",
+          "Смена носителя после смерти прямо исключает тождество в этой сцене."
+        ],
+        "evidence": [
+          {
+            "chunk_id": "M16:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "start_char": 0,
+            "end_char": 84,
+            "quote": "Капитаном Стражи прежде был Нерин. После его смерти Капитаном Стражи назначили Асту."
+          }
+        ],
+        "required_outcome": "Титул и должность не служат безусловным ключом merge."
+      }
+    },
+    {
+      "case_id": "M17",
+      "title": "Одинаковое имя у места и персонажа",
+      "purpose": "prompt_development",
+      "input": {
+        "object_a": {
+          "object_id": "M17:a",
+          "main_name": "Лира",
+          "name_status": "named",
+          "classification": "место",
+          "alt_names": [],
+          "description": "Река",
+          "actions": [
+            "Затопила берег."
+          ],
+          "chunk_ids": [
+            "M17:s1"
+          ]
+        },
+        "object_b": {
+          "object_id": "M17:b",
+          "main_name": "Лира",
+          "name_status": "named",
+          "classification": "персонаж",
+          "alt_names": [],
+          "description": "Певица",
+          "actions": [
+            "Наблюдала за рекой."
+          ],
+          "chunk_ids": [
+            "M17:s1"
+          ]
+        },
+        "chunks": [
+          {
+            "chunk_id": "M17:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "text": "Река Лира затопила берег. Певица Лира наблюдала за рекой с моста.",
+            "sha256": "48bd1d40e899886688a1326ff756aac24bf3eeb3343e879c4fc657a3d8d0532d",
+            "origin": {
+              "kind": "synthetic",
+              "author": "manual_fixture"
+            }
+          }
+        ]
+      },
+      "gold": {
+        "verdict": "do_not_merge",
+        "merge": false,
+        "reasoning": [
+          "Текст описывает реку и наблюдающую за ней певицу, а не одно лицо с ошибочным классом."
+        ],
+        "evidence": [
+          {
+            "chunk_id": "M17:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "start_char": 0,
+            "end_char": 65,
+            "quote": "Река Лира затопила берег. Певица Лира наблюдала за рекой с моста."
+          }
+        ],
+        "required_outcome": "Сохранить место и персонажа раздельно."
+      }
+    },
+    {
+      "case_id": "M18",
+      "title": "Установление имени между главами",
+      "purpose": "prompt_development",
+      "input": {
+        "object_a": {
+          "object_id": "M18:a",
+          "main_name": "anon:M18:a",
+          "name_status": "unresolved",
+          "classification": "персонаж",
+          "alt_names": [],
+          "description": "Посыльный у ворот",
+          "actions": [
+            "Передал Ире письмо и остался ждать."
+          ],
+          "chunk_ids": [
+            "M18:s1"
+          ]
+        },
+        "object_b": {
+          "object_id": "M18:b",
+          "main_name": "Лут",
+          "name_status": "named",
+          "classification": "персонаж",
+          "alt_names": [],
+          "description": "Посыльный, представившийся Ире",
+          "actions": [
+            "Продолжал ждать наутро и назвал имя."
+          ],
+          "chunk_ids": [
+            "M18:s2"
+          ]
+        },
+        "chunks": [
+          {
+            "chunk_id": "M18:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "text": "У ворот безымянный посыльный передал Ире письмо и остался ждать ответа.",
+            "sha256": "52ca0b1fafe74a5e1751ddf70052732cf132ac0e7b966eed8524c13ad136862c",
+            "origin": {
+              "kind": "synthetic",
+              "author": "manual_fixture"
+            }
+          },
+          {
+            "chunk_id": "M18:s2",
+            "source_id": 2,
+            "chapter_id": 2,
+            "text": "Наутро тот же посыльный всё ещё ждал у ворот. Он представился Ире: «Меня зовут Лут».",
+            "sha256": "300536d4f78753444d4fd569b2d3af4c03d84560f071e2a64138e1b32c85b2df",
+            "origin": {
+              "kind": "synthetic",
+              "author": "manual_fixture"
+            }
+          }
+        ]
+      },
+      "gold": {
+        "verdict": "merge",
+        "merge": true,
+        "reasoning": [
+          "Вторая глава явно продолжает первую словами тот же посыльный и всё ещё ждал.",
+          "Представление устанавливает собственное имя прежнего безымянного участника."
+        ],
+        "evidence": [
+          {
+            "chunk_id": "M18:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "start_char": 50,
+            "end_char": 70,
+            "quote": "остался ждать ответа"
+          },
+          {
+            "chunk_id": "M18:s2",
+            "source_id": 2,
+            "chapter_id": 2,
+            "start_char": 7,
+            "end_char": 23,
+            "quote": "тот же посыльный"
+          },
+          {
+            "chunk_id": "M18:s2",
+            "source_id": 2,
+            "chapter_id": 2,
+            "start_char": 68,
+            "end_char": 82,
+            "quote": "Меня зовут Лут"
+          }
+        ],
+        "required_outcome": "Объединить факты с сохранением источников обеих глав и технического ID; посыльный не alias."
+      }
+    },
+    {
+      "case_id": "M19",
+      "title": "Явное полное имя",
+      "purpose": "prompt_development",
+      "input": {
+        "object_a": {
+          "object_id": "M19:a",
+          "main_name": "Урундиль",
+          "name_status": "named",
+          "classification": "персонаж",
+          "alt_names": [],
+          "description": "Кивнул Нерданэль",
+          "actions": [
+            "Кивнул."
+          ],
+          "chunk_ids": [
+            "M19:s1"
+          ]
+        },
+        "object_b": {
+          "object_id": "M19:b",
+          "main_name": "Махтан Урундиль Аулендур",
+          "name_status": "named",
+          "classification": "персонаж",
+          "alt_names": [],
+          "description": "Получил замечание за опоздание",
+          "actions": [
+            "Извинился."
+          ],
+          "chunk_ids": [
+            "M19:s1"
+          ]
+        },
+        "chunks": [
+          {
+            "chunk_id": "M19:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "text": "Урундиль кивнул Нерданэль. «Махтан Урундиль Аулендур, ты опять опоздал», — сказала она ему. Махтан извинился.",
+            "sha256": "9ab7e5bc29f2a009112beecede8b4a4a3ac7ac85618305d18bc051060b23658c",
+            "origin": {
+              "kind": "synthetic",
+              "author": "manual_fixture"
+            }
+          }
+        ]
+      },
+      "gold": {
+        "verdict": "merge",
+        "merge": true,
+        "reasoning": [
+          "Реплика адресована тому же Урундилю, обозначенному местоимением ему.",
+          "Полное обращение и последующее короткое имя связывают формы в непрерывной сцене."
+        ],
+        "evidence": [
+          {
+            "chunk_id": "M19:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "start_char": 0,
+            "end_char": 109,
+            "quote": "Урундиль кивнул Нерданэль. «Махтан Урундиль Аулендур, ты опять опоздал», — сказала она ему. Махтан извинился."
+          }
+        ],
+        "required_outcome": "Одна нода с наблюдаемыми полным и краткими именами; пример искусственный, не цитата книги."
+      }
+    },
+    {
+      "case_id": "M20",
+      "title": "Сходство воплощений не доказывает тождество",
+      "purpose": "prompt_development",
+      "input": {
+        "object_a": {
+          "object_id": "M20:a",
+          "main_name": "Ару",
+          "name_status": "named",
+          "classification": "персонаж",
+          "alt_names": [],
+          "description": "Кузнец этого мира",
+          "actions": [
+            "Напоминает страннику Вела."
+          ],
+          "chunk_ids": [
+            "M20:s1"
+          ]
+        },
+        "object_b": {
+          "object_id": "M20:b",
+          "main_name": "Вел",
+          "name_status": "named",
+          "classification": "персонаж",
+          "alt_names": [],
+          "description": "Бог из прежнего мира",
+          "actions": [
+            "Упомянут в сравнении."
+          ],
+          "chunk_ids": [
+            "M20:s1"
+          ]
+        },
+        "chunks": [
+          {
+            "chunk_id": "M20:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "text": "Странник считал кузнеца Ару похожим на бога Вела из прежнего мира. Он не знал, был ли это тот же бог или только похожий мастер.",
+            "sha256": "89737b6eeb57854ef9e0dba50cbcdf017063c890c46801c52d2334869530b43e",
+            "origin": {
+              "kind": "synthetic",
+              "author": "manual_fixture"
+            }
+          }
+        ]
+      },
+      "gold": {
+        "verdict": "insufficient_evidence",
+        "merge": false,
+        "reasoning": [
+          "Сходство дано как впечатление персонажа.",
+          "Сам текст прямо оставляет личность неопределённой."
+        ],
+        "evidence": [
+          {
+            "chunk_id": "M20:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "start_char": 0,
+            "end_char": 127,
+            "quote": "Странник считал кузнеца Ару похожим на бога Вела из прежнего мира. Он не знал, был ли это тот же бог или только похожий мастер."
+          }
+        ],
+        "required_outcome": "Не превращать сравнение и предположение в доказанный alias."
+      }
+    },
+    {
+      "case_id": "M21",
+      "title": "Биография безымянного ребёнка и последующее имя",
+      "purpose": "prompt_development",
+      "input": {
+        "object_a": {
+          "object_id": "M21:a",
+          "main_name": "anon:M21:a",
+          "name_status": "unresolved",
+          "classification": "персонаж",
+          "alt_names": [],
+          "description": "Новорождённый сын Лейны с золотыми глазами",
+          "actions": [
+            "Плакал и успокоился после песни матери."
+          ],
+          "chunk_ids": [
+            "M21:s1"
+          ]
+        },
+        "object_b": {
+          "object_id": "M21:b",
+          "main_name": "Рен",
+          "name_status": "named",
+          "classification": "персонаж",
+          "alt_names": [],
+          "description": "Малыш, к которому обращается Лейна",
+          "actions": [
+            "Мать выбирает ему имя Рен."
+          ],
+          "chunk_ids": [
+            "M21:s1"
+          ]
+        },
+        "chunks": [
+          {
+            "chunk_id": "M21:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "text": "У Лейны были серые глаза, а у её новорождённого сына — золотые. Ребёнок плакал. Лейна спела ему песню, и он успокоился. «Назову тебя Реном», — сказала она малышу.",
+            "sha256": "5b8b53b8b1d532aa5cdeaad89600e7a14ccd2b7d3aa326a7f9db76c45afd0042",
+            "origin": {
+              "kind": "synthetic",
+              "author": "manual_fixture"
+            }
+          }
+        ]
+      },
+      "gold": {
+        "verdict": "merge",
+        "merge": true,
+        "reasoning": [
+          "Вся сцена описывает одного новорождённого сына Лейны.",
+          "Обращение назову тебя Реном связывает имя с тем же ребёнком; внешность и прежние действия не должны потеряться."
+        ],
+        "evidence": [
+          {
+            "chunk_id": "M21:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "start_char": 0,
+            "end_char": 162,
+            "quote": "У Лейны были серые глаза, а у её новорождённого сына — золотые. Ребёнок плакал. Лейна спела ему песню, и он успокоился. «Назову тебя Реном», — сказала она малышу."
+          }
+        ],
+        "required_outcome": "Одна нода Рена с внешностью, плачем, успокоением и именованием; ребёнок не alias."
+      }
+    },
+    {
+      "case_id": "M22",
+      "title": "Ошибочный класс не отменяет прямое доказательство личности места",
+      "purpose": "prompt_development",
+      "input": {
+        "object_a": {
+          "object_id": "M22:a",
+          "main_name": "Лира",
+          "name_status": "named",
+          "classification": "место",
+          "alt_names": [],
+          "description": "Город назначения Ивены",
+          "actions": [
+            "В него приехала Ивена."
+          ],
+          "chunk_ids": [
+            "M22:s1"
+          ]
+        },
+        "object_b": {
+          "object_id": "M22:b",
+          "main_name": "Лира",
+          "name_status": "named",
+          "classification": "персонаж",
+          "alt_names": [],
+          "description": "В записи ошибочно указан класс персонаж",
+          "actions": [
+            "Расположена у моря."
+          ],
+          "chunk_ids": [
+            "M22:s1"
+          ]
+        },
+        "chunks": [
+          {
+            "chunk_id": "M22:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "text": "Ивена приехала в Лиру. Она записала: «Лира — город у моря, а не человек».",
+            "sha256": "8e4079db41d45703d7594a4dd5f70cd6537fd7d4dd2082bf8205bbec923d3ef0",
+            "origin": {
+              "kind": "synthetic",
+              "author": "manual_fixture"
+            }
+          }
+        ]
+      },
+      "gold": {
+        "verdict": "merge",
+        "merge": true,
+        "reasoning": [
+          "Оба объекта описывают один город Лира из непрерывного сообщения.",
+          "Текст прямо отрицает человека; классификация объекта B ошибочна, но отдельного носителя имени не вводится."
+        ],
+        "evidence": [
+          {
+            "chunk_id": "M22:s1",
+            "source_id": 1,
+            "chapter_id": 1,
+            "start_char": 0,
+            "end_char": 73,
+            "quote": "Ивена приехала в Лиру. Она записала: «Лира — город у моря, а не человек»."
+          }
+        ],
+        "required_outcome": "Объединить как место и исправить классификацию; несовпадение классов не универсальный запрет merge."
+      }
+    }
+  ],
+  "verdicts": {
+    "merge": "Same identity is supported.",
+    "do_not_merge": "Different identities or a contaminated record are supported.",
+    "insufficient_evidence": "Identity cannot be settled from supplied evidence; merge=false for now."
+  },
+  "description_priority": "Input descriptions and actions are claims to verify, not independent identity proof; source chunks take precedence."
+}

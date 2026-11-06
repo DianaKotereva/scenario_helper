@@ -1,0 +1,11 @@
+{
+  "env_file": "C:\\Users\\Диана\\scenario_helper\\scenario_helper\\scenatio_helper\\.env",
+  "dotenv_found_from_cwd": "C:\\Users\\Диана\\scenario_helper\\scenario_helper\\scenatio_helper\\.env",
+  "inherited_key_present": false,
+  "file_key_present": true,
+  "effective_key_matches_project_env": false,
+  "inherited_key_matches_project_env": null,
+  "configured_api_host": "api.deepseek.com",
+  "env_api_host": null,
+  "dotenv_key_definitions": 1
+}

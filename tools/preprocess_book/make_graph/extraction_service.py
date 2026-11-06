@@ -1,4 +1,8 @@
 import asyncio
+from copy import deepcopy
+from pathlib import Path
+import hashlib
+from uuid import uuid4
 import json
 import logging
 import re
@@ -31,15 +35,25 @@ from tools.preprocess_book.prompts.extract_names import (
     ExtractionPayload,
 )
 
+from tools.preprocess_book.services.extraction_trace import (
+    ExtractionTraceError, ainvoke_recorded, extraction_context, save_record,
+)
+
 logger = logging.getLogger(__name__)
 
 
 class ExtractionService:
     """Service for extracting entities and relations from chapter texts."""
 
-    def __init__(self, extractor, extractor_relations=None, extractor_missing_nodes=None):
+    def __init__(
+        self, extractor: Any, extractor_relations: Any = None,
+        extractor_missing_nodes: Any = None, results_dir: Optional[Path] = None,
+        semaphore: Optional[asyncio.Semaphore] = None,
+    ) -> None:
         if extractor_relations is None:
             raise ValueError("extractor_relations is required for two-stage extraction")
+        self.results_dir = results_dir if results_dir is not None else RESULTS_DIR
+        self._semaphore = semaphore
         self.extractor = extractor
         self.extractor_relations = extractor_relations
         self.extractor_missing_nodes = extractor_missing_nodes
@@ -167,6 +181,7 @@ class ExtractionService:
             raw_classification = self._normalize_classification(raw_classification)
             nodes.append(
                 {
+                    "extraction_ids": list(node.get("extraction_ids") or []),
                     "main_name": str(node.get("main_name", "")).strip(),
                     "alt_names": node.get("alt_names") if isinstance(node.get("alt_names"), list) else [],
                     "actions": self._coerce_evidence_items(node.get("actions"), fallback_source_id),
@@ -187,6 +202,7 @@ class ExtractionService:
 
             relations.append(
                 {
+                    "extraction_ids": list(rel.get("extraction_ids") or []),
                     "source_node_id": str(rel.get("source_node_id", "")).strip(),
                     "source_node_type": source_node_type,
                     "target_node_id": str(rel.get("target_node_id", "")).strip(),
@@ -391,211 +407,23 @@ class ExtractionService:
         return buckets
 
     def _merge_retry_payload(
-        self,
-        base_payload: Dict[str, Any],
-        patch_payload: Dict[str, Any],
+        self, base_payload: Dict[str, Any], patch_payload: Dict[str, Any],
     ) -> Dict[str, Any]:
-        base_nodes = (
-            [dict(x) for x in base_payload.get("nodes", [])]
-            if isinstance(base_payload.get("nodes"), list)
-            else []
-        )
-        patch_nodes = (
-            patch_payload.get("nodes", [])
-            if isinstance(patch_payload.get("nodes"), list)
-            else []
-        )
-
-        def _node_keys(node: Dict[str, Any]) -> set[str]:
-            keys: set[str] = set()
-            k_main = self._entity_match_key(node.get("main_name"))
-            if k_main:
-                keys.add(k_main)
-            for alt in node.get("alt_names") if isinstance(node.get("alt_names"), list) else []:
-                k_alt = self._entity_match_key(alt)
-                if k_alt:
-                    keys.add(k_alt)
-            return keys
-
-        for patch_node in patch_nodes:
-            if not isinstance(patch_node, dict):
-                continue
-            pkeys = _node_keys(patch_node)
-            if not pkeys:
-                continue
-            target_idx: Optional[int] = None
-            for idx, base_node in enumerate(base_nodes):
-                if pkeys.intersection(_node_keys(base_node)):
-                    target_idx = idx
-                    break
-
-            if target_idx is None:
-                base_nodes.append(dict(patch_node))
-                continue
-
-            base_node = base_nodes[target_idx]
-            merged_alt = list(base_node.get("alt_names") or [])
-            for alt in patch_node.get("alt_names") if isinstance(patch_node.get("alt_names"), list) else []:
-                if isinstance(alt, str) and alt.strip() and alt not in merged_alt:
-                    merged_alt.append(alt)
-            base_node["alt_names"] = merged_alt
-
-            merged_actions = list(base_node.get("actions") or [])
-            merged_actions.extend(patch_node.get("actions") if isinstance(patch_node.get("actions"), list) else [])
-            base_node["actions"] = self._dedupe_actions(merged_actions)
-
-            if (not str(base_node.get("classification") or "").strip()) and str(
-                patch_node.get("classification") or ""
-            ).strip():
-                base_node["classification"] = patch_node.get("classification")
-
-            base_nodes[target_idx] = base_node
-
-        return {
-            "nodes": base_nodes,
-            "relations": (
-                base_payload.get("relations", [])
-                if isinstance(base_payload.get("relations"), list)
-                else []
-            ),
-            "summarization": str(base_payload.get("summarization", "") or ""),
-        }
+        return self._append_extraction_payloads(base_payload, patch_payload)
 
     def _append_missing_nodes_payload(
-        self,
-        base_payload: Dict[str, Any],
-        patch_payload: Dict[str, Any],
+        self, base_payload: Dict[str, Any], patch_payload: Dict[str, Any],
     ) -> Dict[str, Any]:
-        """
-        Lightweight merge for missing-node retry:
-        - append new nodes from patch;
-        - if main_name already exists, only append actions (deduped);
-        - no fuzzy entity merge by alt_names.
-        """
-        base_nodes = (
-            [dict(x) for x in base_payload.get("nodes", [])]
-            if isinstance(base_payload.get("nodes"), list)
-            else []
-        )
-        patch_nodes = (
-            patch_payload.get("nodes", [])
-            if isinstance(patch_payload.get("nodes"), list)
-            else []
-        )
-
-        index_by_main: Dict[str, int] = {}
-        for idx, node in enumerate(base_nodes):
-            if not isinstance(node, dict):
-                continue
-            key = self._norm_name(node.get("main_name"))
-            if key:
-                index_by_main[key] = idx
-
-        for node in patch_nodes:
-            if not isinstance(node, dict):
-                continue
-            main_name = str(node.get("main_name", "")).strip()
-            if not main_name:
-                continue
-            key = self._norm_name(main_name)
-            if key and key in index_by_main:
-                idx = index_by_main[key]
-                base_node = base_nodes[idx]
-                merged_actions = list(base_node.get("actions") or [])
-                merged_actions.extend(
-                    node.get("actions")
-                    if isinstance(node.get("actions"), list)
-                    else []
-                )
-                base_node["actions"] = self._dedupe_actions(merged_actions)
-                base_nodes[idx] = base_node
-            else:
-                base_nodes.append(dict(node))
-                if key:
-                    index_by_main[key] = len(base_nodes) - 1
-
-        return {
-            "nodes": base_nodes,
-            "relations": (
-                base_payload.get("relations", [])
-                if isinstance(base_payload.get("relations"), list)
-                else []
-            ),
-            "summarization": str(base_payload.get("summarization", "") or ""),
-        }
+        return self._append_extraction_payloads(base_payload, patch_payload)
 
     def _append_relations_payload(
-        self,
-        base_payload: Dict[str, Any],
-        patch_payload: Dict[str, Any],
+        self, base_payload: Dict[str, Any], patch_payload: Dict[str, Any],
     ) -> Dict[str, Any]:
-        base_relations = (
-            [dict(x) for x in base_payload.get("relations", [])]
-            if isinstance(base_payload.get("relations"), list)
-            else []
+        result = deepcopy(base_payload)
+        result["relations"] = deepcopy(base_payload.get("relations") or []) + deepcopy(
+            patch_payload.get("relations") or []
         )
-        patch_relations = (
-            patch_payload.get("relations", [])
-            if isinstance(patch_payload.get("relations"), list)
-            else []
-        )
-
-        def _rel_key(rel: Dict[str, Any]) -> tuple[str, str, str]:
-            return (
-                self._norm_name(rel.get("source_node_id")),
-                self._norm_name(rel.get("target_node_id")),
-                str(rel.get("type", "")).strip().lower(),
-            )
-
-        index_by_key: Dict[tuple[str, str, str], int] = {}
-        for idx, rel in enumerate(base_relations):
-            if not isinstance(rel, dict):
-                continue
-            key = _rel_key(rel)
-            if key[0] and key[1] and key[2]:
-                index_by_key[key] = idx
-
-        for rel in patch_relations:
-            if not isinstance(rel, dict):
-                continue
-            key = _rel_key(rel)
-            if not (key[0] and key[1] and key[2]):
-                continue
-
-            if key in index_by_key:
-                idx = index_by_key[key]
-                base_rel = base_relations[idx]
-                merged_desc = list(base_rel.get("descriptions") or [])
-                merged_desc.extend(
-                    rel.get("descriptions")
-                    if isinstance(rel.get("descriptions"), list)
-                    else []
-                )
-                base_rel["descriptions"] = self._dedupe_actions(merged_desc)
-                if not str(base_rel.get("source_node_type", "")).strip():
-                    base_rel["source_node_type"] = rel.get("source_node_type", "")
-                if not str(base_rel.get("target_node_type", "")).strip():
-                    base_rel["target_node_type"] = rel.get("target_node_type", "")
-                base_relations[idx] = base_rel
-            else:
-                rel_copy = dict(rel)
-                rel_copy["descriptions"] = self._dedupe_actions(
-                    rel_copy.get("descriptions")
-                    if isinstance(rel_copy.get("descriptions"), list)
-                    else []
-                )
-                base_relations.append(rel_copy)
-                index_by_key[key] = len(base_relations) - 1
-
-        return {
-            "nodes": (
-                base_payload.get("nodes", [])
-                if isinstance(base_payload.get("nodes"), list)
-                else []
-            ),
-            "relations": base_relations,
-            "summarization": str(base_payload.get("summarization", "") or ""),
-        }
+        return result
 
     def _append_extraction_payloads(
         self,
@@ -695,140 +523,29 @@ class ExtractionService:
         return (inter / union) if union else 0.0
 
     def _should_merge_nodes_fast(
-        self,
-        base_node: Dict[str, Any],
-        patch_node: Dict[str, Any],
+        self, base_node: Dict[str, Any], patch_node: Dict[str, Any],
     ) -> bool:
-        """
-        Deterministic cheap merge for batch chunks:
-        - requires alias overlap or exact evidence overlap;
-        - rejects hard class conflicts;
-        - protects homonyms where only main_name matches.
-        """
-        base_names = self._build_name_set(base_node)
-        patch_names = self._build_name_set(patch_node)
-        if not base_names or not patch_names:
-            return False
-
-        if self._has_hard_class_conflict(base_node, patch_node):
-            return False
-
-        name_overlap = base_names.intersection(patch_names)
-        action_overlap = bool(self._action_keys(base_node).intersection(self._action_keys(patch_node)))
-        if not name_overlap and not action_overlap:
-            return False
-
-        base_main = self._norm_name(base_node.get("main_name"))
-        patch_main = self._norm_name(patch_node.get("main_name"))
-        # If overlap is only on identical main_name and no other signal -> do not merge.
-        same_main = bool(base_main and patch_main and base_main == patch_main)
-        base_cls = self._class_bucket(base_node.get("classification"))
-        patch_cls = self._class_bucket(patch_node.get("classification"))
-        # Safe shortcut for in-batch duplicates: same main + same class + same chapter/source scope.
-        if same_main and base_cls == patch_cls:
-            if self._action_scopes(base_node).intersection(self._action_scopes(patch_node)):
-                return True
-
-        if (
-            name_overlap
-            and not action_overlap
-            and len(name_overlap) == 1
-            and same_main
-            and list(name_overlap)[0] == base_main
-        ):
-            return False
-
-        # Context guard for strict mode.
-        if BATCH_STRICT_MERGE:
-            ctx_a = self._action_token_set(base_node)
-            ctx_b = self._action_token_set(patch_node)
-            ctx_sim = self._jaccard(ctx_a, ctx_b)
-            if not action_overlap and ctx_sim < 0.08 and len(name_overlap) < 2:
-                return False
-
-        return True
+        """Identity is decided by the graph judge, never by lexical shortcuts."""
+        return False
 
     def _append_chunk_nodes_payload(
-        self,
-        base_payload: Dict[str, Any],
-        patch_payload: Dict[str, Any],
+        self, base_payload: Dict[str, Any], patch_payload: Dict[str, Any],
     ) -> Dict[str, Any]:
-        """
-        Append nodes from chunk-level extraction without forced merge by main_name.
-        """
-        base_nodes = (
-            [dict(x) for x in base_payload.get("nodes", [])]
-            if isinstance(base_payload.get("nodes"), list)
-            else []
+        """Preserve distinct extraction records and all their original names."""
+        result = deepcopy(base_payload)
+        result["nodes"] = deepcopy(base_payload.get("nodes") or []) + deepcopy(
+            patch_payload.get("nodes") or []
         )
-        patch_nodes = (
-            patch_payload.get("nodes", [])
-            if isinstance(patch_payload.get("nodes"), list)
-            else []
-        )
+        result.setdefault("relations", [])
+        result.setdefault("summarization", "")
+        self._save_stage("append", result, reason="identity_deferred_to_judge")
+        return result
 
-        for patch_node in patch_nodes:
-            if not isinstance(patch_node, dict):
-                continue
-            main_name = str(patch_node.get("main_name", "")).strip()
-            if not main_name:
-                continue
-
-            target_idx: Optional[int] = None
-            best_score = -1.0
-            for idx, base_node in enumerate(base_nodes):
-                if not isinstance(base_node, dict):
-                    continue
-                if not self._should_merge_nodes_fast(base_node, patch_node):
-                    continue
-                name_overlap = len(self._build_name_set(base_node).intersection(self._build_name_set(patch_node)))
-                action_overlap = len(self._action_keys(base_node).intersection(self._action_keys(patch_node)))
-                score = (2.0 * name_overlap) + (3.0 * action_overlap)
-                if score > best_score:
-                    best_score = score
-                    target_idx = idx
-
-            if target_idx is None:
-                base_nodes.append(dict(patch_node))
-                continue
-
-            base_node = base_nodes[target_idx]
-            merged_actions = list(base_node.get("actions") or [])
-            merged_actions.extend(
-                patch_node.get("actions")
-                if isinstance(patch_node.get("actions"), list)
-                else []
-            )
-            base_node["actions"] = self._dedupe_actions(merged_actions)
-
-            merged_alt = list(base_node.get("alt_names") or [])
-            seen_alt = {self._norm_name(x) for x in merged_alt if self._norm_name(x)}
-            for alt in (
-                patch_node.get("alt_names")
-                if isinstance(patch_node.get("alt_names"), list)
-                else []
-            ):
-                alt_s = str(alt).strip()
-                alt_k = self._norm_name(alt_s)
-                if alt_s and alt_k and alt_k not in seen_alt:
-                    merged_alt.append(alt_s)
-                    seen_alt.add(alt_k)
-            base_node["alt_names"] = merged_alt
-
-            if not str(base_node.get("classification", "")).strip():
-                base_node["classification"] = patch_node.get("classification", "")
-
-            base_nodes[target_idx] = base_node
-
-        return {
-            "nodes": base_nodes,
-            "relations": (
-                base_payload.get("relations", [])
-                if isinstance(base_payload.get("relations"), list)
-                else []
-            ),
-            "summarization": str(base_payload.get("summarization", "") or ""),
-        }
+    def _save_stage(self, stage: str, payload: Any, **details: Any) -> None:
+        save_record(self.results_dir / "_lineage", f"{uuid4().hex}.json", {
+            "stage": stage, "context": extraction_context.get(),
+            "payload": payload, **details,
+        })
 
     @staticmethod
     def _split_text_for_small_chunk_extraction(text: str) -> List[str]:
@@ -854,7 +571,11 @@ class ExtractionService:
             if not isinstance(sid, int) or not isinstance(cid, int) or not isinstance(text, str):
                 continue
             chunks = self._split_text_for_small_chunk_extraction(text)
+            previous_end = 0
             for chunk_idx, chunk_text in enumerate(chunks):
+                start = text.find(chunk_text, max(0, previous_end - EXTRACTION_SMALL_CHUNK_OVERLAP))
+                end = start + len(chunk_text) if start >= 0 else None
+                previous_end = end or previous_end
                 out.append(
                     [
                         {
@@ -862,6 +583,9 @@ class ExtractionService:
                             "chapter_id": cid,
                             "text": chunk_text,
                             "chunk_idx": chunk_idx,
+                            "chunk_id": f"chapter_{sid}_chunk_{chunk_idx}",
+                            "char_start": start if start >= 0 else None,
+                            "char_end": end,
                         }
                     ]
                 )
@@ -978,129 +702,12 @@ class ExtractionService:
         return aliases
 
     def _merge_identity_alias_nodes(
-        self, payload: Dict[str, Any], source_id: Any
+        self, payload: Dict[str, Any], source_id: Any,
     ) -> Dict[str, Any]:
-        """
-        Merge duplicates within one extraction payload using deterministic
-        cheap guards (name-set/evidence/context overlap + class conflict checks).
-        """
-        nodes = payload.get("nodes") if isinstance(payload.get("nodes"), list) else []
-        relations = (
-            payload.get("relations") if isinstance(payload.get("relations"), list) else []
-        )
-        if len(nodes) < 2:
-            return payload
-
-        n = len(nodes)
-        parent = list(range(n))
-
-        def find(x: int) -> int:
-            while parent[x] != x:
-                parent[x] = parent[parent[x]]
-                x = parent[x]
-            return x
-
-        def union(a: int, b: int) -> None:
-            ra, rb = find(a), find(b)
-            if ra != rb:
-                parent[rb] = ra
-
-        merge_accepted = 0
-        merge_rejected = 0
-        for i in range(n):
-            for j in range(i + 1, n):
-                if not isinstance(nodes[i], dict) or not isinstance(nodes[j], dict):
-                    continue
-                if self._should_merge_nodes_fast(nodes[i], nodes[j]):
-                    union(i, j)
-                    merge_accepted += 1
-                else:
-                    merge_rejected += 1
-
-        groups: Dict[int, List[int]] = {}
-        for idx in range(n):
-            groups.setdefault(find(idx), []).append(idx)
-
-        if all(len(g) == 1 for g in groups.values()):
-            return payload
-
-        merged_nodes: List[Dict[str, Any]] = []
-        name_remap: Dict[str, str] = {}
-
-        for _, idxs in groups.items():
-            base_idx = sorted(
-                idxs,
-                key=lambda k: (
-                    len(str(nodes[k].get("main_name", ""))),
-                    len(nodes[k].get("actions") or []),
-                ),
-                reverse=True,
-            )[0]
-            base = dict(nodes[base_idx])
-            canonical = str(base.get("main_name", "")).strip()
-            if not canonical:
-                continue
-
-            alt_set: set[str] = set(str(a).strip() for a in (base.get("alt_names") or []) if str(a).strip())
-            actions = list(base.get("actions") or [])
-
-            for idx in idxs:
-                node = nodes[idx]
-                main = str(node.get("main_name", "")).strip()
-                if main and main != canonical:
-                    alt_set.add(main)
-                for alias in node.get("alt_names") or []:
-                    alias_val = str(alias).strip()
-                    if alias_val and alias_val != canonical:
-                        alt_set.add(alias_val)
-                for act in node.get("actions") or []:
-                    if isinstance(act, dict):
-                        actions.append(act)
-                if main:
-                    name_remap[self._norm_name(main)] = canonical
-
-            seen = set()
-            dedup_actions: List[Dict[str, Any]] = []
-            for act in actions:
-                if not isinstance(act, dict):
-                    continue
-                key = (
-                    act.get("source_id"),
-                    act.get("chapter_id"),
-                    str(act.get("description", "")).strip(),
-                )
-                if key in seen:
-                    continue
-                seen.add(key)
-                dedup_actions.append(act)
-
-            base["alt_names"] = sorted(alt_set)
-            base["actions"] = dedup_actions
-            merged_nodes.append(base)
-
-        for rel in relations:
-            if not isinstance(rel, dict):
-                continue
-            s = self._norm_name(rel.get("source_node_id"))
-            t = self._norm_name(rel.get("target_node_id"))
-            if s in name_remap:
-                rel["source_node_id"] = name_remap[s]
-            if t in name_remap:
-                rel["target_node_id"] = name_remap[t]
-
-        logger.info(
-            "Identity alias merge for source_id=%s: nodes %s -> %s accepted=%s rejected=%s",
-            source_id,
-            len(nodes),
-            len(merged_nodes),
-            merge_accepted,
-            merge_rejected,
-        )
-        return {
-            "nodes": merged_nodes,
-            "relations": relations,
-            "summarization": str(payload.get("summarization", "") or ""),
-        }
+        """Keep homonyms and alias variants separate until identity verification."""
+        self._save_stage("clean_identity", payload, source_id=source_id,
+                         reason="identity_deferred_to_judge")
+        return deepcopy(payload)
 
     def _enforce_nodes_relations_closure(
         self, payload: Dict[str, Any], source_id: Any
@@ -1192,27 +799,27 @@ class ExtractionService:
 
     @staticmethod
     def _validate_payload(payload: Dict[str, Any]) -> Dict[str, Any]:
-        if hasattr(ExtractionPayload, "model_validate"):
-            model = ExtractionPayload.model_validate(payload)
-            return model.model_dump(mode="json")
-        model = ExtractionPayload.parse_obj(payload)
-        return model.dict()
+        result = ExtractionPayload.model_validate(payload).model_dump(mode="json")
+        for kind in ("nodes", "relations"):
+            for original, validated in zip(payload.get(kind, []), result[kind]):
+                validated["extraction_ids"] = list(original.get("extraction_ids") or [])
+        return result
 
     @staticmethod
     def _validate_node_item(node: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         try:
-            if hasattr(ExtractedNode, "model_validate"):
-                return ExtractedNode.model_validate(node).model_dump(mode="json")
-            return ExtractedNode.parse_obj(node).dict()
+            result = ExtractedNode.model_validate(node).model_dump(mode="json")
+            result["extraction_ids"] = list(node.get("extraction_ids") or [])
+            return result
         except Exception:
             return None
 
     @staticmethod
     def _validate_relation_item(rel: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         try:
-            if hasattr(ExtractedRelation, "model_validate"):
-                return ExtractedRelation.model_validate(rel).model_dump(mode="json")
-            return ExtractedRelation.parse_obj(rel).dict()
+            result = ExtractedRelation.model_validate(rel).model_dump(mode="json")
+            result["extraction_ids"] = list(rel.get("extraction_ids") or [])
+            return result
         except Exception:
             return None
 
@@ -1266,7 +873,7 @@ class ExtractionService:
         raw_result: Any,
         error_text: str,
     ) -> None:
-        debug_dir = RESULTS_DIR / "_invalid_extraction_debug"
+        debug_dir = self.results_dir / "_invalid_extraction_debug"
         debug_dir.mkdir(parents=True, exist_ok=True)
         source_tag = "_".join(str(sid) for sid in source_ids) if source_ids else "unknown"
         debug_path = debug_dir / f"batch_{batch_idx:03d}_{source_tag}.json"
@@ -1294,6 +901,8 @@ class ExtractionService:
         current_result = initial_result
         try:
             normalized = self._normalize_result(current_result, tuple(source_ids))
+        except ExtractionTraceError:
+            raise
         except Exception as ex:
             logger.warning(
                 "Extraction validation failed (single-pass): batch=%s source_ids=%s error=%s",
@@ -1362,6 +971,8 @@ class ExtractionService:
                 patch_payload=patch_payload,
             )
             normalized = self._normalize_result(normalized, tuple(source_ids))
+        except ExtractionTraceError:
+            raise
         except Exception as patch_ex:
             logger.warning(
                 "Targeted add-missing pass failed for batch=%s source_ids=%s: %s",
@@ -1432,39 +1043,68 @@ class ExtractionService:
         Invoke LLM without parser to avoid silent parser drops in batch mode.
         JSON parsing and pydantic validation are handled in ExtractionService.
         """
-        chain = self.extractor.prompt_template | self.extractor.llm
-        if semaphore is not None:
-            async with semaphore:
-                raw = await chain.ainvoke(llm_input)
-        else:
-            raw = await chain.ainvoke(llm_input)
-        result = self.extractor._process_output(raw)
-        self.extractor._write_llm_trace("extraction_raw", llm_input, {
-            "raw_content": raw.content, "processed": result,
-            "usage": getattr(raw, "usage_metadata", None),
-        })
-        return result
+        return await self._invoke_raw_llm_with(self.extractor, llm_input, semaphore)
 
     async def _invoke_raw_llm_with(
-        self,
-        extractor: Any,
-        llm_input: Dict[str, Any],
+        self, extractor: Any, llm_input: Dict[str, Any],
         semaphore: Optional[asyncio.Semaphore] = None,
     ) -> Any:
-        chain = extractor.prompt_template | extractor.llm
-        if semaphore is not None:
-            async with semaphore:
-                raw = await chain.ainvoke(llm_input)
-        else:
-            raw = await chain.ainvoke(llm_input)
-        result = extractor._process_output(raw)
-        extractor._write_llm_trace("extraction_raw", llm_input, {
-            "raw_content": raw.content, "processed": result,
-            "usage": getattr(raw, "usage_metadata", None),
-        })
-        return result
+        prompt = extractor.prompt_template.invoke(llm_input)
+        budget = semaphore or getattr(self, "_semaphore", None)
+
+        def process(raw: Any) -> Dict[str, Any]:
+            processed = extractor._process_output(raw)
+            payload = self._as_dict_with(extractor, processed)
+            if payload is None:
+                raise ValueError("Extraction response is not a JSON object")
+            return payload
+
+        async def call() -> Any:
+            token = extraction_context.set(dict(
+                extraction_context.get(),
+                trace_dir=str(self.results_dir / "_extraction_traces"),
+            ))
+            try:
+                return await ainvoke_recorded(extractor, prompt, process)
+            finally:
+                extraction_context.reset(token)
+        if budget is not None:
+            async with budget:
+                return await call()
+        return await call()
 
     async def _invoke_extraction_for_batch(
+        self, source_ids: Sequence[int], chapter_blocks: Sequence[Dict[str, Any]],
+        required_entities: Optional[Sequence[Dict[str, Any]]] = None,
+        semaphore: Optional[asyncio.Semaphore] = None,
+    ) -> Dict[str, Any]:
+        extraction_id = uuid4().hex
+        blocks = deepcopy(list(chapter_blocks))
+        for block in blocks:
+            block.setdefault("chunk_id", hashlib.sha256(
+                (str(block.get("source_id")) + ":" + str(block.get("text", ""))).encode("utf-8")
+            ).hexdigest())
+        context = {"extraction_id": extraction_id, "source_ids": list(source_ids),
+                   "chapter_blocks": blocks}
+        token = extraction_context.set(context)
+        try:
+            self._save_stage("input", blocks)
+            payload = await self._invoke_extraction_for_batch_impl(
+                source_ids, blocks, required_entities, semaphore,
+            )
+            for kind in ("nodes", "relations"):
+                for index, item in enumerate(payload.get(kind) or []):
+                    if isinstance(item, dict):
+                        item["extraction_ids"] = [f"{extraction_id}:{kind}:{index}"]
+            self._save_stage("chunk_parsed", payload)
+            return payload
+        except Exception as exc:
+            self._save_stage("chunk_error", {"type": type(exc).__name__, "error": str(exc)})
+            raise
+        finally:
+            extraction_context.reset(token)
+
+    async def _invoke_extraction_for_batch_impl(
         self,
         source_ids: Sequence[int],
         chapter_blocks: Sequence[Dict[str, Any]],
@@ -1525,6 +1165,8 @@ class ExtractionService:
                 if isinstance(relations_payload.get("relations"), list)
                 else []
             )
+        except ExtractionTraceError:
+            raise
         except Exception as ex:  # noqa: BLE001
             logger.warning(
                 "Relations extraction failed for source_ids=%s; using empty relations: %s",
@@ -1571,6 +1213,8 @@ class ExtractionService:
         merged: Dict[str, Any] = {"nodes": [], "relations": [], "summarization": ""}
         failed_chunks = 0
         for result in chunk_results:
+            if isinstance(result, ExtractionTraceError):
+                raise result
             if isinstance(result, Exception):
                 failed_chunks += 1
                 continue
@@ -1646,11 +1290,22 @@ class ExtractionService:
                     retry_mode="add_missing_only",
                 )
 
-            nodes_raw = await self._invoke_raw_llm_with(patch_extractor, node_input)
+            patch_id = uuid4().hex
+            token = extraction_context.set({"extraction_id": patch_id,
+                "source_ids": list(source_tuple), "chapter_blocks": list(chapter_blocks),
+                "stage": "missing_entities", "requested_mentions": list(chunk_mentions)})
+            try:
+                nodes_raw = await self._invoke_raw_llm_with(patch_extractor, node_input)
+            finally:
+                extraction_context.reset(token)
             nodes_payload = self._as_dict_with(patch_extractor, nodes_raw)
             if nodes_payload is None:
                 raise ValueError("missing-entities retry returned non-json payload")
 
+            for index, item in enumerate(nodes_payload.get("nodes") or []):
+                if isinstance(item, dict):
+                    item["extraction_ids"] = [f"{patch_id}:nodes:{index}"]
+            self._save_stage("missing_patch_parsed", nodes_payload, extraction_id=patch_id)
             # Hard filter: keep only nodes from this chunk.
             allowed_keys = {
                 self._entity_match_key(x)
@@ -1682,51 +1337,25 @@ class ExtractionService:
             return_exceptions=True,
         )
 
-        merged_by_main: Dict[str, Dict[str, Any]] = {}
-        for idx, result in enumerate(chunk_results):
+        nodes: List[Dict[str, Any]] = []
+        for result in chunk_results:
+            if isinstance(result, ExtractionTraceError):
+                raise result
             if isinstance(result, Exception):
-                logger.warning(
-                    "Missing-node chunk retry failed: source_ids=%s chunk_idx=%s error=%s",
-                    source_tuple,
-                    idx,
-                    result,
-                )
+                logger.warning("Missing-node extraction failed: %s", result)
                 continue
-            for node in result:
-                main_name = str(node.get("main_name", "")).strip()
-                if not main_name:
-                    continue
-                key = self._norm_name(main_name)
-                if not key:
-                    continue
-                if key not in merged_by_main:
-                    merged_by_main[key] = dict(node)
-                    continue
-                base = merged_by_main[key]
-                merged_alt = list(base.get("alt_names") or [])
-                for alt in node.get("alt_names") if isinstance(node.get("alt_names"), list) else []:
-                    if isinstance(alt, str) and alt.strip() and alt not in merged_alt:
-                        merged_alt.append(alt)
-                base["alt_names"] = merged_alt
-                merged_actions = list(base.get("actions") or [])
-                merged_actions.extend(node.get("actions") if isinstance(node.get("actions"), list) else [])
-                base["actions"] = self._dedupe_actions(merged_actions)
-                if (not str(base.get("classification") or "").strip()) and str(node.get("classification") or "").strip():
-                    base["classification"] = node.get("classification")
-                merged_by_main[key] = base
-
-        return {
-            "nodes": list(merged_by_main.values()),
-            "relations": [],
-            "summarization": str(current_payload.get("summarization", "") or ""),
-        }
+            nodes.extend(result)
+        payload = {"nodes": nodes, "relations": [], "summarization": ""}
+        self._save_stage("missing_patch", payload)
+        return payload
 
     async def _invoke_raw_batch(
         self,
         groups_meta: List[Dict[str, Any]],
         concurrency: int,
     ) -> List[Any]:
-        semaphore = asyncio.Semaphore(max(1, int(concurrency or 1)))
+        semaphore = getattr(self, "_semaphore", None) or asyncio.Semaphore(max(1, int(concurrency or 1)))
+        self._semaphore = semaphore
 
         async def _one(group: Dict[str, Any]) -> Any:
             try:
@@ -1749,6 +1378,8 @@ class ExtractionService:
         return await asyncio.gather(*tasks)
 
     def _normalize_result(self, result: Any, source_id: Any) -> Dict[str, Any]:
+        if isinstance(result, ExtractionTraceError):
+            raise result
         payload = self._as_dict(result)
         if payload is None:
             raise ValueError(
@@ -1758,7 +1389,9 @@ class ExtractionService:
         coerced = self._coerce_payload_schema(payload, source_id)
         coerced = self._merge_identity_alias_nodes(coerced, source_id)
         coerced = self._enforce_nodes_relations_closure(coerced, source_id)
-        return self._validate_payload(coerced)
+        validated = self._validate_payload(coerced)
+        self._save_stage("clean_validated", validated, source_id=source_id)
+        return validated
 
     @staticmethod
     def _extract_chapter_blocks(doc: Document) -> Optional[List[Dict[str, Any]]]:
@@ -1873,9 +1506,9 @@ class ExtractionService:
         )
         results = await self._invoke_raw_batch(groups_meta, concurrency=concurrency)
 
-        batch_append_dir = RESULTS_DIR / "_batch_append_payloads"
-        batch_clean_dir = RESULTS_DIR / "_batch_payloads"
-        batch_report_dir = RESULTS_DIR / "_batch_reports"
+        batch_append_dir = self.results_dir / "_batch_append_payloads"
+        batch_clean_dir = self.results_dir / "_batch_payloads"
+        batch_report_dir = self.results_dir / "_batch_reports"
         batch_append_dir.mkdir(parents=True, exist_ok=True)
         batch_clean_dir.mkdir(parents=True, exist_ok=True)
         batch_report_dir.mkdir(parents=True, exist_ok=True)
@@ -1969,6 +1602,8 @@ class ExtractionService:
                     len(normalized.get("nodes", [])),
                     len(normalized.get("relations", [])),
                 )
+            except ExtractionTraceError:
+                raise
             except Exception as ex:
                 logger.error(
                     "Error while handling extraction batch idx=%s source_ids=%s: %s",

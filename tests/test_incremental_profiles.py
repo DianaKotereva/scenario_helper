@@ -54,13 +54,16 @@ def test_raw_extraction_trace_preserves_model_response(tmp_path: Path, monkeypat
     extractor = SimpleNamespace(llm=RunnableLambda(lambda _: AIMessage(content='{"nodes":[]}')),
                                prompt_template=RunnableLambda(lambda value: value))
     extractor._process_output = lambda value: value
+    extractor.parse_json_content = json.loads
     extractor._write_llm_trace = lambda *args: LLMBase._write_llm_trace(extractor, *args)
     service = ExtractionService(extractor, extractor_relations=extractor)
     result = asyncio.run(service._invoke_raw_llm({'messages': [('user', 'input')]}))
-    assert result.content == '{"nodes":[]}'
-    trace = json.loads((tmp_path / 'llm_calls.jsonl').read_text(encoding='utf-8'))
-    assert trace['output']['raw_content'] == result.content
-    assert trace['output']['processed']['content'] == result.content
+    assert result == {"nodes": []}
+    response_path = next(tmp_path.glob('extraction/*/*/response.json'))
+    trace = json.loads(response_path.read_text(encoding='utf-8'))
+    assert trace['raw_content'] == '{"nodes":[]}'
+    parsed = json.loads(response_path.with_name('parsed.json').read_text(encoding='utf-8'))
+    assert parsed == result
 
 
 def test_profile_preserves_old_facts_updates_dirty_only_and_fails_explicitly(tmp_path: Path) -> None:

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 from typing import Any, Dict, List, Optional, Sequence
 
 from langchain_core.output_parsers import PydanticOutputParser
@@ -65,6 +66,8 @@ class RelationsPayload(BaseModel):
 
 class ExtractRelations(LLMBase):
     """Second-stage extractor: text + known nodes -> relations only."""
+
+    requires_extraction_trace = True
 
     def __init__(self, llm, parser: Optional[PydanticOutputParser] = None):
         if parser is None:
@@ -137,4 +140,8 @@ class ExtractRelations(LLMBase):
             "text": text_payload,
         }
         user_prompt = json.dumps(data, ensure_ascii=False)
-        return {"messages": [("user", user_prompt)]}
+        return {"messages": [("user", user_prompt)], "_extraction_context": {
+            "source_ids": source_ids, "chapter_blocks": list(chapter_blocks or []),
+            "input_text": text_payload,
+            "chunk_id": hashlib.sha256(text_payload.encode("utf-8")).hexdigest(),
+        }}

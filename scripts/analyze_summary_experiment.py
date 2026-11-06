@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 from collections import defaultdict
 import json
+import hashlib
 from pathlib import Path
 
 
@@ -96,14 +97,23 @@ def main() -> None:
     args = parser.parse_args()
     before, after = audit(args.baseline), audit(args.treatment)
     changes = []
-    for key, event in before['events'].items():
+    def extraction_digest(run: Path) -> str:
+        digest = hashlib.sha256()
+        for file in sorted((run / 'results/_batch_payloads').glob('*.json')):
+            digest.update(file.name.encode('utf-8'))
+            digest.update(file.read_bytes())
+        return digest.hexdigest()
+    comparable = extraction_digest(args.baseline) == extraction_digest(args.treatment)
+    for key, event in (before['events'].items() if comparable else []):
         other = after['events'].get(key)
         if other and event['group'] != other['group']:
             changes.append(dict(event=key, before=event, after=other))
     args.output.mkdir(parents=True, exist_ok=True)
     for filename, data in [('baseline_audit.json', before), ('incremental_audit.json', after), ('membership_changes.json', changes)]:
         (args.output / filename).write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding='utf-8')
-    print(json.dumps(dict(before=before['summary'], after=after['summary'], changed_memberships=len(changes)), ensure_ascii=False, indent=2))
+    comparison = dict(before=before['summary'], after=after['summary'], event_indices_comparable=comparable, changed_memberships=len(changes) if comparable else None)
+    (args.output / 'comparison.json').write_text(json.dumps(comparison, ensure_ascii=False, indent=2), encoding='utf-8')
+    print(json.dumps({k: v for k,v in comparison.items() if k not in ('before', 'after')}))
 
 
 if __name__ == '__main__':

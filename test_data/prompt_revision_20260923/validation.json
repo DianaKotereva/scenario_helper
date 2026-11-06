@@ -1,0 +1,11 @@
+{
+  "python_files_syntax_valid": 5,
+  "prompt_examples_valid_json": 2,
+  "prompt_snapshots_match": true,
+  "requests_saved": 6,
+  "local_fixture_responses": 4,
+  "provider_errors": 2,
+  "requests_without_outcome": 0,
+  "document_links_checked": 8,
+  "quality_verified": false
+}

@@ -1,0 +1,262 @@
+{
+  "status": "ok",
+  "counts": {
+    "chapters": 30,
+    "chunks": 295,
+    "entities_total": 338,
+    "entities_raw": 0,
+    "entities_merged": 338,
+    "relations_total": 1815,
+    "relations_raw": 0,
+    "relations_merged": 1815,
+    "entity_chapter_index": 338
+  },
+  "merge_checks": {
+    "merged_without_chapters": 0,
+    "merged_relation_orphans": 0,
+    "alias_collision_count": 71
+  },
+  "errors": [],
+  "warnings": [
+    {
+      "type": "alias_collisions",
+      "count": 71,
+      "sample": [
+        {
+          "alias": "бездна",
+          "entity_ids": [
+            "merged_ent:2c3ab74ed716624b3f45fcc7583bd2afc9b66fdf",
+            "merged_ent:af2d74be04b4e033316f7c80209fe1c242804589"
+          ]
+        },
+        {
+          "alias": "владения хаоса",
+          "entity_ids": [
+            "merged_ent:75c376bf5530c12a22038ab25f0d3d6af1a4c7c8",
+            "merged_ent:af2d74be04b4e033316f7c80209fe1c242804589"
+          ]
+        },
+        {
+          "alias": "пламя азуриана",
+          "entity_ids": [
+            "merged_ent:18c150f6cb45937a2fa490fd14364a5a49d1ccbe",
+            "merged_ent:e4e2653624e39f4c2b56af3a56447da8e12fc57d"
+          ]
+        },
+        {
+          "alias": "друкаи",
+          "entity_ids": [
+            "merged_ent:c6242b3a32946eb72d5d18cc23dfdde9805b02ab",
+            "merged_ent:d6129f7f2ce592710faf0050d74d77e3fdf0fb15"
+          ]
+        },
+        {
+          "alias": "друкай",
+          "entity_ids": [
+            "merged_ent:0d8a07fcf144c268c4b757569941a6983f08442e",
+            "merged_ent:2b7c0413f976c1d0b6e62117fa38785926649554",
+            "merged_ent:a5c3ef9ab0a94e6f477a72ecb2452f1279aefda9",
+            "merged_ent:a99820288f94e50d7409ce5eaf27d6d4ee42a28a",
+            "merged_ent:c6242b3a32946eb72d5d18cc23dfdde9805b02ab",
+            "merged_ent:d6129f7f2ce592710faf0050d74d77e3fdf0fb15"
+          ]
+        },
+        {
+          "alias": "наггарот",
+          "entity_ids": [
+            "merged_ent:308b80ded23e8ee91cb89f69ff192128eeaffd42",
+            "merged_ent:cbd59fd811b75b125c765e7f0ff8324d1b038cad"
+          ]
+        },
+        {
+          "alias": "кхорн",
+          "entity_ids": [
+            "merged_ent:62aa3b710f1514b6cbcfc542861c3bf773576aa9",
+            "merged_ent:ffe5c2f51743512a1d9cb240869b612d473e2548"
+          ]
+        },
+        {
+          "alias": "тзинч",
+          "entity_ids": [
+            "merged_ent:626132bc991642c973bbe130040171bdf8d73c42",
+            "merged_ent:b1a4a219023a20df5e10b4800de6632a13c68461"
+          ]
+        },
+        {
+          "alias": "валинор",
+          "entity_ids": [
+            "merged_ent:530a87fb146f65d74efb52d8304d3ebd2750bfd7",
+            "merged_ent:f0a5393a95cf887d6b3094b96cfbb9130de5ed7d"
+          ]
+        },
+        {
+          "alias": "эльдар",
+          "entity_ids": [
+            "merged_ent:257b3e5b06eb48803cd5d0b7d00960030c5ffe92",
+            "merged_ent:6292b1c7d0fbfe0c55d2ffa2a369cc15245832af",
+            "merged_ent:7818cc032ac86abf543c65e0257a3e5dbea957f9",
+            "merged_ent:f8e7fe8b48af33b7bc686358ba9d27fc222a1876"
+          ]
+        },
+        {
+          "alias": "нолдор",
+          "entity_ids": [
+            "merged_ent:1c6d26e3e8860de283f1553626bddf6ee89a295c",
+            "merged_ent:257b3e5b06eb48803cd5d0b7d00960030c5ffe92"
+          ]
+        },
+        {
+          "alias": "аулендур",
+          "entity_ids": [
+            "merged_ent:0d8a07fcf144c268c4b757569941a6983f08442e",
+            "merged_ent:29c7264b5f28b02e0ba1f96badaac20c6756167a",
+            "merged_ent:2a5033afdbd847b509196ab39c2e40c14799a3e5",
+            "merged_ent:70d0f3a91b9bf8d8c5e66690498f2088c9c32318",
+            "merged_ent:a1a209e5b2658ce734713cc5df12245c6bb689d4",
+            "merged_ent:a316913becd81623466b0893f36146f6f53af4c5",
+            "merged_ent:a5c3ef9ab0a94e6f477a72ecb2452f1279aefda9"
+          ]
+        },
+        {
+          "alias": "друкайка",
+          "entity_ids": [
+            "merged_ent:b32c46da76fd4e746b5b3af5b574cebe67c2b3ab",
+            "merged_ent:d6129f7f2ce592710faf0050d74d77e3fdf0fb15"
+          ]
+        },
+        {
+          "alias": "жена",
+          "entity_ids": [
+            "merged_ent:2a5c34bce44e2f30b27022ef7706433d114f957e",
+            "merged_ent:b32c46da76fd4e746b5b3af5b574cebe67c2b3ab"
+          ]
+        },
+        {
+          "alias": "наковальня",
+          "entity_ids": [
+            "merged_ent:1da57f2f60a01be9efd8bf33d8cdd991b5520584",
+            "merged_ent:4f26e425bf22c06d8bac2d8189f7ea40a653a44d"
+          ]
+        },
+        {
+          "alias": "древа",
+          "entity_ids": [
+            "merged_ent:04029040ab9c957e9a919fe75057a37f1f6a55d6",
+            "merged_ent:1dfa8e29300fa1f0f312c207ba5609b25e217836",
+            "merged_ent:f7b8494d6a646e9aa60d71f09cb17cc5d588e9a5"
+          ]
+        },
+        {
+          "alias": "хаос",
+          "entity_ids": [
+            "merged_ent:723524e9aa397884c5c83823fffe2ae3aa01dc68",
+            "merged_ent:db867147271fdd1ba7d6388e1bf183f1a470c807"
+          ]
+        },
+        {
+          "alias": "вала",
+          "entity_ids": [
+            "merged_ent:4b7fdd985a5beeae31987426aa6b94ff8bdbd925",
+            "merged_ent:8008acc1026ee150f4632af35b04907baa8616ad",
+            "merged_ent:a316913becd81623466b0893f36146f6f53af4c5",
+            "merged_ent:f1958a06ac18718617f3a4faf49b9089d3aa8852"
+          ]
+        },
+        {
+          "alias": "стихии",
+          "entity_ids": [
+            "merged_ent:4b7fdd985a5beeae31987426aa6b94ff8bdbd925",
+            "merged_ent:559a5b360f69fe11035656152638da65dd2f8c6c"
+          ]
+        },
+        {
+          "alias": "румиль",
+          "entity_ids": [
+            "merged_ent:a361ab020b50e691035a8cca12e6b53da897c3d3",
+            "merged_ent:b1672c57ea6d17dda99fe16559f5aca00930026b"
+          ]
+        },
+        {
+          "alias": "нолдо",
+          "entity_ids": [
+            "merged_ent:0d8a07fcf144c268c4b757569941a6983f08442e",
+            "merged_ent:257b3e5b06eb48803cd5d0b7d00960030c5ffe92"
+          ]
+        },
+        {
+          "alias": "мандос",
+          "entity_ids": [
+            "merged_ent:2c6c9a40628c951e36655c13e0f80186b70c48dd",
+            "merged_ent:5212a90bbe21181a78079459d9febdd63f5e0ed1"
+          ]
+        },
+        {
+          "alias": "судья",
+          "entity_ids": [
+            "merged_ent:2c6c9a40628c951e36655c13e0f80186b70c48dd",
+            "merged_ent:dbf76bb56fac867ccba97f98ef90d82150842e86"
+          ]
+        },
+        {
+          "alias": "аэнарион",
+          "entity_ids": [
+            "merged_ent:27ebc60b962c48c7974b77baf97ea41bf158f5ab",
+            "merged_ent:5c7b3a20027167863d91c3883e1ba835a8092cd5",
+            "merged_ent:67da1a6edc8562dfff5f1a15be1978494cbd07a7"
+          ]
+        },
+        {
+          "alias": "король-феникс",
+          "entity_ids": [
+            "merged_ent:0d8a07fcf144c268c4b757569941a6983f08442e",
+            "merged_ent:de499f336886ab60d9d88571b5214e8d8f14fc9e",
+            "merged_ent:e863e34a341655e99ea3c77fdedce18e9898ce9c"
+          ]
+        },
+        {
+          "alias": "король-чародей",
+          "entity_ids": [
+            "merged_ent:0d8a07fcf144c268c4b757569941a6983f08442e",
+            "merged_ent:19052a06fbc45d9fdbf761b98201f59224685736",
+            "merged_ent:2b7c0413f976c1d0b6e62117fa38785926649554",
+            "merged_ent:a5c3ef9ab0a94e6f477a72ecb2452f1279aefda9",
+            "merged_ent:de499f336886ab60d9d88571b5214e8d8f14fc9e"
+          ]
+        },
+        {
+          "alias": "эльда",
+          "entity_ids": [
+            "merged_ent:0d8a07fcf144c268c4b757569941a6983f08442e",
+            "merged_ent:19052a06fbc45d9fdbf761b98201f59224685736",
+            "merged_ent:a99820288f94e50d7409ce5eaf27d6d4ee42a28a",
+            "merged_ent:de499f336886ab60d9d88571b5214e8d8f14fc9e"
+          ]
+        },
+        {
+          "alias": "ата",
+          "entity_ids": [
+            "merged_ent:d4e1f1ab626e4a8e97b5138be9a81fcbd0fd829e",
+            "merged_ent:de499f336886ab60d9d88571b5214e8d8f14fc9e"
+          ]
+        },
+        {
+          "alias": "король",
+          "entity_ids": [
+            "merged_ent:19052a06fbc45d9fdbf761b98201f59224685736",
+            "merged_ent:de499f336886ab60d9d88571b5214e8d8f14fc9e"
+          ]
+        },
+        {
+          "alias": "отец",
+          "entity_ids": [
+            "merged_ent:00c234f57c331d69f80a08117caed9fe0e34788f",
+            "merged_ent:19052a06fbc45d9fdbf761b98201f59224685736",
+            "merged_ent:b84ff3495220c8a27385a7b19855741203f62bae",
+            "merged_ent:d0957679f1ec3f812971c6eb9edff1dfbc931834",
+            "merged_ent:de499f336886ab60d9d88571b5214e8d8f14fc9e"
+          ]
+        }
+      ]
+    }
+  ]
+}

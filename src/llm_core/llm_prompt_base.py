@@ -15,7 +15,7 @@ from langchain_core.messages import SystemMessage
 from langchain_core.messages.ai import AIMessage
 from langchain_core.output_parsers import BaseOutputParser
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.runnables import Runnable
+from langchain_core.runnables import Runnable, RunnableLambda
 
 _TRACE_WRITE_LOCK = threading.Lock()
 
@@ -63,6 +63,31 @@ class LLMBase(ABC):
 
     def make_llm_chain(self) -> Runnable:
         """Create runnable LLM chain with prompt template"""
+        if getattr(self, "requires_extraction_trace", False):
+            from tools.preprocess_book.services.extraction_trace import (
+                ainvoke_recorded, invoke_recorded, extraction_context,
+            )
+
+            def process(raw: Any) -> Any:
+                return self._parser.invoke(raw) if self._parser else raw
+
+            def sync_call(inputs: Any) -> Any:
+                context = inputs.get("_extraction_context", extraction_context.get())
+                token = extraction_context.set(context)
+                try:
+                    return invoke_recorded(self, self.prompt_template.invoke(inputs), process)
+                finally:
+                    extraction_context.reset(token)
+
+            async def async_call(inputs: Any) -> Any:
+                context = inputs.get("_extraction_context", extraction_context.get())
+                token = extraction_context.set(context)
+                try:
+                    return await ainvoke_recorded(self, self.prompt_template.invoke(inputs), process)
+                finally:
+                    extraction_context.reset(token)
+
+            return RunnableLambda(sync_call, afunc=async_call)
         if self._parser:
             return self.prompt_template | self.llm | self._parser
         else:
@@ -96,7 +121,10 @@ class LLMBase(ABC):
             async with semaphore:
                 res = await self.make_llm_chain().ainvoke(input_data)
                 return self._process_output(res)
-        except Exception:
+        except Exception as exc:
+            from tools.preprocess_book.services.extraction_trace import ExtractionTraceError
+            if isinstance(exc, ExtractionTraceError):
+                raise
             return AIMessage(content="")
 
     async def batch(

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 from enum import Enum
 from typing import Any, Dict, List, Optional, Sequence
 
@@ -187,12 +188,20 @@ class ExtractionPayload(BaseModel):
 class ExtractNames(LLMBase):
     """Extractor with pydantic schema."""
 
-    def __init__(self, llm, parser: Optional[PydanticOutputParser] = None):
+    requires_extraction_trace = True
+
+    def __init__(
+        self,
+        llm: Any,
+        parser: Optional[PydanticOutputParser] = None,
+        *,
+        prompt_text: Optional[str] = None,
+    ) -> None:
         if parser is None:
             parser = PydanticOutputParser(pydantic_object=ExtractionPayload)
         super().__init__(
             llm=llm,
-            system_prompt=system_prompt,
+            system_prompt=system_prompt if prompt_text is None else prompt_text,
             parser=parser,
             parse_json=True,
         )
@@ -285,4 +294,8 @@ class ExtractNames(LLMBase):
                 "at least once in main_name or alt_names. Do not invent entities."
             )
 
-        return {"messages": [("user", user_prompt)]}
+        return {"messages": [("user", user_prompt)], "_extraction_context": {
+            "source_ids": source_ids, "chapter_blocks": list(chapter_blocks or []),
+            "input_text": text_payload,
+            "chunk_id": hashlib.sha256(text_payload.encode("utf-8")).hexdigest(),
+        }}

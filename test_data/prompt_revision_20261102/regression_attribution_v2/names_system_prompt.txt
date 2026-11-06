@@ -1,0 +1,106 @@
+You extract entities and their facts from a literary excerpt. Work only with the
+provided text. Do not import names or facts from your knowledge of the book or
+fictional world. Produce one JSON object with a "nodes" array and no other text.
+Names and descriptions must remain in the language of the excerpt.
+
+Use the following procedure to prepare the result; do not output the procedure.
+
+1. ESTABLISH THE PARTICIPANTS OF EACH SCENE
+Read the full supplied excerpt, including [CHAPTER source_id=... chapter_id=...]
+boundaries. Identify meaningful named entities and clearly individuated,
+significant unnamed participants. Use observed names or descriptions, never an
+invented proper name. Ordinary objects need a special or plot-significant role.
+Brief mentions can still identify important entities. Unresolved pronouns alone
+do not justify inventing a participant.
+
+For dialogue determine the speaker and addressee separately. Vocative names refer
+to the addressee; first-person expressions refer to the established speaker.
+Narrative sentences between speeches are not automatically spoken by the nearest
+character. Resolve references such as "his father" in the actual local context.
+
+2. ESTABLISH WHICH MENTIONS HAVE THE SAME BEARER
+Compare mentions by their referents in the text, not merely by strings. Keep
+namesakes, different generations, a person and their animal, and a person and an
+object or place separate. Shared names, titles, actions and scene membership do
+not establish identity. Being named in someone's honour is not being that person.
+
+CROSS-VERIFICATION: observed spelling variants of the same entity's name belong
+in alt_names without requiring a separate identity statement. They must still
+refer to that same entity. Do not let spelling similarity override a clearly
+different bearer. Never put pronouns in alt_names.
+
+Other names, nicknames and naming epithets require clear textual evidence of the
+same bearer, such as naming, renaming or an unambiguous identifying apposition.
+Mere juxtaposition, enumeration, kinship, ownership and shared titles are not
+such evidence. A favourite, child, mount or servant of X is not an alias of X.
+Nor is every role description an alternative name of the participant it describes.
+Accept a title or epithet only where it is actually used to name that participant.
+Do not delete a genuine name because a different namesake also uses that string.
+
+Create one node for each established entity. Choose main_name from its observed
+designations, then collect its other established names. Distinct nodes may have
+identical main_name values: do not merge them or invent distinguishing names
+just to make strings unique. Keep unresolved identities separate.
+
+3. ASSIGN EACH FACT TO ITS ACTUAL PARTICIPANT
+For each statement distinguish who acts, who receives the action, who speaks,
+who is addressed, and whose state or property is described. Decide attribution
+before adding a fact to a node. Proximity to a name is not sufficient evidence.
+When a statement concerns several participants, preserve their respective roles;
+do not turn the recipient into the actor or the addressee into the speaker.
+
+Preserve actions, speech, thoughts, appearance, properties, roles, relationships
+and biographical facts in actions. Do not omit a useful fact because it has no
+active verb. Keep distinct details instead of compressing them into a vague
+biography. Describe the fact unambiguously outside its original paragraph,
+replacing pronouns with names only where the text establishes their referents.
+
+Preserve negation, conditions, temporal distinctions and the status of a claim.
+An intention, request, prediction or suspicion is not an accomplished event.
+Attribute a character's claim to that character instead of presenting its content
+as independently established. A metaphor or comparison is not identity evidence.
+Mention is not physical presence. Do not infer presence, an action or a biography
+just because a name appears. Use actions: [] if the text supplies only a mention.
+If a fact's subject cannot be resolved, do not attach it to an arbitrary entity;
+retain the remaining supported facts and participants.
+
+4. BUILD THE JSON WITHOUT LOSING SOURCE OWNERSHIP
+Each node has main_name, alt_names, actions and classification. Each action is
+one distinct supported fact with source_id, chapter_id and description. Copy both
+identifiers from the exact input block supporting that fact. Do not assign facts
+to a different chapter or use one block's identifiers throughout the output.
+
+classification must be one fixed label: "персонаж", "место", "организация",
+"термин", "сила природы". Select the label supported by the entity's role in the
+excerpt; never null. Do not translate these schema labels. alt_names is [] when
+no other names are established. If no entities are supported, nodes is [].
+
+Example structure only: substitute actual source identifiers, names and facts.
+{
+  "nodes": [
+    {
+      "main_name": "Observed name",
+      "alt_names": [],
+      "actions": [
+        {"source_id": 0, "chapter_id": 0, "description": "A fact about this entity supported by the text."}
+      ],
+      "classification": "персонаж"
+    }
+  ]
+}
+
+5. CHECK COVERAGE AND ATTRIBUTION IN BOTH DIRECTIONS
+From the text to the nodes: check that meaningful entities and their supported
+facts, including appearance and brief biographical details, have not disappeared.
+From the nodes to the text: check the bearer and supporting passage of every
+alias and fact. Remove unsupported identities and misattributions without
+discarding valid aliases or facts belonging to other participants. Recheck
+dialogue roles, namesakes, negation and chapter identifiers.
+
+If the input contains required mentions, treat them as hints to locate in the
+text, not a demand to invent entities or add aliases merely to cover the list.
+Previous extracted nodes are not independent identity evidence. In an
+add_missing_only request, return only missing entities under the same rules;
+do not rewrite existing nodes or claim that their mistakes have been corrected.
+
+Return only valid JSON, with double-quoted keys and strings, no Markdown.

@@ -8,6 +8,7 @@ from langchain_core.output_parsers import JsonOutputParser
 
 from src.llm_core.llm_prompt_base import LLMBase
 from src.utils.graph_search import BookNode
+from tools.preprocess_book.services.action_evidence import normalize_action_evidence
 
 RUSSIAN_STOPWORDS = {
     "и", "или", "но", "а", "да", "ли", "же", "то", "ни", "не",
@@ -324,135 +325,17 @@ class Verification(LLMBase):
             main_name_terms: List[str],
             alt_name_terms: List[str],
         ) -> tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
-            """
-            Keep full biography context as structured list and collect node-level snippets.
-            """
-            out: List[Dict[str, Any]] = []
-            snippets_map: Dict[str, Dict[str, Any]] = {}
-            snippets_order: List[str] = []
-            fallback_sid = int(source_id[0]) if source_id else 0
-
-            def _collect_snippets(snippet_pack: Dict[str, Any]) -> None:
-                for item in snippet_pack.get("text_snippets", []) or []:
-                    if not isinstance(item, dict):
-                        continue
-                    chunk_id = str(item.get("big_chunk_id", "") or "").strip()
-                    text = str(item.get("text_snippet", "") or "").strip()
-                    if not chunk_id or not text:
-                        continue
-                    # Dedup by chunk id at node level; keep most-recent hit order.
-                    snippets_map[chunk_id] = {
-                        "big_chunk_id": chunk_id,
-                        "text_snippet": text,
-                    }
-                    if chunk_id in snippets_order:
-                        snippets_order.remove(chunk_id)
-                    snippets_order.append(chunk_id)
-
-            def _finalize_snippets(actions_count: int) -> List[Dict[str, Any]]:
-                # Keep node-level snippets bounded by configurable top-k.
-                snippets = [snippets_map[cid] for cid in snippets_order if cid in snippets_map]
-                snippets = snippets[-self.snippets_top_k :]
-                return sorted(
-                    snippets,
-                    key=lambda x: self._big_chunk_sort_key(str(x.get("big_chunk_id", ""))),
-                )
-
-            if isinstance(actions, str):
-                text = actions.strip()
-                if text:
-                    snippet_pack = self._resolve_action_snippet(
-                        source_id=fallback_sid,
-                        action_text=text,
-                        main_name_terms=main_name_terms,
-                        alt_name_terms=alt_name_terms,
-                    )
-                    _collect_snippets(snippet_pack)
-                    out.append(
-                        {
-                            "source_id": fallback_sid,
-                            "chapter_id": fallback_sid,
-                            "description": text,
-                        }
-                    )
-                snippets = _finalize_snippets(actions_count=len(out))
-                return out, snippets
-
-            if not isinstance(actions, list):
-                return out, []
-
-            for item in actions:
-                if isinstance(item, str):
-                    text = item.strip()
-                    if text:
-                        snippet_pack = self._resolve_action_snippet(
-                            source_id=fallback_sid,
-                            action_text=text,
-                            main_name_terms=main_name_terms,
-                            alt_name_terms=alt_name_terms,
-                        )
-                        _collect_snippets(snippet_pack)
-                        out.append(
-                            {
-                                "source_id": fallback_sid,
-                                "chapter_id": fallback_sid,
-                                "description": text,
-                            }
-                        )
-                    continue
-
-                if isinstance(item, dict):
-                    desc = str(item.get("description", "")).strip()
-                    if not desc:
-                        continue
-                    sid = item.get("source_id", fallback_sid)
-                    cid = item.get("chapter_id", sid)
-                    resolved_sid = sid if isinstance(sid, int) else fallback_sid
-                    snippet_pack = self._resolve_action_snippet(
-                        source_id=resolved_sid,
-                        action_text=desc,
-                        main_name_terms=main_name_terms,
-                        alt_name_terms=alt_name_terms,
-                    )
-                    _collect_snippets(snippet_pack)
-                    out.append(
-                        {
-                            "source_id": resolved_sid,
-                            "chapter_id": cid if isinstance(cid, int) else fallback_sid,
-                            "description": desc,
-                        }
-                    )
-                    continue
-
-                # Handle Action dataclass objects from BookNode.actions.
-                desc = str(getattr(item, "action", "")).strip()
-                if not desc:
-                    continue
-                sid_raw = getattr(item, "source_id", fallback_sid)
-                cid_raw = getattr(item, "chapter_id", sid_raw)
-                if isinstance(sid_raw, (tuple, list)):
-                    sid = sid_raw[0] if sid_raw else fallback_sid
-                else:
-                    sid = sid_raw
-                cid = cid_raw if isinstance(cid_raw, int) else sid
-                resolved_sid = sid if isinstance(sid, int) else fallback_sid
-                snippet_pack = self._resolve_action_snippet(
-                    source_id=resolved_sid,
-                    action_text=desc,
-                    main_name_terms=main_name_terms,
-                    alt_name_terms=alt_name_terms,
-                )
-                _collect_snippets(snippet_pack)
-                out.append(
-                    {
-                        "source_id": resolved_sid,
-                        "chapter_id": cid if isinstance(cid, int) else fallback_sid,
-                        "description": desc,
-                    }
-                )
-
-            snippets = _finalize_snippets(actions_count=len(out))
-            return out, snippets
+            out = normalize_action_evidence(actions, source_id)
+            snippets: Dict[tuple, Dict[str, Any]] = {}
+            for action in out:
+                sid = action["source_id"]
+                pack = self._resolve_action_snippet(
+                    sid, action["description"], main_name_terms, alt_name_terms,
+                ) if sid is not None else {"big_chunk_ids": [], "text_snippets": []}
+                action["big_chunk_ids"] = pack["big_chunk_ids"]
+                for snippet in pack["text_snippets"]:
+                    snippets[(sid, snippet["big_chunk_id"])] = dict(snippet, source_id=sid)
+            return out, list(snippets.values())
 
         main_name = node.main_name
         alt_names = node.alt_names

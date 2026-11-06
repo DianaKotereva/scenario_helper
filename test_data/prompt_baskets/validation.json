@@ -1,0 +1,20 @@
+{
+  "status": "passed",
+  "checks": "Structure, source hashes, exact quote spans, IDs, source alignment, verdict consistency. Semantic completeness is manually reviewed, not proven by this validator.",
+  "counts": {
+    "extraction_cases": 18,
+    "extraction_book_excerpt": 6,
+    "gold_nodes": 52,
+    "unresolved_nodes": 10,
+    "gold_facts": 121,
+    "extraction_synthetic": 12,
+    "merge_cases": 22,
+    "verdict_merge": 8,
+    "verdict_do_not_merge": 11,
+    "verdict_insufficient_evidence": 3
+  },
+  "sha256_utf8_text": {
+    "extraction.json": "a487763aa49cebf190417f9cce7e7f40604e032f964675e6b9973f84906fe9b0",
+    "merge.json": "9259b35bb7c9a0fbbc9ce8f07bf0eed2e3418390914d768590b87cbb8ea94b61"
+  }
+}

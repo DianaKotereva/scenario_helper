@@ -12,6 +12,7 @@ from difflib import SequenceMatcher
 import json
 from pathlib import Path
 import re
+import runpy
 import sys
 from typing import Any
 
@@ -42,7 +43,7 @@ def names(node: dict) -> set[str]:
             + node.get("alt_names", []) if x}
 
 
-def audit(run: Path, output: Path) -> None:
+def audit(run: Path, output: Path, extraction_service_file: Path | None = None) -> None:
     output.mkdir(parents=True, exist_ok=True)
     clusters = read(run / "clusters.json")
     trace = lines(run / "merge_decisions.jsonl")
@@ -56,8 +57,10 @@ def audit(run: Path, output: Path) -> None:
     batches: dict[tuple, dict] = {}
     clean_groups = []
     closure_nodes = []
-    extractor = ExtractionService.__new__(ExtractionService)
+    service_type = runpy.run_path(str(extraction_service_file))["ExtractionService"] if extraction_service_file else ExtractionService
+    extractor = service_type.__new__(service_type)
     extractor.extractor = None
+    extractor._save_stage = lambda *args, **kwargs: None  # Read-only replay.
     for file in sorted((run / "results/_batch_payloads").glob("*.json")):
         clean = read(file)
         append = read(run / "results/_batch_append_payloads" / (file.stem + ".append.json"))
@@ -99,7 +102,10 @@ def audit(run: Path, output: Path) -> None:
         closure_nodes.extend({"batch": file.stem, "event_idx": i, "node": node}
                              for i, node in enumerate(clean["nodes"])
                              if norm(node["main_name"]) not in before_closure)
-        replayed = extractor._normalize_result(deepcopy(append), source)
+        try:
+            replayed = extractor._normalize_result(deepcopy(append), source)
+        except ValueError:
+            replayed = extractor._salvage_payload(extractor._coerce_payload_schema(deepcopy(append), source))
         for field in ("nodes", "relations"):
             expected_rows = sorted(json.dumps(row, ensure_ascii=False, sort_keys=True) for row in clean[field])
             replayed_rows = sorted(json.dumps(row, ensure_ascii=False, sort_keys=True) for row in replayed[field])
@@ -241,5 +247,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--extraction-service-file", type=Path)
     args = parser.parse_args()
-    audit(args.run, args.output)
+    audit(args.run, args.output, args.extraction_service_file)

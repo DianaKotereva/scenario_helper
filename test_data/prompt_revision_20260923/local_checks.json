@@ -1,0 +1,34 @@
+{
+  "checks": [
+    {
+      "variant": "names_precision_v2",
+      "entrypoint": "names",
+      "passed": true,
+      "model": "local_fixture_not_LLM",
+      "request": "test_data\\prompt_revision_20260923\\names_precision_v2\\local_checks\\names\\llm_traces\\extraction\\02ff980466a4467da0174f9df6c9a278\\1\\request.json"
+    },
+    {
+      "variant": "names_precision_v2",
+      "entrypoint": "missing",
+      "passed": true,
+      "model": "local_fixture_not_LLM",
+      "request": "test_data\\prompt_revision_20260923\\names_precision_v2\\local_checks\\missing\\llm_traces\\extraction\\4d5ffa34da1f41ac8077080497b17240\\1\\request.json"
+    },
+    {
+      "variant": "names_attribution_v2",
+      "entrypoint": "names",
+      "passed": true,
+      "model": "local_fixture_not_LLM",
+      "request": "test_data\\prompt_revision_20260923\\names_attribution_v2\\local_checks\\names\\llm_traces\\extraction\\c56a14f1046840ce836fab2a61a310c3\\1\\request.json"
+    },
+    {
+      "variant": "names_attribution_v2",
+      "entrypoint": "missing",
+      "passed": true,
+      "model": "local_fixture_not_LLM",
+      "request": "test_data\\prompt_revision_20260923\\names_attribution_v2\\local_checks\\missing\\llm_traces\\extraction\\da5640d683cd4a75975b9d3bb6e1603b\\1\\request.json"
+    }
+  ],
+  "passed": 4,
+  "quality_evaluation": false
+}

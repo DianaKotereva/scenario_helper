@@ -1,12 +1,18 @@
 from src.llm_core.llm_prompt_base import LLMBase
 from src.utils.graph_search import BookNode
 from typing import Tuple
+import hashlib
 
 
 class ExtractNames(LLMBase):
+    requires_extraction_trace = True
+
     def make_user_prompt(self, text: str) -> dict:
         user_prompt = f"Текст: {text}"
-        return {"messages": [("user", user_prompt)]}
+        return {"messages": [("user", user_prompt)], "_extraction_context": {
+            "input_text": text, "chunk_id": hashlib.sha256(text.encode("utf-8")).hexdigest(),
+            "source_ids": [],
+        }}
 
 
 class Verification(LLMBase):

@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import os
 from datetime import datetime
 from pathlib import Path
 
@@ -22,6 +23,8 @@ from tools.preprocess_book.utils.text_loader import load_book, split_book
 
 
 async def run(args) -> Path:
+    trace_root = Path(args.output_dir) / datetime.now().strftime("firstpass_evidence_%Y%m%d_%H%M%S_%f")
+    os.environ.setdefault("PREPROCESS_LLM_TRACE_DIR", str(trace_root / "llm_traces"))
     llm = create_llm(llm_type=args.llm_type)
     extractor = ExtractNames(llm=llm)
     extractor_relations = ExtractRelations(llm=llm)
@@ -32,6 +35,7 @@ async def run(args) -> Path:
     extraction_service = ExtractionService(
         extractor=extractor,
         extractor_relations=extractor_relations,
+        results_dir=trace_root / "results",
     )
 
     chapters = split_book(load_book(Path(args.book_path)))
