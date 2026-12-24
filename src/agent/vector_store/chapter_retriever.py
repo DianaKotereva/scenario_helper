@@ -191,38 +191,32 @@ class ChapterRetriever:
         Returns:
             Словарь {source_id: chapter_text}
         """
-        if not OPENSEARCH_AVAILABLE:
-            logger.warning("OpenSearch not available, returning empty dict")
+        ids = source_ids[:max_chapters]
+        self.failed_ids: List[int] = []
+        if not ids:
             return {}
-        
-        if not source_ids:
-            return {}
-        
-        # Ограничиваем количество глав если указано
-        if max_chapters is not None:
-            source_ids = source_ids[:max_chapters]
-        
         try:
             client = self._setup_opensearch_client()
-            
-            # Подготавливаем запрос для multi-get
-            docs = [{"_index": self.index_name, "_id": str(sid)} for sid in source_ids]
-            
+            docs = [{"_index": self.index_name, "_id": str(sid)} for sid in ids]
             response = client.mget(body={"docs": docs})
-            
             result = {}
-            for doc_response in response.get("docs", []):
-                if doc_response.get("found"):
-                    source_id = int(doc_response["_id"])
-                    chapter_text = doc_response["_source"].get("chapter_text")
-                    if chapter_text:
-                        result[source_id] = chapter_text
-            
-            logger.debug(f"Получено {len(result)} глав из {len(source_ids)} запрошенных")
+            pending = set(ids)
+            for doc in response.get("docs", []):
+                sid = int(doc["_id"])
+                if sid not in pending or doc.get("error"):
+                    continue
+                if doc.get("found") is False:
+                    pending.remove(sid)  # healthy miss
+                    continue
+                text = (doc.get("_source") or {}).get("chapter_text")
+                if isinstance(text, str) and text.strip():
+                    result[sid] = text
+                    pending.remove(sid)
+            self.failed_ids = sorted(pending)
             return result
-            
-        except Exception as e:
-            logger.warning(f"Ошибка при получении глав: {e}", exc_info=True)
+        except Exception:
+            logger.exception("Could not read chapters")
+            self.failed_ids = ids
             return {}
 
     def get_chapters_by_chapter_ids(
@@ -249,9 +243,7 @@ class ChapterRetriever:
               "rejected_items": List[int]
             }
         """
-        chapter_ids = set(hint_chapter_ids or [])
-        source_ids = set(hint_source_ids or [])
-        all_ids = sorted(chapter_ids.union(source_ids))
+        all_ids = list(dict.fromkeys((hint_chapter_ids or []) + (hint_source_ids or [])))
 
         if not all_ids:
             return {"chapters": {}, "selected_items": [], "rejected_items": []}
@@ -260,10 +252,11 @@ class ChapterRetriever:
             source_ids=all_ids,
             max_chapters=max_chapters,
         )
-        selected = sorted(chapters.keys())
+        selected = list(chapters)
         rejected = sorted(set(all_ids) - set(selected))
         return {
             "chapters": chapters,
             "selected_items": selected,
             "rejected_items": rejected,
+            "failed_ids": self.failed_ids,
         }

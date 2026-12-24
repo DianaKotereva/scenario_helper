@@ -3,15 +3,16 @@ Agent graph nodes for ReAct-style orchestration.
 """
 
 import logging
-import time
+from itertools import zip_longest
 from copy import deepcopy
-from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Any, Dict, Iterable, List
 
 import src.config.settings as settings
 from src.agent.agent_graph.constants import AgentDefaults, NextStep
 from src.agent.agent_graph.states.agent_state import AgentState
 from src.agent.prompts import answer_agent, retrieve_agent
+from src.agent.prompts.output_models import FinalAnswerOutput
+from src.utils.snapshot_source import snapshot_mode
 
 logger = logging.getLogger(__name__)
 
@@ -39,6 +40,12 @@ def _initialize_default_values(state: AgentState) -> AgentState:
         "final_answer": AgentDefaults.FINAL_ANSWER,
         "stop": AgentDefaults.STOP,
         "retrieval_trace": [],
+        "requested_chapter_ids": [],
+        "read_chapter_ids": [],
+        "missing_chapter_ids": [],
+        "graph_chapter_ids": [],
+        "failed_tools": [],
+        "source_fragments": [],
         "plan": [],
         "pending_tool_call": {},
         "tool_calls": [],
@@ -88,7 +95,7 @@ def planner_node(state: AgentState) -> AgentState:
         "final_answer",
     ]
 
-    if not state.get("tool_calls"):
+    if not state.get("tool_calls") and not state.get("final_ready"):
         state["pending_tool_call"] = {
             "tool_name": "semantic_search",
             "input": {
@@ -108,19 +115,11 @@ def _prepare_next_tool_call(state: AgentState) -> None:
         return
 
     if state.get("react_iteration", 0) >= state.get("react_max_iterations", 8):
-        # Hard stop only if chapter fetch has already happened (or no chapters to fetch).
-        hints = state.get("hints", {}) or {}
-        tool_calls = state.get("tool_calls", []) or []
-        used_tool_names = {str(tc.get("tool_name", "")) for tc in tool_calls}
-        chapter_ids = hints.get("chapter_ids", []) or []
-        chapter_done = ("chapter_fetch" in used_tool_names) or ("chapter_lookup" in used_tool_names)
-        if chapter_done or not chapter_ids:
-            state["final_ready"] = True
-            state["pending_tool_call"] = {}
-            state["route_reason"] = "react iteration limit reached"
-            return
+        state["final_ready"] = True
+        state["pending_tool_call"] = {}
+        state["route_reason"] = "react iteration limit reached"
+        return
 
-    last_tool = state.get("last_tool_name")
     hints = state.get("hints", {}) or {}
     tool_calls = state.get("tool_calls", []) or []
     used_tool_names = {str(tc.get("tool_name", "")) for tc in tool_calls}
@@ -162,30 +161,27 @@ def _prepare_next_tool_call(state: AgentState) -> None:
             "max_hits": max(10, int(getattr(settings, "MAX_CHAPTERS_IN_CONTEXT", 10))),
         }
         reason = "coverage safety-net over raw chapter texts"
-    elif "chapter_fetch" not in used_tool_names and "chapter_lookup" not in used_tool_names:
-        chapter_ids = hints.get("chapter_ids", [])
-        if chapter_ids:
-            tool_name = "chapter_fetch"
-            tool_input = {
-                "chapter_ids": chapter_ids,
-                "max_chapters": settings.MAX_CHAPTERS_IN_CONTEXT,
-            }
-            reason = "need chapter grounding"
-        else:
+    else:
+        # A graph pass gets a single bounded follow-up batch, even when its
+        # result contains substantially more sources than fit in that batch.
+        if state.get("last_tool_name") in {"chapter_fetch", "chapter_lookup"}:
             state["final_ready"] = True
             state["pending_tool_call"] = {}
-            state["route_reason"] = "graph expansion complete"
+            state["route_reason"] = "graph reading budget consumed"
             return
-    elif last_tool in {"chapter_lookup", "chapter_fetch"}:
-        state["final_ready"] = True
-        state["pending_tool_call"] = {}
-        state["route_reason"] = "chapter grounding complete"
-        return
-    else:
-        state["final_ready"] = True
-        state["pending_tool_call"] = {}
-        state["route_reason"] = "unknown tool path; stop"
-        return
+        already_requested = set(state["requested_chapter_ids"])
+        ids = [
+            cid for cid in state["graph_chapter_ids"]
+            if cid not in already_requested
+        ][:max(0, settings.MAX_CHAPTERS_IN_CONTEXT)]
+        if not ids:
+            state["final_ready"] = True
+            state["pending_tool_call"] = {}
+            state["route_reason"] = "no new graph sources within budget"
+            return
+        tool_name = "chapter_fetch"
+        tool_input = {"chapter_ids": ids, "max_chapters": len(ids)}
+        reason = "ground new graph sources"
 
     state["pending_tool_call"] = {"tool_name": tool_name, "input": tool_input}
     state["route_reason"] = reason
@@ -227,36 +223,34 @@ def tool_exec_node(state: AgentState) -> AgentState:
         state["route_reason"] = "empty pending tool call"
         return state
 
-    try:
-        result = retrieve_agent.run_tool(tool_name=tool_name, **tool_input)
-    except Exception as exc:  # noqa: BLE001
-        logger.error("Tool execution failed for %s: %s", tool_name, exc, exc_info=True)
-        result = {
-            "tool_name": tool_name,
-            "input": tool_input,
-            "selected_items": [],
-            "rejected_items": [{"reason": str(exc)}],
-            "hints": {},
-            "context": {},
-            "latency_ms": 0.0,
-            "error": str(exc),
-        }
-
-    state["last_tool_result"] = result
-    state["last_tool_name"] = tool_name
-    state["react_iteration"] = int(state.get("react_iteration", 0)) + 1
+    _run_tool(state, tool_name, tool_input, state.get("route_reason", ""))
+    state["react_iteration"] += 1
     state["pending_tool_call"] = {}
-
-    state.setdefault("tool_calls", []).append(
-        {
-            "iteration": state["react_iteration"],
-            "tool_name": tool_name,
-            "input": tool_input,
-            "latency_ms": result.get("latency_ms", 0.0),
-            "route_reason": state.get("route_reason", ""),
-        }
-    )
     return state
+
+
+def _run_tool(
+    state: AgentState, name: str, params: Dict[str, Any], reason: str
+) -> None:
+    # Freeze input before observe_node merges the tool's hints into state.
+    sent = deepcopy(params)
+    try:
+        result = retrieve_agent.run_tool(tool_name=name, **deepcopy(sent))
+        if not isinstance(result, dict):
+            raise TypeError("Invalid tool result")
+    except Exception as exc:
+        logger.exception("Tool failed: %s", name)
+        result = {"error": type(exc).__name__, "selected_items": []}
+    state["last_tool_result"] = {**result, "tool_name": name, "input": sent}
+    state["last_tool_name"] = name
+    state["route_reason"] = reason
+    state["tool_calls"].append({
+        "iteration": len(state["tool_calls"]) + 1,
+        "tool_name": name,
+        "input": sent,
+        "latency_ms": result.get("latency_ms", 0.0),
+        "route_reason": reason,
+    })
 
 
 def _append_context_from_tool(state: AgentState, tool_name: str, context: Dict[str, Any]) -> None:
@@ -279,217 +273,95 @@ def _append_context_from_tool(state: AgentState, tool_name: str, context: Dict[s
     state.setdefault("context", []).append({tool_name: "\n\n".join(chunks)})
 
 
-def _apply_tool_result_to_state(
-    state: AgentState,
-    tool_name: str,
-    tool_input: Dict[str, Any],
-    result: Dict[str, Any],
-    route_reason: str,
-    iteration: int,
-) -> None:
-    state["last_tool_name"] = tool_name
-    state["last_tool_result"] = result
-    state.setdefault("tool_calls", []).append(
-        {
-            "iteration": iteration,
-            "tool_name": tool_name,
-            "input": tool_input,
-            "latency_ms": result.get("latency_ms", 0.0),
-            "route_reason": route_reason,
-        }
-    )
-    observe_node(state)
-    state["last_tool_result"] = {}
-
-
 def pre_react_bootstrap_node(state: AgentState) -> AgentState:
-    """
-    Mandatory retrieval bootstrap before ReAct:
-    1) semantic search with graph extraction
-    2) strict keyword fulltext scan
-    3) chapter fetch by merged chapter ids
-    4) async chapter analysis for dense evidence
-    """
+    """Collect initial sources, keeping other editions out of a degraded run."""
     state = _initialize_default_values(state)
     _validate_state(state)
     if state.get("bootstrap_done"):
         return state
+    state["bootstrap_done"] = True
+    state["snapshot_mode"] = snapshot_mode()
+    full = state["snapshot_mode"] == "full"
+    if not full:
+        state["failed_tools"].append("snapshot")
+        state["final_ready"] = True
+        if state["snapshot_mode"] == "unavailable":
+            return state
+
+    def execute(name: str, reason: str, **params: Any) -> List[int]:
+        _run_tool(state, name, params, reason)
+        observe_node(state)
+        hints = state["observations"][-1].get("hints") or {}
+        return [v for v in hints.get("chapter_ids", []) if isinstance(v, int)]
 
     query = state["user_question"]
-    hints = state.get("hints", {}) or {}
-    semantic_chapter_ids: List[int] = []
-    fulltext_chapter_ids: List[int] = []
-
-    bootstrap_plan = [
-        (
-            "semantic_search",
-            {
-                "query": query,
-                "hints": hints,
-                "k": settings.PHASE_A_RECALL_K,
-            },
-            "bootstrap phase 1/4: semantic graph retrieval",
-        ),
-        (
-            "fulltext_keyword_search",
-            {
-                "query": query,
-                "hints": hints,
-                "max_hits": max(20, int(getattr(settings, "MAX_CHAPTERS_IN_CONTEXT", 10)) * 2),
-            },
-            "bootstrap phase 2/4: strict keyword fulltext retrieval",
-        ),
-    ]
-
-    iteration = 0
-    for tool_name, tool_input, reason in bootstrap_plan:
-        iteration += 1
-        try:
-            result = retrieve_agent.run_tool(tool_name=tool_name, **tool_input)
-        except Exception as exc:  # noqa: BLE001
-            logger.error("Bootstrap tool failed for %s: %s", tool_name, exc, exc_info=True)
-            result = {
-                "tool_name": tool_name,
-                "input": tool_input,
-                "selected_items": [],
-                "rejected_items": [{"reason": str(exc)}],
-                "hints": {},
-                "context": {},
-                "latency_ms": 0.0,
-                "error": str(exc),
-            }
-        _apply_tool_result_to_state(
-            state=state,
-            tool_name=tool_name,
-            tool_input=tool_input,
-            result=result,
-            route_reason=reason,
-            iteration=iteration,
-        )
-        if tool_name == "semantic_search":
-            semantic_chapter_ids = [
-                int(v) for v in (result.get("hints", {}).get("chapter_ids", []) or []) if isinstance(v, int)
-            ]
-        if tool_name == "fulltext_keyword_search":
-            fulltext_chapter_ids = [
-                int(v) for v in (result.get("hints", {}).get("chapter_ids", []) or []) if isinstance(v, int)
-            ]
-        hints = state.get("hints", {}) or {}
-
-    max_bootstrap_chapters = max(12, int(getattr(settings, "MAX_CHAPTERS_IN_CONTEXT", 10)) * 2)
-    merged_chapters: List[int] = []
-    for cid in fulltext_chapter_ids + semantic_chapter_ids:
-        if cid not in merged_chapters:
-            merged_chapters.append(cid)
-    chapter_ids = merged_chapters[:max_bootstrap_chapters]
-    if not chapter_ids:
-        chapter_ids = (hints.get("chapter_ids", []) or [])[:max_bootstrap_chapters]
-
-    chapter_fetch_input = {
-        "chapter_ids": chapter_ids,
-        "max_chapters": max_bootstrap_chapters,
-    }
-    iteration += 1
-    try:
-        chapter_fetch_result = retrieve_agent.run_tool(tool_name="chapter_fetch", **chapter_fetch_input)
-    except Exception as exc:  # noqa: BLE001
-        logger.error("Bootstrap tool failed for chapter_fetch: %s", exc, exc_info=True)
-        chapter_fetch_result = {
-            "tool_name": "chapter_fetch",
-            "input": chapter_fetch_input,
-            "selected_items": [],
-            "rejected_items": [{"reason": str(exc)}],
-            "hints": {},
-            "context": {},
-            "latency_ms": 0.0,
-            "error": str(exc),
-        }
-    _apply_tool_result_to_state(
-        state=state,
-        tool_name="chapter_fetch",
-        tool_input=chapter_fetch_input,
-        result=chapter_fetch_result,
-        route_reason="bootstrap phase 3/4: fetch all candidate chapters",
-        iteration=iteration,
+    semantic_ids = execute(
+        "semantic_search", "semantic graph retrieval",
+        query=query, hints=state["hints"], k=settings.PHASE_A_RECALL_K,
+    ) if full else []
+    limit = max(12, settings.MAX_CHAPTERS_IN_CONTEXT * 2)
+    fulltext_ids = execute(
+        "fulltext_keyword_search", "literal text evidence",
+        query=query, hints=state["hints"], max_hits=max(20, limit),
     )
-
-    hints = state.get("hints", {}) or {}
-    # Analyze chapters asynchronously one-by-one, then aggregate.
-    # This keeps per-chapter analysis isolated and avoids one monolithic pass.
-    iteration += 1
-    async_started = time.perf_counter() if "time" in globals() else None
-    analysis_workers = max(1, min(12, len(chapter_ids)))
-    chapter_results: List[Dict[str, Any]] = []
-    chapter_errors: List[Dict[str, Any]] = []
-
-    def _analyze_single(ch_id: int) -> Dict[str, Any]:
-        return retrieve_agent.run_tool(
-            tool_name="async_chapter_analysis",
-            query=query,
-            chapter_ids=[int(ch_id)],
-            max_hits_per_chapter=3,
-            workers=1,
+    # Alternate ranked sources before clipping: a frequent word can otherwise
+    # consume the entire reading budget, even with a top semantic match.
+    ids = list(dict.fromkeys(
+        cid for pair in zip_longest(fulltext_ids, semantic_ids)
+        for cid in pair if cid is not None
+    ))[:limit]
+    if ids and full:
+        execute("chapter_fetch", "read initial sources", chapter_ids=ids, max_chapters=limit)
+    if ids:
+        execute(
+            "async_chapter_analysis", "parallel chapter evidence",
+            query=query, chapter_ids=ids, max_hits_per_chapter=3, workers=min(12, len(ids)),
         )
-
-    try:
-        with ThreadPoolExecutor(max_workers=analysis_workers) as pool:
-            futures = {pool.submit(_analyze_single, cid): cid for cid in chapter_ids}
-            for future in as_completed(futures):
-                cid = futures[future]
-                try:
-                    chapter_results.append(future.result())
-                except Exception as exc:  # noqa: BLE001
-                    chapter_errors.append({"chapter_id": cid, "reason": str(exc)})
-    except Exception as exc:  # noqa: BLE001
-        chapter_errors.append({"reason": str(exc)})
-
-    merged_selected: List[Dict[str, Any]] = []
-    merged_chapter_ids: List[int] = []
-    merged_blocks: List[str] = []
-    for res in chapter_results:
-        for item in (res.get("selected_items") or []):
-            if isinstance(item, dict):
-                merged_selected.append(item)
-                cid = item.get("chapter_id")
-                if isinstance(cid, int) and cid not in merged_chapter_ids:
-                    merged_chapter_ids.append(cid)
-        ctx = res.get("context") or {}
-        block = ctx.get("chapters_text")
-        if isinstance(block, str) and block.strip():
-            merged_blocks.append(block.strip())
-
-    async_analysis_result = {
-        "tool_name": "async_chapter_analysis",
-        "input": {
-            "query": query,
-            "chapter_ids": chapter_ids,
-            "max_hits_per_chapter": 3,
-            "workers": analysis_workers,
-            "mode": "per_chapter_async",
-        },
-        "selected_items": merged_selected,
-        "rejected_items": chapter_errors,
-        "hints": {
-            "chapter_ids": merged_chapter_ids,
-            "source_ids": merged_chapter_ids,
-        },
-        "context": {
-            "chapters_text": "\n\n***\n\n".join(merged_blocks),
-        },
-        "reason": "bootstrap phase 4/4: per-chapter async evidence analysis",
-        "latency_ms": round(((time.perf_counter() - async_started) * 1000), 2) if async_started else 0.0,
-    }
-    _apply_tool_result_to_state(
-        state=state,
-        tool_name="async_chapter_analysis",
-        tool_input=async_analysis_result.get("input", {}),
-        result=async_analysis_result,
-        route_reason="bootstrap phase 4/4: per-chapter async evidence analysis",
-        iteration=iteration,
-    )
-
-    state["bootstrap_done"] = True
     return state
+
+
+def _record_sources(state: AgentState, result: Dict[str, Any]) -> None:
+    name = result["tool_name"]
+    selected = result.get("selected_items") or []
+    if result.get("error") or result.get("failed_ids"):
+        state["failed_tools"] = _merge_unique_strs(state["failed_tools"], [name])
+    if name == "semantic_search":
+        state["source_fragments"].extend(result.get("source_fragments") or [])
+    elif name in {"chapter_lookup", "chapter_fetch"}:
+        ids = result.get("input", {}).get("chapter_ids") or []
+        read = [
+            row["chapter_id"] for row in selected
+            if isinstance(row, dict) and row.get("chapter_id") in ids
+            and (row.get("snippet") or (result.get("context") or {}).get("chapters_text"))
+        ]
+        requested = list(dict.fromkeys(state["requested_chapter_ids"] + ids))
+        state["requested_chapter_ids"] = requested
+        state["read_chapter_ids"] = list(dict.fromkeys(state["read_chapter_ids"] + read))
+        state["missing_chapter_ids"] = [
+            cid for cid in requested if cid not in state["read_chapter_ids"]
+        ]
+    elif name in {"deterministic_graph_expand", "deterministic_entity_search"}:
+        # Traversal can append relations after the chapter hint list was capped.
+        rows = (selected.get("relations", []) + selected.get("chapters", [])
+                if isinstance(selected, dict) else selected)
+        graph_ids = [
+            row["chapter_id"] if isinstance(row.get("chapter_id"), int) else row.get("source_id")
+            for row in rows if isinstance(row, dict)
+        ]
+        previous = set(result.get("input", {}).get("hints", {}).get("chapter_ids", []))
+        hints = result.get("hints") or {}
+        graph_ids.extend(cid for cid in hints.get("chapter_ids", []) if cid not in previous)
+        state["graph_chapter_ids"] = list(dict.fromkeys(
+            cid for cid in graph_ids + state["graph_chapter_ids"] if isinstance(cid, int)
+        ))
+    elif name in {"fulltext_keyword_search", "async_chapter_analysis"}:
+        for hit in selected:
+            if "start" not in hit or "end" not in hit:
+                continue
+            fragment = {k: hit[k] for k in ("chapter_id", "field", "start", "end", "snippet")}
+            fragment["matched_keywords"] = hit.get("matched_keywords", [])
+            if fragment not in state["source_fragments"]:
+                state["source_fragments"].append(fragment)
 
 
 def observe_node(state: AgentState) -> AgentState:
@@ -497,8 +369,9 @@ def observe_node(state: AgentState) -> AgentState:
 
     result = state.get("last_tool_result")
     state["last_tool_result"] = {}
-    if not isinstance(result, dict):
+    if not isinstance(result, dict) or not result.get("tool_name"):
         return state
+    _record_sources(state, result)
 
     tool_name = str(result.get("tool_name", "unknown"))
     state.setdefault("observations", []).append(result)
@@ -526,7 +399,9 @@ def observe_node(state: AgentState) -> AgentState:
                     "phase": tool_name,
                     "query": state.get("user_question", ""),
                     "input_hints": result.get("input", {}).get("hints", {}),
-                    "selected_items": selected_items if isinstance(selected_items, list) else [],
+                    "selected_items": selected_items or [],
+                    "error": result.get("error"),
+                    "failed_ids": result.get("failed_ids", []),
                     "rejected_items": result.get("rejected_items", []),
                     "reason": state.get("route_reason", ""),
                     "latency_ms": result.get("latency_ms", 0.0),
@@ -535,9 +410,15 @@ def observe_node(state: AgentState) -> AgentState:
         }
     )
 
+    counts = (
+        {key: len(rows) for key, rows in selected_items.items() if isinstance(rows, list)}
+        if isinstance(selected_items, dict)
+        else {"items": len(selected_items or [])}
+    )
     evidence_item = {
         "tool_name": tool_name,
-        "selected_count": len(selected_items) if isinstance(selected_items, list) else 0,
+        "selected_count": sum(counts.values()),
+        "selected_counts": counts,
         "latency_ms": result.get("latency_ms", 0.0),
     }
     state.setdefault("evidence", []).append(evidence_item)
@@ -549,35 +430,44 @@ def final_answer_node(state: AgentState) -> AgentState:
     state = _initialize_default_values(state)
     _validate_state(state)
 
+    state["stop"] = True
+    failed = bool(state["failed_tools"] or state["missing_chapter_ids"])
+    if not state["context"]:
+        state["answer_status"] = "error" if failed else "no_evidence"
+        state["final_answer"] = (
+            "Не удалось получить материалы книги. Проверьте доступность источников."
+            if failed else "В доступных материалах книги не нашлось подтверждений для ответа."
+        )
+        return state
     try:
         result = answer_agent.invoke(
             user_question=state["user_question"],
             thoughts=state.get("thoughts", []),
-            context=state.get("context", []),
+            context=state["context"],
         )
-
-        from src.agent.prompts.output_models import FinalAnswerOutput
-
+        has_evidence = True
         if isinstance(result, FinalAnswerOutput):
-            final_answer = result.final_answer
+            has_evidence = result.has_evidence
+            result = result.final_answer
         elif isinstance(result, dict):
-            try:
-                final_answer = FinalAnswerOutput(**result).final_answer
-            except Exception:
-                final_answer = str(result.get("final_answer", "")).strip()
-        else:
-            final_answer = str(result)
-
-        if final_answer:
-            state["final_answer"] = final_answer
-        else:
-            state["final_answer"] = "?? ??????? ???????????? ????? ?? ?????? ?????????? ?????????."
-
-    except Exception as exc:  # noqa: BLE001
-        logger.error("Error in final_answer_node: %s", exc, exc_info=True)
-        state["final_answer"] = f"????????? ?????? ??? ???????????? ??????: {exc}"
-
-    state["stop"] = True
+            has_evidence = result.get("has_evidence", True)
+            result = result.get("final_answer")
+        if not isinstance(result, str) or not result.strip():
+            raise ValueError("Missing answer text")
+        status = "no_evidence" if has_evidence is False else "ok"
+        state["answer_status"] = "partial" if failed else status
+        state["final_answer"] = result.strip()
+        if failed:
+            notice = (
+                "Граф недоступен. Ответ основан только на тексте книги."
+                if state.get("snapshot_mode") == "text_only"
+                else "Часть источников недоступна. Ответ может быть неполным."
+            )
+            state["final_answer"] = notice + "\n\n" + state["final_answer"]
+    except Exception:
+        logger.exception("Answer generation failed")
+        state["answer_status"] = "error"
+        state["final_answer"] = "Не удалось сформировать ответ. Попробуйте ещё раз."
     return state
 
 

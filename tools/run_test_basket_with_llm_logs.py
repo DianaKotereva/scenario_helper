@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import contextvars
+import hashlib
 import csv
 import json
 import re
@@ -20,7 +21,7 @@ from src.llm_core.llm_prompt_base import LLMBase
 
 
 STOPWORDS_RU = {
-    "Рё",
+    "и",
     "в",
     "во",
     "на",
@@ -62,6 +63,9 @@ class RunRow:
     coverage: float
     duration_sec: float
     error: str
+    xlsx_sha256: str = ""
+    answer_status: str = ""
+    failed_tools: tuple[str, ...] = ()
 
 
 CURRENT_CASE_DIR: contextvars.ContextVar[Path | None] = contextvars.ContextVar(
@@ -214,16 +218,18 @@ def compute_coverage(expected: str, actual: str) -> float:
 def classify(actual: str, error: str, coverage: float, expected: str) -> str:
     if error:
         return "runtime_error"
+    if not actual.strip():
+        return "empty_answer"
     if not expected.strip():
         return "no_gold"
     lower = actual.lower()
     if ("ошибка" in lower or "не удалось" in lower) and coverage < 0.15:
         return "failed_answer"
     if coverage >= 0.35:
-        return "good_or_partial"
+        return "lexical_high"
     if coverage >= 0.2:
-        return "partial"
-    return "weak"
+        return "lexical_medium"
+    return "lexical_low"
 
 
 def iter_questions(xlsx_path: Path) -> Iterable[tuple[int, str, str]]:
@@ -239,7 +245,46 @@ def iter_questions(xlsx_path: Path) -> Iterable[tuple[int, str, str]]:
         yield idx, q, e
 
 
-def save_results(rows: list[RunRow], output_dir: Path) -> tuple[Path, Path, Path, str]:
+def audit_rows(
+    rows: list[RunRow],
+    expected_ids: list[int],
+    xlsx_sha256: str,
+    reviewed_ids: set[int] | None = None,
+) -> dict[str, Any]:
+    """Account for each source row once, independently of lexical similarity."""
+    from collections import Counter
+
+    if any(row.xlsx_sha256 != xlsx_sha256 for row in rows):
+        raise ValueError("Answer workbook hash mismatch")
+    counts = Counter(row.row_id for row in rows)
+    expected = set(expected_ids)
+    if len(expected_ids) != len(expected):
+        raise ValueError("Duplicate input row ID")
+    failed = {
+        row.row_id for row in rows
+        if row.error or row.answer_status == "error" or not row.actual.strip()
+    }
+    duplicates = {key for key, count in counts.items() if count > 1}
+    answered = expected.intersection(counts) - failed - duplicates
+    reviewed = reviewed_ids or set()
+    if reviewed - answered:
+        raise ValueError("Review does not match a unique completed answer")
+    return {
+        "xlsx_sha256": xlsx_sha256,
+        "expected_rows": len(expected),
+        "answered_rows": len(answered),
+        "answered_fraction": len(answered) / len(expected) if expected else None,
+        "missing_rows": sorted(expected - counts.keys()),
+        "extra_rows": sorted(counts.keys() - expected),
+        "duplicate_rows": sorted(duplicates),
+        "failed_rows": sorted(failed),
+        "codex_reviewed_rows": len(reviewed),
+    }
+
+
+def save_results(
+    rows: list[RunRow], output_dir: Path, *, expected_ids: list[int], xlsx_sha256: str
+) -> tuple[Path, Path, Path, str]:
     output_dir.mkdir(parents=True, exist_ok=True)
     ts = datetime.now().strftime("%Y%m%d_%H%M%S")
     json_path = output_dir / f"basket_run_{ts}.json"
@@ -254,6 +299,9 @@ def save_results(rows: list[RunRow], output_dir: Path) -> tuple[Path, Path, Path
             f,
             fieldnames=[
                 "row_id",
+                "xlsx_sha256",
+                "answer_status",
+                "failed_tools",
                 "status",
                 "coverage",
                 "duration_sec",
@@ -277,8 +325,9 @@ def save_results(rows: list[RunRow], output_dir: Path) -> tuple[Path, Path, Path
             coverages.append(r.coverage)
 
     summary = {
+        **audit_rows(rows, expected_ids, xlsx_sha256),
         "total_rows": len(rows),
-        "status_counts": statuses,
+        "diagnostic_status_counts": statuses,
         "avg_duration_sec": statistics.mean(durations) if durations else 0,
         "avg_coverage_gold_rows": statistics.mean(coverages) if coverages else 0,
     }
@@ -319,19 +368,22 @@ def main() -> int:
     run_log_dir = llm_log_root / f"basket_run_{run_ts}"
     run_log_dir.mkdir(parents=True, exist_ok=True)
 
-    for row_id, question, expected in iter_questions(xlsx_path):
-        if args.only_with_gold and not expected:
-            continue
-        if args.limit and count >= args.limit:
-            break
+    digest = hashlib.sha256(xlsx_path.read_bytes()).hexdigest()
+    questions = [
+        row for row in iter_questions(xlsx_path) if not args.only_with_gold or row[2]
+    ]
+    if args.limit:
+        questions = questions[:args.limit]
+    for row_id, question, expected in questions:
 
         case_dir = run_log_dir / f"row_{row_id:03d}"
         token = CURRENT_CASE_DIR.set(case_dir)
         start = time.perf_counter()
+        state: dict[str, Any] = {}
         try:
             state = app.invoke({"user_question": question})
-            actual = str(state.get("final_answer", "")).strip()
-            err = ""
+            actual = str(state.get("final_answer") or "").strip()
+            err = "generation_error" if state.get("answer_status") == "error" else ""
         except Exception as ex:  # noqa: BLE001
             actual = ""
             err = str(ex)
@@ -351,6 +403,9 @@ def main() -> int:
                 coverage=round(coverage, 4),
                 duration_sec=round(elapsed, 3),
                 error=err,
+                answer_status=state.get("answer_status") or ("error" if err or not actual else "ok"),
+                failed_tools=tuple(state.get("failed_tools") or ()),
+                xlsx_sha256=digest,
             )
         )
         count += 1
@@ -359,7 +414,9 @@ def main() -> int:
             f"time={elapsed:.2f}s logs={case_dir.name}"
         )
 
-    json_path, csv_path, summary_path, ts = save_results(rows, output_dir)
+    json_path, csv_path, summary_path, ts = save_results(
+        rows, output_dir, expected_ids=[row[0] for row in questions], xlsx_sha256=digest
+    )
     final_log_dir = llm_log_root / f"basket_run_{ts}"
     if final_log_dir.exists():
         # avoid collision in unlikely same-second case

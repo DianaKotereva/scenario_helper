@@ -6,8 +6,8 @@
 """
 
 import logging
-import re
 import time
+import tiktoken
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Any, Dict, Optional, Set, Tuple, List
 
@@ -17,7 +17,10 @@ from langchain_core.output_parsers import BaseOutputParser
 from langchain_core.output_parsers.pydantic import PydanticOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.retrievers import BaseRetriever
-from src.agent.vector_store.retriever import retriever, high_recall_search
+from src.agent.services.text_search import query_words, search_chapters
+from src.agent.vector_store.retriever import (
+    extract_retrieval_hints, high_recall_search, retriever,
+)
 from src.agent.vector_store.chapter_retriever import ChapterRetriever
 from src.llm_core.llm_core import llm
 from src.llm_core.llm_prompt_base import LLMBase
@@ -308,7 +311,7 @@ class RetrieveAgent(LLMBase):
         chapters_text = "\n***\n".join(
             [
                 (
-                    f"Глава {row.get('chapter_id', 'N/A')} "
+                    f"Блок {row.get('chapter_id', 'N/A')} "
                     f"({row.get('title', '')}): {row.get('snippet', '')}"
                 )
                 for row in (phase_b.get("chapters") or [])
@@ -341,44 +344,46 @@ class RetrieveAgent(LLMBase):
         started = time.perf_counter()
         k_value = int(k or settings.PHASE_A_RECALL_K)
         phase_a = high_recall_search(query=query, k=k_value)
-        search_result: List[Document] = phase_a.get("documents") or []
-        phase_a_hints: Dict[str, Any] = phase_a.get("hints") or {}
-        classified = self._classify_search_docs(search_result)
-        quote_result = classified["quote_result"]
-        nodes_result = classified["nodes_result"]
-        rels_result = classified["rels_result"]
-        sums_result = classified["sums_result"]
-
-        graph_ctx = self.process_graph(rels_result, nodes_result)
-        source_ids = sorted(self._collect_source_ids(search_result))
-
+        # An external index or legacy pickle can point at another edition.
+        # Ground quotes in the selected book; graph facts come from its snapshot.
+        chapters = {row["chapter_id"]: row["text"] for row in load_snapshot("")["chapters"]}
+        verified = []
+        fragments = []
+        rejected = []
+        for doc in phase_a.get("documents") or []:
+            meta = doc.metadata
+            sid = meta.get("source_id")
+            cid = meta.get("chapter_id", sid)
+            # Token-based splitting can leave incomplete Unicode at either edge.
+            quote = doc.page_content.removeprefix("passage: ").strip().strip("\ufffd").strip()
+            source = chapters.get(cid, "")
+            start = source.find(quote)
+            if (meta.get("source") != "book" or not quote or start < 0
+                    or (sid is not None and sid != cid)):
+                rejected.append({"chapter_id": cid, "reason": "unverified source"})
+                continue
+            verified.append(Document(
+                page_content=quote,
+                metadata={"source": "book", "source_id": cid, "chapter_id": cid},
+            ))
+            fragments.append({
+                "chapter_id": cid, "field": "text", "start": start,
+                "end": start + len(quote), "snippet": quote,
+            })
+        found = extract_retrieval_hints(verified)
         return {
             "tool_name": "semantic_search",
             "input": {"query": query, "hints": hints or {}, "k": k_value},
-            "selected_items": phase_a_hints.get("selected_items", []),
-            "rejected_items": [],
-            "hints": {
-                "chapter_ids": phase_a_hints.get("chapter_ids", []),
-                "source_ids": phase_a_hints.get("source_ids", []),
-                "entity_ids": phase_a_hints.get("entity_ids", []),
-                "entity_name_tokens": phase_a_hints.get("entity_name_tokens", []),
-            },
+            "selected_items": found.pop("selected_items"),
+            "source_fragments": fragments,
+            "rejected_items": rejected,
+            "error": phase_a.get("error") or ("unverified source" if rejected and not verified else ""),
+            "hints": found,
             "context": {
-                "nodes_texts": graph_ctx.get("nodes_texts", ""),
-                "rel_texts": graph_ctx.get("rel_texts", ""),
                 "quote_texts": "\n***\n".join(
-                    [
-                        f"{doc.page_content}. Глава {doc.metadata.get('source_id', doc.metadata.get('chapter_id', 'N/A'))}"
-                        for doc in quote_result
-                    ]
+                    f"Блок {hit['chapter_id']}\n{hit['snippet']}" for hit in fragments
                 ),
-                "sums_texts": "\n***\n".join(
-                    [
-                        f"{doc.page_content}. Глава {doc.metadata.get('source_id', doc.metadata.get('chapter_id', 'N/A'))}"
-                        for doc in sums_result
-                    ]
-                ),
-                "source_ids": source_ids,
+                "source_ids": found["source_ids"],
             },
             "latency_ms": round((time.perf_counter() - started) * 1000, 2),
         }
@@ -489,62 +494,7 @@ class RetrieveAgent(LLMBase):
         }
 
     def _extract_fulltext_keywords(self, query: str, hints: Optional[Dict[str, Any]] = None) -> List[str]:
-        """
-        Build a compact keyword set for chapter fulltext scan.
-
-        Rules:
-        - derive keyword from query tokens only,
-        - normalize to base-like form,
-        - keep exactly one keyword when possible.
-        """
-        _ = hints or {}
-
-        tokens = [
-            t
-            for t in re.findall(r"[a-zA-Z\u0400-\u04FF0-9]+", query.lower())
-            if len(t) >= 3 and not t.isdigit()
-        ]
-        if not tokens:
-            return []
-
-        stopwords = {
-                        # Russian interrogatives and helper words
-            "кто", "что", "какой", "какая", "какие",
-            "перечисли", "список", "все", "всех", "где", "когда", "почему",
-                        # Russian utility words
-            "про", "для", "или", "как", "надо", "нужно", "теперь", "только",
-            "ответ", "вопрос", "глава", "главы",
-        }
-
-        suffixes = (
-            "иями", "ями", "ами", "ого", "ему", "ому", "ими",
-            "ов", "ев", "ей", "ом", "ем", "ам", "ям", "ах", "ях",
-            "ию", "ью", "ия", "ья",
-            "а", "я", "у", "ю", "е", "и", "ы", "о",
-        )
-
-        def to_base_form(token: str) -> str:
-            t = token.strip().lower()
-            for s in suffixes:
-                if len(t) > len(s) + 2 and t.endswith(s):
-                    return t[: -len(s)]
-            return t
-
-        candidates: List[str] = []
-        for token in tokens:
-            if token in stopwords:
-                continue
-            base = to_base_form(token)
-            if len(base) < 3 or base in stopwords:
-                continue
-            if base not in candidates:
-                candidates.append(base)
-
-        if not candidates:
-            return []
-
-                # Prefer first informative anchor from the user query (question-focus token).
-        return [candidates[0]]
+        return query_words(query)
 
     def tool_fulltext_keyword_search(
         self,
@@ -564,40 +514,15 @@ class RetrieveAgent(LLMBase):
         keywords = self._extract_fulltext_keywords(query=query, hints=hints)
         chapters = snapshot.get("chapters") or []
 
-        scored: List[Dict[str, Any]] = []
-        for chapter in chapters:
-            chapter_id = chapter.get("chapter_id")
-            if not isinstance(chapter_id, int):
-                continue
-
-            text = str(chapter.get("text", ""))
-            title = str(chapter.get("title", ""))
-            haystack = f"{title}\n{text}".lower()
-            if not haystack.strip():
-                continue
-
-            matched = [kw for kw in keywords if kw in haystack]
-            if not matched:
-                continue
-
-            scored.append(
-                {
-                    "chapter_id": chapter_id,
-                    "score": len(matched),
-                    "matched_keywords": matched[:8],
-                    "snippet": text[:600],
-                }
-            )
-
-        # Prefer higher score and then newer/later chapters first.
-        scored.sort(key=lambda x: (x["score"], x["chapter_id"]), reverse=True)
-        selected = scored[:max_hits]
+        selected = search_chapters(chapters, keywords, max_hits)
         chapter_ids = [row["chapter_id"] for row in selected]
 
         text_blocks = []
         for row in selected:
             text_blocks.append(
-                f"Глава {row['chapter_id']} | keywords={', '.join(row['matched_keywords'])}\n{row['snippet']}"
+                f"Блок {row['chapter_id']} · "
+                f"{'заголовок' if row['field'] == 'title' else 'текст'} "
+                f"[{row['start']}, {row['end']})\n{row['snippet']}"
             )
 
         return {
@@ -608,7 +533,7 @@ class RetrieveAgent(LLMBase):
             "hints": {
                 "chapter_ids": chapter_ids,
                 "source_ids": chapter_ids,
-                "entity_name_tokens": keywords,
+                "query_terms": keywords,
             },
             "context": {
                 "chapters_text": "\n\n***\n\n".join(text_blocks),
@@ -633,7 +558,14 @@ class RetrieveAgent(LLMBase):
             hint_chapter_ids=chapter_ids,
             max_chapters=max_chapters_value,
         )
-        chapters = chapters_result.get("chapters", {})
+        source = {row["chapter_id"]: row["text"] for row in load_snapshot("")["chapters"]}
+        chapters = {}
+        failed = list(chapters_result.get("failed_ids", []))
+        for cid, text in chapters_result["chapters"].items():
+            if cid in source and source[cid].strip() == text.strip():
+                chapters[cid] = text
+            else:
+                failed.append(cid)
         chapters_text = self._format_chapters_text(
             chapters,
             max_tokens_per_chapter=settings.MAX_CHAPTER_TOKENS,
@@ -650,7 +582,8 @@ class RetrieveAgent(LLMBase):
             "input": {"chapter_ids": chapter_ids, "max_chapters": max_chapters_value},
             "selected_items": selected_items,
             "rejected_items": chapters_result.get("rejected_items", []),
-            "hints": {"chapter_ids": chapters_result.get("selected_items", [])},
+            "failed_ids": failed,
+            "hints": {"chapter_ids": list(chapters)},
             "context": {"chapters_text": chapters_text},
             "latency_ms": round((time.perf_counter() - started) * 1000, 2),
         }
@@ -692,40 +625,17 @@ class RetrieveAgent(LLMBase):
         if not requested_ids:
             requested_ids = sorted(chapter_map.keys())
 
-        query_tokens = [
-            t for t in re.findall(r"[a-zA-Zа-яА-ЯёЁ0-9]+", query.lower())
-            if len(t) >= 4
-        ]
-        token_set = set(query_tokens)
+        query_tokens = query_words(query)
 
         def _analyze_one(cid: int) -> Optional[Dict[str, Any]]:
             row = chapter_map.get(cid)
             if not row:
                 return None
-            title = str(row.get("title", ""))
-            text = str(row.get("text", ""))
-            haystack = f"{title}\n{text}"
-            lower = haystack.lower()
-            matched = [tok for tok in token_set if tok in lower]
-            if not matched:
+            matches = search_chapters([row], query_tokens, max_hits_per_chapter)
+            if not matches:
                 return None
-
-            lines = [ln.strip() for ln in haystack.splitlines() if ln.strip()]
-            evidence: List[str] = []
-            for tok in matched:
-                for line in lines:
-                    if tok in line.lower():
-                        evidence.append(line)
-                        break
-                if len(evidence) >= max_hits_per_chapter:
-                    break
-
-            return {
-                "chapter_id": cid,
-                "matched_keywords": matched[:max_hits_per_chapter],
-                "evidence": evidence[:max_hits_per_chapter],
-                "score": len(matched),
-            }
+            hit = matches[0]
+            return {**hit, "evidence": [hit["snippet"]]}
 
         analyzed: List[Dict[str, Any]] = []
         max_workers = max(1, min(int(workers or 8), 32))
@@ -742,7 +652,7 @@ class RetrieveAgent(LLMBase):
         for row in analyzed:
             evidence_text = "\n".join([f"- {ev}" for ev in row["evidence"]])
             blocks.append(
-                f"Глава {row['chapter_id']} | score={row['score']} | keywords={', '.join(row['matched_keywords'])}\n{evidence_text}"
+                f"Блок {row['chapter_id']} ({row['field']}) | keywords={', '.join(row['matched_keywords'])}\n{evidence_text}"
             )
 
         return {
@@ -758,7 +668,7 @@ class RetrieveAgent(LLMBase):
             "hints": {
                 "chapter_ids": selected_ids,
                 "source_ids": selected_ids,
-                "entity_name_tokens": sorted(token_set),
+                "query_terms": query_tokens,
             },
             "context": {
                 "chapters_text": "\n\n***\n\n".join(blocks),
@@ -863,14 +773,14 @@ class RetrieveAgent(LLMBase):
 
             quote_texts = "\n***\n".join(
                 [
-                    f"{doc.page_content}. Глава {doc.metadata.get('source_id', doc.metadata.get('chapter_id', 'N/A'))}"
+                    f"{doc.page_content}. Блок {doc.metadata.get('source_id', doc.metadata.get('chapter_id', 'N/A'))}"
                     for doc in quote_result
                     if hasattr(doc, "page_content")
                 ]
             )
             sums_texts = "\n***\n".join(
                 [
-                    f"{doc.page_content}. Глава {doc.metadata.get('source_id', doc.metadata.get('chapter_id', 'N/A'))}"
+                    f"{doc.page_content}. Блок {doc.metadata.get('source_id', doc.metadata.get('chapter_id', 'N/A'))}"
                     for doc in sums_result
                     if hasattr(doc, "page_content")
                 ]
@@ -953,7 +863,7 @@ class RetrieveAgent(LLMBase):
 
                 add_quotes = "\n***\n".join(
                     [
-                        f"{doc.page_content}. Глава {doc.metadata.get('source_id', doc.metadata.get('chapter_id', 'N/A'))}"
+                        f"{doc.page_content}. Блок {doc.metadata.get('source_id', doc.metadata.get('chapter_id', 'N/A'))}"
                         for doc in phase_c_classified["quote_result"]
                         if hasattr(doc, "page_content")
                     ]
@@ -1144,26 +1054,15 @@ class RetrieveAgent(LLMBase):
         if not chapters_dict:
             return ""
         
-        # Импортируем функцию подсчета токенов
-        from tools.preprocess_book.load_to_vectorstore.chunk_splitter import calculate_tokens
-        
         formatted_chapters = []
-        for source_id, chapter_text in sorted(chapters_dict.items()):
-            # Обрезаем главу по токенам если слишком длинная
-            text_to_add = chapter_text
-            if max_tokens_per_chapter:
-                chapter_tokens = calculate_tokens(chapter_text)
-                if chapter_tokens > max_tokens_per_chapter:
-                    # Обрезаем текст (приблизительно, сохраняя начало)
-                    # Используем простую обрезку по символам (4 символа на токен)
-                    max_chars = max_tokens_per_chapter * 4
-                    text_to_add = chapter_text[:max_chars] + "\n[... текст обрезан ...]"
-                    logger.debug(f"Глава {source_id} обрезана: {chapter_tokens} -> {max_tokens_per_chapter} токенов")
-            
-            formatted_chapters.append(
-                f"==== Глава {source_id} ====\n{text_to_add}"
-            )
-        
+        encoder = tiktoken.get_encoding("cl100k_base")
+        for source_id, text in chapters_dict.items():
+            tokens = encoder.encode_ordinary(text)
+            if max_tokens_per_chapter and len(tokens) > max_tokens_per_chapter:
+                text = encoder.decode_bytes(tokens[:max_tokens_per_chapter]).decode(
+                    "utf-8", errors="ignore"
+                ) + "\n[... текст обрезан ...]"
+            formatted_chapters.append(f"==== Блок {source_id} ====\n{text}")
         return "\n\n".join(formatted_chapters)
 
 

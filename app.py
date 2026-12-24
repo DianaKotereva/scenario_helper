@@ -1,4 +1,6 @@
+import logging
 import time
+from typing import Any
 
 import streamlit as st
 from src.agent.agent_graph.agent_graph import app
@@ -16,14 +18,40 @@ if "history" not in st.session_state:
     st.session_state.history = []
 
 
-# Функция для получения ответа от агента
-def get_agent_response(question):
+def get_agent_response(question: str) -> dict[str, Any]:
     try:
-        inputs = {"user_question": question}
-        state_res = app.invoke(inputs)
-        return state_res["final_answer"]
-    except Exception as e:
-        return f"Произошла ошибка: {str(e)}"
+        result = app.invoke({"user_question": question})
+        return {
+            "answer": result["final_answer"],
+            "answer_status": result["answer_status"],
+            "source_fragments": result.get("source_fragments", []),
+        }
+    except Exception:
+        logging.exception("Request processing failed")
+        return {
+            "answer": "Не удалось обработать вопрос. Попробуйте ещё раз.",
+            "answer_status": "error",
+            "source_fragments": [],
+        }
+
+
+def display_answer(response: dict[str, Any]) -> None:
+    render = {
+        "partial": st.warning,
+        "error": st.error,
+        "no_evidence": st.info,
+    }.get(response.get("answer_status"), st.markdown)
+    render(response["answer"])
+
+
+def display_sources(fragments: list[dict[str, Any]]) -> None:
+    for fragment in fragments:
+        field = "заголовок" if fragment["field"] == "title" else "текст"
+        st.caption(
+            f"Блок {fragment['chapter_id']} · {field} · "
+            f"символы [{fragment['start']}, {fragment['end']})"
+        )
+        st.text(fragment["snippet"])
 
 
 # Стилизация с помощью CSS
@@ -88,21 +116,24 @@ if submit_button and user_question:
     st.session_state.history.append(
         {
             "question": user_question,
-            "answer": response,
+            **response,
             "timestamp": time.strftime("%H:%M:%S"),
         }
     )
 
     # Отображение ответа
     st.markdown("### 📝 Ответ:")
-    st.markdown(f'<div class="response-box">{response}</div>', unsafe_allow_html=True)
+    display_answer(response)
+    if response["source_fragments"]:
+        with st.expander("Найденные фрагменты книги"):
+            display_sources(response["source_fragments"])
 
     # Статистика
     col1, col2 = st.columns(2)
     with col1:
         st.info(f"⏱️ Время обработки: {processing_time:.2f} сек")
     with col2:
-        st.success(f"📊 Размер ответа: {len(response)} символов")
+        st.caption(f"📊 Размер ответа: {len(response['answer'])} символов")
 
 # История диалога
 if st.session_state.history:
@@ -114,7 +145,8 @@ if st.session_state.history:
     ):  # Последние 5 записей
         with st.expander(f"Вопрос: {chat['question'][:50]}... | {chat['timestamp']}"):
             st.markdown(f"**❓ Вопрос:** {chat['question']}")
-            st.markdown(f"**🤖 Ответ:** {chat['answer']}")
+            display_answer(chat)
+            display_sources(chat.get("source_fragments", []))
 
 # Информация в футере
 st.markdown("---")

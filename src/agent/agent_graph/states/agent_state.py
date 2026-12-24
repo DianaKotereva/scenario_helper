@@ -1,5 +1,6 @@
 from typing import TypedDict, List, Dict, Any, Optional
 
+
 class AgentState(TypedDict):
     user_question: str
     thoughts: List[str]
@@ -25,3 +26,12 @@ class AgentState(TypedDict):
     final_ready: bool
     last_tool_name: Optional[str]
     last_tool_result: Dict[str, Any]
+    bootstrap_done: bool
+    snapshot_mode: str
+    requested_chapter_ids: List[int]
+    read_chapter_ids: List[int]
+    missing_chapter_ids: List[int]
+    graph_chapter_ids: List[int]
+    failed_tools: List[str]
+    source_fragments: List[Dict[str, Any]]
+    answer_status: str

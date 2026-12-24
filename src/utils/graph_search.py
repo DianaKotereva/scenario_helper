@@ -1,12 +1,11 @@
 import logging
 import pickle
-import json
 import re
-from functools import lru_cache
-from pathlib import Path
 import src.config.settings as settings
 from dataclasses import dataclass, field
 from typing import Optional, List, Dict, Tuple, Any, Set
+
+from src.utils.snapshot_source import snapshot
 
 logger = logging.getLogger(__name__)
 
@@ -101,74 +100,8 @@ def _tokenize(text: str) -> Set[str]:
     return {t for t in re.findall(r"[a-zA-Zа-яА-ЯёЁ0-9]+", text.lower()) if len(t) >= 3}
 
 
-def _read_jsonl(path: Path) -> List[Dict[str, Any]]:
-    if not path.exists():
-        return []
-    rows: List[Dict[str, Any]] = []
-    with path.open("r", encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
-            if not line:
-                continue
-            try:
-                rows.append(json.loads(line))
-            except Exception:
-                continue
-    return rows
-
-
-def _read_first_existing_jsonl(paths: List[Path]) -> List[Dict[str, Any]]:
-    for path in paths:
-        rows = _read_jsonl(path)
-        if rows:
-            return rows
-    return []
-
-
-def _resolve_snapshot_dir(snapshot_dir: Optional[str]) -> Path:
-    if snapshot_dir:
-        return Path(snapshot_dir)
-
-    configured = Path(settings.SNAPSHOT_DIR)
-    if configured.exists():
-        has_index = bool(_read_jsonl(configured / "entity_chapter_index.jsonl"))
-        has_relations = bool(
-            _read_first_existing_jsonl(
-                [configured / "relations_merged.jsonl", configured / "relations.jsonl"]
-            )
-        )
-        if has_index and has_relations:
-            return configured
-        logger.warning(
-            "Configured SNAPSHOT_DIR=%s is present but empty/incomplete, fallback to latest processed_data snapshot",
-            configured,
-        )
-
-    processed_data = Path("processed_data")
-    if not processed_data.exists():
-        return configured
-
-    candidates = sorted(
-        [
-            d / "snapshot"
-            for d in processed_data.iterdir()
-            if d.is_dir() and (d / "snapshot").exists()
-        ],
-        key=lambda p: p.stat().st_mtime,
-        reverse=True,
-    )
-    return candidates[0] if candidates else configured
-
-
-@lru_cache(maxsize=2)
 def _load_snapshot_indexes(snapshot_dir: str) -> Dict[str, List[Dict[str, Any]]]:
-    base = _resolve_snapshot_dir(snapshot_dir)
-    return {
-        "entity_chapter_index": _read_jsonl(base / "entity_chapter_index.jsonl"),
-        "relations_merged": _read_first_existing_jsonl(
-            [base / "relations_merged.jsonl", base / "relations.jsonl"]
-        ),
-    }
+    return snapshot(snapshot_dir)[1]
 
 
 def search_entity_chapter_index(

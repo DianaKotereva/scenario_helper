@@ -198,6 +198,10 @@ class FinalAnswerOutput(BaseModel):
     
     Валидирует структуру финального ответа.
     """
+    has_evidence: bool = Field(
+        default=True,
+        description="Контекст подтверждает хотя бы часть ответа на вопрос",
+    )
     final_answer: str = Field(
         ...,
         min_length=50,

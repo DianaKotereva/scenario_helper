@@ -8,15 +8,13 @@ from pathlib import Path
 from typing import Any
 
 import openpyxl
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, Field
 
-from tools.preprocess_book.utils.llm_factory import create_llm
-from tools.agent_eval.prompt import SYSTEM_PROMPT, make_user_prompt
 
 
 class CheckEval(BaseModel):
     check_id: str
-    passed: int = Field(ge=0, le=1)
+    passed: int = Field(ge=0, le=1, strict=True)
     reason: str = ""
 
 
@@ -43,6 +41,8 @@ class CheckRow:
 
 def _load_xlsx(path: Path) -> tuple[list[QuestionRow], dict[int, list[CheckRow]]]:
     wb = openpyxl.load_workbook(path)
+    if not {"Questions", "BinaryChecks"}.issubset(wb.sheetnames):
+        raise ValueError("Binary evaluation requires Questions and BinaryChecks sheets")
     qws = wb["Questions"]
     cws = wb["BinaryChecks"]
 
@@ -71,121 +71,82 @@ def _load_xlsx(path: Path) -> tuple[list[QuestionRow], dict[int, list[CheckRow]]
         )
         checks_by_q.setdefault(item.question_id, []).append(item)
 
+    ids = {q.question_id for q in questions}
+    if not ids or len(ids) != len(questions) or ids != set(checks_by_q):
+        raise ValueError("Questions must be unique and have matching checks")
+    for checks in checks_by_q.values():
+        if len({c.check_id for c in checks}) != len(checks):
+            raise ValueError("Duplicate check ID within question")
+        if any(c.expected not in (0, 1) or c.weight < 0 for c in checks):
+            raise ValueError("Invalid binary check or negative weight")
     return questions, checks_by_q
 
 
+def _unique_pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    values = dict(pairs)
+    if len(values) != len(pairs):
+        raise ValueError("Duplicate key in JSON")
+    return values
+
+
 def _load_answers_json(path: Path) -> dict[int, str]:
-    payload = json.loads(path.read_text(encoding="utf-8"))
-    out: dict[int, str] = {}
+    payload = json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=_unique_pairs)
     if isinstance(payload, dict):
-        for k, v in payload.items():
-            out[int(k)] = str(v or "")
-        return out
-    if isinstance(payload, list):
-        for item in payload:
-            if not isinstance(item, dict):
-                continue
-            qid = item.get("question_id")
-            ans = item.get("answer", item.get("candidate_answer", ""))
-            if qid is None:
-                continue
-            out[int(qid)] = str(ans or "")
-    return out
-
-
-def _safe_parse_json(text: str) -> dict[str, Any]:
-    try:
-        return json.loads(text)
-    except Exception:
-        pass
-    try:
-        start = text.find("{")
-        end = text.rfind("}")
-        if start >= 0 and end > start:
-            return json.loads(text[start : end + 1])
-    except Exception:
-        pass
-    return {}
+        payload = [{"question_id": k, "answer": v} for k, v in payload.items()]
+    if not isinstance(payload, list):
+        raise ValueError("Expected answers keyed by question_id")
+    answers: dict[int, str] = {}
+    for item in payload:
+        if not isinstance(item, dict) or "question_id" not in item:
+            raise ValueError("Expected question_id, cannot infer IDs from XLSX row numbers")
+        if not str(item["question_id"]).isdecimal():
+            raise ValueError("Expected integer question_id")
+        qid = int(item["question_id"])
+        value = item.get("answer", item.get("candidate_answer"))
+        if qid in answers or not isinstance(value, str):
+            raise ValueError(f"Duplicate ID or invalid answer for {qid}")
+        answers[qid] = value
+    return answers
 
 
 def _normalize(s: str) -> str:
     return " ".join((s or "").split()).strip().lower()
 
 
-def evaluate_question_with_llm(
-    llm: Any,
-    question: QuestionRow,
-    checks: list[CheckRow],
-    candidate_answer: str,
-    retries: int,
-) -> EvalResponse:
-    checks_payload = [
-        {
-            "check_id": c.check_id,
-            "binary_check": c.binary_check,
-            "expected": c.expected,
-        }
-        for c in checks
-    ]
-
-    last_error = ""
-    for _ in range(max(1, retries)):
-        user_prompt = make_user_prompt(
-            question_id=question.question_id,
-            question=question.question,
-            reference_answer=question.reference_answer,
-            candidate_answer=candidate_answer,
-            checks_payload=checks_payload,
-        )
-        resp = llm.invoke(
-            [
-                {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": user_prompt},
-            ]
-        )
-        content = resp.content if hasattr(resp, "content") else str(resp)
-        parsed = _safe_parse_json(content)
-        try:
-            return EvalResponse.model_validate(parsed)
-        except ValidationError as e:
-            last_error = str(e)
-
-    return EvalResponse(
-        checks=[CheckEval(check_id=c.check_id, passed=0, reason=f"parse_error: {last_error[:180]}") for c in checks],
-        overall_comment="llm_parse_failed",
-    )
-
-
 def _evaluate(
     *,
-    llm: Any,
     questions: list[QuestionRow],
     checks_by_q: dict[int, list[CheckRow]],
     answers_by_q: dict[int, str],
-    retries: int,
-    force_llm: bool,
+    self_check: bool = False,
+    verdicts: dict[int, EvalResponse] | None = None,
 ) -> dict[str, Any]:
+    if self_check and (answers_by_q or verdicts):
+        raise ValueError("Reference self-check must be run separately")
+    expected_ids = {q.question_id for q in questions}
+    if len(expected_ids) != len(questions):
+        raise ValueError("Duplicate question ID")
+    extra = (answers_by_q.keys() | (verdicts or {}).keys()) - expected_ids
+    if extra:
+        raise ValueError(f"Unknown question IDs: {sorted(extra)}")
     per_question = []
     total_expected = 0.0
     total_passed = 0.0
 
     for q in questions:
         checks = checks_by_q.get(q.question_id, [])
-        candidate = answers_by_q.get(q.question_id, q.reference_answer)
-        exact = _normalize(candidate) == _normalize(q.reference_answer)
+        candidate = q.reference_answer if self_check else answers_by_q.get(q.question_id, "")
+        answered = bool(candidate.strip())
+        exact = answered and _normalize(candidate) == _normalize(q.reference_answer)
 
         got: dict[str, CheckEval] = {}
         llm_comment = "skipped_llm"
 
-        if force_llm:
-            llm_eval = evaluate_question_with_llm(
-                llm=llm,
-                question=q,
-                checks=checks,
-                candidate_answer=candidate,
-                retries=retries,
-            )
+        llm_eval = (verdicts or {}).get(q.question_id) if answered else None
+        if llm_eval is not None:
             got = {c.check_id: c for c in llm_eval.checks}
+            if len(got) != len(llm_eval.checks) or got.keys() - {c.check_id for c in checks}:
+                raise ValueError(f"Duplicate or unknown verdict for {q.question_id}")
             llm_comment = llm_eval.overall_comment
 
         check_rows = []
@@ -196,14 +157,13 @@ def _evaluate(
             expected_sum += c.weight
             total_expected += c.weight
 
-            # hard safety: etalon answer must be 100%
-            if exact:
+            if self_check and exact:
                 passed = c.expected
                 reason = "exact_match_with_reference"
             else:
                 item = got.get(c.check_id)
-                passed = int(item.passed) if item is not None else 0
-                reason = item.reason if item is not None else "missing_check_from_llm"
+                passed = item.passed if item is not None else None
+                reason = item.reason if item else ("unreviewed" if answered else "missing_answer")
 
             score = c.weight if (passed == c.expected) else 0.0
             passed_sum += score
@@ -226,6 +186,10 @@ def _evaluate(
                 "question_id": q.question_id,
                 "question": q.question,
                 "exact_reference_match": exact,
+                "answered": answered,
+                "evaluated": answered and bool(check_rows) and all(
+                    row["passed"] is not None for row in check_rows
+                ),
                 "score": passed_sum,
                 "max_score": expected_sum,
                 "percent": round((passed_sum / expected_sum * 100.0), 2) if expected_sum else 0.0,
@@ -234,8 +198,26 @@ def _evaluate(
             }
         )
 
-    overall = round((total_passed / total_expected * 100.0), 2) if total_expected else 0.0
+    reviewed = [row for row in per_question if row["evaluated"]]
+    correct = sum(
+        all(c["passed"] == c["expected"] for c in row["checks"])
+        for row in reviewed
+    )
+    reviewed_weight = sum(row["max_score"] for row in reviewed)
+    overall = round(total_passed / total_expected * 100, 2) if total_expected else None
     return {
+        "self_check": self_check,
+        "expected_questions": len(questions),
+        "correct_questions": correct,
+        "correct_question_percent": round(correct * 100 / len(questions), 2) if questions else None,
+        "correct_reviewed_percent": round(correct * 100 / len(reviewed), 2) if reviewed else None,
+        "answered_questions": sum(row["answered"] for row in per_question),
+        "evaluated_questions": len(reviewed),
+        "missing_answers": [row["question_id"] for row in per_question if not row["answered"]],
+        "reviewed_percent": (
+            round(sum(row["score"] for row in reviewed) / reviewed_weight * 100, 2)
+            if reviewed_weight else None
+        ),
         "overall_percent": overall,
         "overall_score": total_passed,
         "overall_max_score": total_expected,
@@ -250,10 +232,10 @@ def main() -> None:
         default="scenatio_helper/test_data/test_questions_binary_eval_v3.xlsx",
     )
     parser.add_argument("--output-dir", default="scenatio_helper/test_data/results")
-    parser.add_argument("--run-name", default="agent_eval_reference_deepseek")
-    parser.add_argument("--model", default="deepseek-chat")
-    parser.add_argument("--retries", type=int, default=3)
-    parser.add_argument("--force-llm", action="store_true", help="call LLM before hard etalon scoring")
+    parser.add_argument("--run-name", default="agent_eval")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--self-check", action="store_true", help="Check reference data only")
+    mode.add_argument("--codex-verdicts", type=Path, help="JSON question IDs to EvalResponse")
     parser.add_argument(
         "--answers-json",
         default="",
@@ -270,20 +252,23 @@ def main() -> None:
     questions, checks_by_q = _load_xlsx(questions_xlsx)
     answers_by_q = _load_answers_json(Path(args.answers_json)) if args.answers_json else {}
 
-    llm = create_llm(
-        llm_type="deepseek",
-        model=args.model,
-        temperature=0,
-        max_retries=2,
-    )
-
+    verdicts = {}
+    if args.codex_verdicts:
+        payload = json.loads(
+            args.codex_verdicts.read_text(encoding="utf-8-sig"), object_pairs_hook=_unique_pairs
+        )
+        if not isinstance(payload, dict) or not all(k.isdecimal() for k in payload):
+            raise ValueError("Expected verdicts keyed by question ID")
+        for key, value in payload.items():
+            if int(key) in verdicts:
+                raise ValueError(f"Duplicate question ID {key}")
+            verdicts[int(key)] = EvalResponse.model_validate(value)
     report = _evaluate(
-        llm=llm,
         questions=questions,
         checks_by_q=checks_by_q,
         answers_by_q=answers_by_q,
-        retries=args.retries,
-        force_llm=args.force_llm,
+        self_check=args.self_check,
+        verdicts=verdicts,
     )
 
     (run_dir / "evaluation_report.json").write_text(
@@ -294,8 +279,14 @@ def main() -> None:
     summary = {
         "run_id": run_id,
         "questions_xlsx": str(questions_xlsx),
-        "model": args.model,
-        "force_llm": args.force_llm,
+        "self_check": args.self_check,
+        "answered_questions": report["answered_questions"],
+        "evaluated_questions": report["evaluated_questions"],
+        "expected_questions": report["expected_questions"],
+        "correct_questions": report["correct_questions"],
+        "correct_question_percent": report["correct_question_percent"],
+        "correct_reviewed_percent": report["correct_reviewed_percent"],
+        "reviewed_percent": report["reviewed_percent"],
         "answers_json": args.answers_json,
         "overall_percent": report["overall_percent"],
         "overall_score": report["overall_score"],

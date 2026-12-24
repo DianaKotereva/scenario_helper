@@ -48,7 +48,7 @@ def _extract_entity_name_tokens(doc: Document) -> Set[str]:
 
 def extract_retrieval_hints(documents: List[Document]) -> Dict[str, Any]:
     """Извлекает chapter/entity hints из выдачи ретривера."""
-    chapter_ids: Set[int] = set()
+    chapter_ids: Dict[int, None] = {}
     source_ids: Set[int] = set()
     entity_ids: Set[str] = set()
     entity_name_tokens: Set[str] = set()
@@ -63,11 +63,11 @@ def extract_retrieval_hints(documents: List[Document]) -> Dict[str, Any]:
         source_id = _safe_int(meta.get("source_id"))
         if source_id is not None:
             source_ids.add(source_id)
-            chapter_ids.add(source_id)
+            chapter_ids[source_id] = None
 
         chapter_id = _safe_int(meta.get("chapter_id"))
         if chapter_id is not None:
-            chapter_ids.add(chapter_id)
+            chapter_ids[chapter_id] = None
         elif source_id is not None:
             # Для граф-доков chapter_id может отсутствовать, но source_id == chapter_id.
             chapter_id = source_id
@@ -90,7 +90,7 @@ def extract_retrieval_hints(documents: List[Document]) -> Dict[str, Any]:
         )
 
     return {
-        "chapter_ids": sorted(chapter_ids),
+        "chapter_ids": list(chapter_ids),
         "source_ids": sorted(source_ids),
         "entity_ids": sorted(entity_ids),
         "entity_name_tokens": sorted(entity_name_tokens),
@@ -265,12 +265,14 @@ class OpenSearchStore:
         target_k = k or settings.PHASE_A_RECALL_K
         docs: List[Document] = []
 
+        failed = []
         # 1) Пытаемся использовать ensemble retriever.
         try:
             docs = self._retriever.invoke(query) or []
             if target_k > 0:
                 docs = docs[:target_k]
         except Exception as e:
+            failed.append("ensemble")
             logger.warning("High-recall via ensemble retriever failed: %s", e, exc_info=True)
 
         # 2) Fallback на прямой vector similarity.
@@ -278,21 +280,24 @@ class OpenSearchStore:
             try:
                 docs = self._vector_store.similarity_search(query=query, k=target_k) or []
             except Exception as e:
+                failed.append("vector")
                 logger.warning("High-recall vector fallback failed: %s", e, exc_info=True)
                 docs = []
 
         hints = extract_retrieval_hints(docs)
-        return {"documents": docs, "hints": hints}
+        return {"documents": docs, "hints": hints, "error": ", ".join(failed)}
 
 
 def high_recall_search(query: str, k: Optional[int] = None) -> Dict[str, Any]:
     """Глобальный helper для Phase A."""
     if elastic_store is None:
-        docs = []
         try:
-            docs = retriever.invoke(query) if retriever else []
+            if retriever is None:
+                raise RuntimeError("Search not initialized")
+            docs = retriever.invoke(query) or []
         except Exception as e:
             logger.warning("Fallback high_recall_search failed: %s", e, exc_info=True)
+            return {"documents": [], "hints": {}, "error": "search unavailable"}
         return {"documents": docs, "hints": extract_retrieval_hints(docs)}
     return elastic_store.high_recall_search(query=query, k=k)
 
@@ -304,4 +309,5 @@ try:
     logger.info("Global retriever initialized successfully")
 except Exception as e:
     logger.error(f"Failed to initialize global retriever: {e}", exc_info=True)
+    elastic_store = None
     retriever = None

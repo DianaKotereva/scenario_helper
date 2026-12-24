@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 import json
 import re
 from pathlib import Path
@@ -14,13 +15,16 @@ def _read_jsonl(path: Path) -> List[Dict[str, Any]]:
     if not path.exists():
         return []
     rows: List[Dict[str, Any]] = []
-    with path.open("r", encoding="utf-8") as f:
+    with path.open("r", encoding="utf-8-sig") as f:
         for line_no, line in enumerate(f, start=1):
             line = line.strip()
             if not line:
                 continue
             try:
-                rows.append(json.loads(line))
+                row = json.loads(line)
+                if not isinstance(row, dict):
+                    raise ValueError(f"{path}:{line_no} expected a JSON object")
+                rows.append(row)
             except json.JSONDecodeError as exc:
                 raise ValueError(f"{path}:{line_no} invalid json: {exc}") from exc
     return rows
@@ -42,14 +46,51 @@ def _missing_required_fields(rows: Iterable[Dict[str, Any]], required: List[str]
 def validate_snapshot(snapshot_dir: Path) -> Dict[str, Any]:
     """Validate snapshot files and merge-level consistency."""
 
-    chapters = _read_jsonl(snapshot_dir / SNAPSHOT_FILENAMES["chapters"])
-    chunks = _read_jsonl(snapshot_dir / SNAPSHOT_FILENAMES["chunks"])
-    entities = _read_jsonl(snapshot_dir / SNAPSHOT_FILENAMES["entities"])
-    relations = _read_jsonl(snapshot_dir / SNAPSHOT_FILENAMES["relations"])
-    entity_index = _read_jsonl(snapshot_dir / SNAPSHOT_FILENAMES["entity_chapter_index"])
-
+    missing_files = [
+        name for name in SNAPSHOT_FILENAMES.values()
+        if not (snapshot_dir / name).is_file()
+    ]
     errors: List[Dict[str, Any]] = []
     warnings: List[Dict[str, Any]] = []
+
+    def records(key: str) -> List[Dict[str, Any]]:
+        path = snapshot_dir / f"{key}.jsonl"
+        try:
+            return _read_jsonl(path)
+        except (ValueError, OSError) as exc:
+            errors.append({"type": "unreadable_file", "file": path.name, "reason": str(exc)})
+            return []
+
+    chapters = records("chapters")
+    chunks = records("chunks")
+    entities = records("entities")
+    relations = records("relations")
+    entity_index = records("entity_chapter_index")
+
+    def merged(key: str, rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        # The reader prefers dedicated projections, which may contain enriched profiles.
+        name = f"{key}_merged"
+        primary = [r for r in rows if r.get("record_type") == "merged"]
+        if not (snapshot_dir / f"{name}.jsonl").exists():
+            return primary
+        selected = records(name)
+        missing = _missing_required_fields(selected, REQUIRED_FIELDS[key])
+        if missing or any(row.get("record_type") != "merged" for row in selected):
+            errors.append({"type": "invalid_projection", "file": name, "details": missing[:20]})
+        id_field = "entity_id" if key == "entities" else "relation_id"
+        if Counter(str(r.get(id_field)) for r in selected) != Counter(
+            str(r.get(id_field)) for r in primary
+        ):
+            errors.append({"type": "projection_id_mismatch", "file": name})
+        return selected
+
+    if missing_files:
+        errors.append({"type": "missing_files", "files": missing_files})
+    if not chapters or any(
+        not isinstance(row.get("text"), str) or not row["text"].strip()
+        for row in chapters
+    ):
+        errors.append({"type": "empty_chapter_text"})
 
     for key, rows in [
         ("chapters", chapters),
@@ -63,9 +104,11 @@ def validate_snapshot(snapshot_dir: Path) -> Dict[str, Any]:
             errors.append({"type": "missing_fields", "file": key, "details": missing[:20], "count": len(missing)})
 
     chapter_ids = {int(row["chapter_id"]) for row in chapters if isinstance(row.get("chapter_id"), int)}
-    merged_entities = [row for row in entities if row.get("record_type") == "merged"]
+    if len(chapter_ids) != len(chapters) or any(type(r.get("chapter_id")) is not int for r in chapters):
+        errors.append({"type": "invalid_chapter_ids"})
+    merged_entities = merged("entities", entities)
     raw_entities = [row for row in entities if row.get("record_type") == "raw"]
-    merged_relations = [row for row in relations if row.get("record_type") == "merged"]
+    merged_relations = merged("relations", relations)
     raw_relations = [row for row in relations if row.get("record_type") == "raw"]
 
     # Core linkage checks.
@@ -183,7 +226,7 @@ def validate_snapshot(snapshot_dir: Path) -> Dict[str, Any]:
         },
         "merge_checks": {
             "merged_without_chapters": len(merged_without_chapters),
-            "merged_relation_orphans": len([e for e in errors if e["type"] == "merged_relation_orphans"]),
+            "merged_relation_orphans": len(bad_merged_relations),
             "alias_collision_count": len(collisions),
         },
         "errors": errors,
