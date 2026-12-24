@@ -50,3 +50,19 @@ def test_separate_prose_and_graph_in_one_search() -> None:
     assert message.count("ОТРЫВКИ КНИГИ") == 2
     assert message.count("ПОДСКАЗКИ ГРАФА") == 2
     assert all(v in message for v in ("Граф", "Сцена", "Пересказ", "Речь"))
+
+
+@pytest.mark.parametrize("text", [
+    '{"has_evidence":true,"final_answer":"Оборвано',
+    '{"has_evidence":true,"final_answer":"Ответ"} хвост',
+    '{"has_evidence":false,"has_evidence":true,"final_answer":"Ответ"}',
+    '```json\n{"has_evidence":true,"final_answer":"Ответ"}',
+])
+def test_parser_never_completes_broken_json(text: str) -> None:
+    with pytest.raises(ValueError):
+        answer_parser.invoke(text)
+
+
+def test_complete_markdown_fence() -> None:
+    text = '```json\n{"has_evidence":true,"final_answer":"Ответ"}\n```'
+    assert answer_parser.invoke(text).final_answer == "Ответ"

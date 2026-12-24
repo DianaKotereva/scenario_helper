@@ -1,11 +1,14 @@
 """Answer a book question from labelled source text and fallible graph hints."""
+import re
 from typing import Any
 
 from langchain_core.output_parsers.pydantic import PydanticOutputParser
+from langchain_core.outputs import Generation
 
 from src.agent.prompts.output_models import FinalAnswerOutput
 from src.llm_core.llm_core import llm
 from src.llm_core.llm_prompt_base import LLMBase
+from src.utils.strict_json import strict_object
 
 final_answer_prompt = """Ты отвечаешь читателю по предоставленным фрагментам книги.
 Пиши на языке вопроса. Сразу дай ответ. Для короткого вопроса достаточно одного
@@ -90,7 +93,24 @@ class AnswerAgent(LLMBase):
         return {"messages": [("user", message)]}
 
 
-answer_parser = PydanticOutputParser(pydantic_object=FinalAnswerOutput)
+class CompleteAnswerParser(PydanticOutputParser):
+    """Allow a complete JSON fence but never infer missing keys or delimiters."""
+
+    def parse_result(
+        self, result: list[Generation], *, partial: bool = False,
+    ) -> FinalAnswerOutput | None:
+        text = result[0].text.strip()
+        fence = re.fullmatch(r"```(?:json)?\s*(.*?)\s*```", text, re.I | re.S)
+        try:
+            data = strict_object(fence[1] if fence else text)
+            return FinalAnswerOutput.model_validate(data)
+        except ValueError:
+            if partial:
+                return None
+            raise
+
+
+answer_parser = CompleteAnswerParser(pydantic_object=FinalAnswerOutput)
 final_answer_prompt_with_format = final_answer_prompt.replace(
     "{{format_instructions}}", answer_parser.get_format_instructions()
 )
