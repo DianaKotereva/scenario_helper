@@ -1,8 +1,10 @@
 """Graph rendering is offline, deterministic and shared by live and replay."""
+import json
 import os
 from copy import deepcopy
+from pathlib import Path
 from typing import Any
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import pytest
 
@@ -13,6 +15,9 @@ with patch.dict(os.environ, {
     "USE_FAISS": "False",
     "ES_PICKLE_DOCUMENTS_PATH": "",
 }):
+    from src.agent.agent_graph.agent_graph import app
+    from src.config import settings
+    from src.utils.snapshot_source import snapshot_mode
     from src.agent.prompts import answer_agent, retrieve_agent
     from src.agent.prompts import retrieve_prompt as retrieval
     from src.agent.services.graph_cards import graph_context
@@ -148,3 +153,82 @@ def test_unrelated_aliases_omitted(book: dict[str, Any]) -> None:
     )["entities_text"]
     assert "Альди" in text and "Морская звезда" in text
     assert "Полярная звезда" not in text and "опущено · 1" in text
+
+
+def _write_snapshot(base: Path, book: dict[str, Any]) -> None:
+    for key, records in book.items():
+        (base / f"{key}.jsonl").write_text(
+            "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in records),
+            encoding="utf-8",
+        )
+
+
+def test_local_participant_survives_to_model(
+    tmp_path: Path, book: dict[str, Any], monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    book["chapters"].append({"chapter_id": 0, "text": "Альда принесла цветок."})
+    book["entity_chapter_index"].append({
+        "main_name": "Альда", "chapters": [0], "summary": "Нашла цветок.",
+    })
+    book["entities_merged"].append({
+        "entity_id": None, "main_name": "Альда",
+        "actions_by_chapter": [{"source_id": 0, "summary": "Принесла цветок."}],
+    })
+    _write_snapshot(tmp_path, book)
+    monkeypatch.setattr(settings, "SNAPSHOT_DIR", str(tmp_path))
+    assert snapshot_mode() == "full"
+    monkeypatch.setattr(retrieval, "high_recall_search", lambda **kw: {"documents": []})
+    chapters = {row["chapter_id"]: row["text"] for row in book["chapters"]}
+    monkeypatch.setattr(
+        retrieval.ChapterRetriever, "get_guided_chapters",
+        lambda self, hint_chapter_ids, **kw: {
+            "chapters": {cid: chapters[cid] for cid in hint_chapter_ids}
+        },
+    )
+    invoke = Mock(return_value={"final_answer": "Ответ.", "has_evidence": True})
+    monkeypatch.setattr(answer_agent, "invoke", invoke)
+    state = app.invoke({"user_question": "Что сделала Альда?"})
+    assert state["snapshot_mode"] == "full"
+    inputs = answer_agent.make_user_prompt(**invoke.call_args.kwargs)
+    outbound = answer_agent.prompt_template.invoke(inputs).to_messages()[-1].content
+    assert "id-alfa" in outbound and "id-beta" in outbound
+    assert "Нашла цветок." in outbound and "Принесла цветок." in outbound
+    assert "Локальная подсказка Альда · ID сущности не указан" in outbound
+    assert "Блок 0 · целиком" in outbound and "Блоки графа · 0" in outbound
+    for obs in state["observations"]:
+        if obs["tool_name"] in ("deterministic_entity_search", "deterministic_graph_expand"):
+            assert obs["hints"]["entity_names"].count("Альда") == 2
+            assert all(obs["hints"]["entity_ids"])
+    local_only = retrieve_agent.tool_deterministic_graph_expand("цветок")
+    assert not local_only["selected_items"]["relations"]
+    assert not local_only["hints"]["entity_names"]
+    assert not local_only["hints"]["entity_ids"]
+    assert "id-alfa" not in local_only["context"]["entities_text"]
+
+
+@pytest.mark.parametrize("broken", [
+    {}, {"main_name": "Путник"}, {"chapters": [1]},
+    {"main_name": "Путник", "chapter_ids": [77]},
+    {"main_name": "Путник", "chapter_id": 1, "source_id": 2},
+])
+def test_corrupt_local_rows_do_not_enable_graph(
+    tmp_path: Path, book: dict[str, Any], broken: dict[str, Any],
+) -> None:
+    book["entities_merged"].append(broken)
+    _write_snapshot(tmp_path, book)
+    assert snapshot_mode(str(tmp_path)) == "text_only"
+
+
+@pytest.mark.parametrize("key", ["entities_merged", "entity_chapter_index"])
+def test_no_identified_participants(
+    tmp_path: Path, book: dict[str, Any], key: str,
+) -> None:
+    book[key] = [{"main_name": "Путник", "chapters": [1]}]
+    _write_snapshot(tmp_path, book)
+    assert snapshot_mode(str(tmp_path)) == "text_only"
+
+
+def test_old_summary_without_merged_record(book: dict[str, Any]) -> None:
+    selected = [{"entity_id": "unmatched", "main_name": "Альда", "summary": "Вышла в море."}]
+    card = graph_context("Что?", selected, book)["entities_text"]
+    assert "Вышла в море." in card and "id-alfa" not in card

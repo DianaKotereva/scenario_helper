@@ -100,7 +100,12 @@ def _entity(
     name = selected.get("main_name") or merged.get("main_name") or "Без имени"
     eid = selected.get("entity_id") or "не указан"
     lines = [f"Кандидат {name} · ID сущности {eid}"]
-    if selected.get("entity_id") and not merged:
+    if not selected.get("entity_id"):
+        lines = [
+            f"Локальная подсказка {name} · ID сущности не указан · "
+            "связь с другими записями не установлена"
+        ]
+    elif not merged:
         lines.append("Нет однозначной записи entities_merged по ID.")
     aliases = list(dict.fromkeys(merged.get("alt_names") or selected.get("alt_names") or []))
     extra = [
@@ -124,7 +129,12 @@ def _entity(
     if not details:
         profile = (merged.get("profile_summary") or index.get("profile_summary")
                    or selected.get("profile_summary"))
-        if profile:
+        if not profile:
+            profile = (
+                merged.get("summary") if merged
+                else index.get("summary") or selected.get("summary")
+            )
+        if isinstance(profile, str) and profile.strip():
             text, clipped = _best_excerpt(profile, terms, people)
             details.append(f"Профиль графа{' (обрезано)' if clipped else ''} · {text}")
         else:
@@ -191,7 +201,7 @@ def graph_context(
     index = _index(snapshot.get("entity_chapter_index", []), "entity_id")
     terms = _terms(question)
     alias_terms = terms | _terms(" ".join(hints.get("entity_name_tokens") or []))
-    participants = [row.get("main_name") or "" for row in selected]
+    participants = [row.get("main_name") or "" for row in selected if row.get("entity_id")]
     people = _terms(" ".join(participants + list(hints.get("entity_names") or [])))
     blocks = set(hints.get("source_ids") or hints.get("chapter_ids") or [])
     cards = [

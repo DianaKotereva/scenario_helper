@@ -5,7 +5,7 @@ import src.config.settings as settings
 from dataclasses import dataclass, field
 from typing import Optional, List, Dict, Tuple, Any, Set
 
-from src.utils.snapshot_source import snapshot
+from src.utils.snapshot_source import local_details, snapshot
 
 logger = logging.getLogger(__name__)
 
@@ -129,7 +129,7 @@ def search_entity_chapter_index(
         )
         overlap = q_tokens.intersection(_tokenize(text))
         score = float(len(overlap))
-        if row.get("entity_id") in hinted:
+        if row.get("entity_id") and row["entity_id"] in hinted:
             score += 2.0
         if score <= 0:
             rejected.append({"entity_id": row.get("entity_id"), "reason": "no_overlap"})
@@ -141,6 +141,7 @@ def search_entity_chapter_index(
                 "chapters": row.get("chapters") or [],
                 "aliases": row.get("aliases") or [],
                 "profile_summary": row.get("profile_summary") or "",
+                **local_details(row),
                 "mentions_count": row.get("mentions_count", 0),
                 "score": score,
             }

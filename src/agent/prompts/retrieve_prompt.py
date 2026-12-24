@@ -398,7 +398,10 @@ class RetrieveAgent(LLMBase):
             "hints": {
                 "chapter_ids": index_hints.get("chapter_ids", []),
                 "entity_ids": [row.get("entity_id") for row in index_hints.get("entities", []) if row.get("entity_id")],
-                "entity_names": [row.get("main_name") for row in index_hints.get("entities", []) if row.get("main_name")],
+                "entity_names": [
+                    row["main_name"] for row in index_hints.get("entities", [])
+                    if row.get("entity_id") and row.get("main_name")
+                ],
             },
             "context": graph_context(
                 query, index_hints.get("selected_items", []), load_snapshot(""), hints=hints,
@@ -436,7 +439,7 @@ class RetrieveAgent(LLMBase):
 
         seed_entity_names = hints.get("entity_names") or [
             row.get("main_name", "")
-            for row in (phase_b.get("entities") or [])
+            for row in (phase_b.get("entities") or []) if row.get("entity_id")
         ]
         traversal = traverse_relations_for_entities(
             entity_names=[name for name in seed_entity_names if isinstance(name, str) and name],
@@ -472,7 +475,10 @@ class RetrieveAgent(LLMBase):
             "hints": {
                 "chapter_ids": phase_b.get("chapter_ids", []),
                 "entity_ids": [row.get("entity_id") for row in (phase_b.get("entities") or []) if row.get("entity_id")],
-                "entity_names": [row.get("main_name") for row in (phase_b.get("entities") or []) if row.get("main_name")],
+                "entity_names": [
+                    row["main_name"] for row in (phase_b.get("entities") or [])
+                    if row.get("entity_id") and row.get("main_name")
+                ],
             },
             "context": context,
             "reason": phase_b.get("reason", ""),
@@ -798,7 +804,10 @@ class RetrieveAgent(LLMBase):
                 max_chapters=settings.PHASE_B_MAX_CHAPTERS,
             )
             traversal = traverse_relations_for_entities(
-                entity_names=[row.get("main_name", "") for row in (phase_b.get("entities") or [])],
+                entity_names=[
+                    row.get("main_name", "") for row in (phase_b.get("entities") or [])
+                    if row.get("entity_id")
+                ],
                 max_edges=settings.PHASE_B_MAX_RELATIONS,
             )
             # Добавляем relation traversal как дополнительное подтверждение.

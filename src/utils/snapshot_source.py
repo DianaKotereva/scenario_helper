@@ -47,6 +47,63 @@ def _signature(base: Path) -> tuple[tuple[str, int, int], ...]:
     return tuple(entries)
 
 
+def _local_participant(row: dict[str, Any], known: set[int]) -> dict[str, Any]:
+    """Admit a legacy hint only with its own name and verifiable book blocks."""
+    name = row.get("main_name")
+    if not isinstance(name, str) or not name.strip():
+        raise ValueError("Unnamed local participant")
+
+    blocks: list[int] = []
+
+    def add(block: Any) -> None:
+        if type(block) is not int or block not in known:
+            raise ValueError("Unknown block for local participant")
+        if block not in blocks:
+            blocks.append(block)
+
+    def add_source(item: dict[str, Any]) -> None:
+        refs = [item[k] for k in ("chapter_id", "source_id") if item.get(k) is not None]
+        if refs and any(ref != refs[0] for ref in refs):
+            raise ValueError("Conflicting local participant sources")
+        for ref in refs:
+            add(ref)
+
+    add_source(row)
+    for field in ("chapters", "chapter_ids", "source_ids"):
+        refs = row.get(field) or []
+        if not isinstance(refs, list):
+            raise ValueError("Invalid local block list")
+        for block in refs:
+            add(block)
+    actions = row.get("actions_by_chapter") or []
+    if not isinstance(actions, list):
+        raise ValueError("Invalid local actions")
+    for action in actions:
+        if not isinstance(action, dict) or not isinstance(action.get("summary", ""), str):
+            raise ValueError("Invalid local action")
+        add_source(action)
+        refs = action.get("evidence_refs") or []
+        if not isinstance(refs, list) or not all(isinstance(r, dict) for r in refs):
+            raise ValueError("Invalid local evidence references")
+        for ref in refs:
+            add_source(ref)
+    if not blocks:
+        raise ValueError("Missing local participant source")
+    for field in ("aliases", "alt_names"):
+        aliases = row.get(field) or []
+        if not isinstance(aliases, list) or not all(isinstance(a, str) for a in aliases):
+            raise ValueError("Invalid local aliases")
+    return {**row, "entity_id": None, "chapter_ids": blocks, "chapters": blocks}
+
+
+def local_details(row: dict[str, Any]) -> dict[str, Any]:
+    """Rows without IDs cannot be hydrated after selection by a cross-table join."""
+    if row.get("entity_id"):
+        return {}
+    fields = ("summary", "profile_summary", "actions_by_chapter", "alt_names", "aliases")
+    return {key: row[key] for key in fields if key in row}
+
+
 @lru_cache(maxsize=2)
 def _load(
     base: Path, signature: tuple[tuple[str, int, int], ...]
@@ -72,21 +129,29 @@ def _load(
     logger.info("Reading snapshot %s chapters_sha256=%s", base, digest)
     try:
         graph = {}
+        known = {row["chapter_id"] for row in chapters}
         for key in ("entities_merged", "relations_merged", "entity_chapter_index"):
             name = key if key in names else key.removesuffix("_merged")
             rows = _rows(base / f"{name}.jsonl")
             if key != name:
                 rows = [r for r in rows if r.get("record_type", "merged") == "merged"]
-            fields = {
-                "entities_merged": ("entity_id", "main_name"),
-                "relations_merged": ("source_entity", "target_entity"),
-                "entity_chapter_index": ("entity_id",),
-            }
-            if any(not all(row.get(field) for field in fields[key]) for row in rows):
-                raise ValueError(f"Invalid record in {name}")
+            if key == "relations_merged":
+                if any(not r.get("source_entity") or not r.get("target_entity") for r in rows):
+                    raise ValueError(f"Invalid record in {name}")
+            else:
+                for i, row in enumerate(rows):
+                    eid = row.get("entity_id")
+                    if eid is None or (isinstance(eid, str) and not eid.strip()):
+                        rows[i] = _local_participant(row, known)
+                    elif not eid or type(eid) not in (str, int):
+                        raise ValueError(f"Invalid ID in {name}")
+                    elif key == "entities_merged" and not (
+                        isinstance(row.get("main_name"), str) and row["main_name"].strip()
+                    ):
+                        raise ValueError(f"Invalid record in {name}")
+                if not any(row.get("entity_id") for row in rows):
+                    raise ValueError(f"No identified participants in {name}")
             graph[key] = rows
-        if not graph["entities_merged"] or not graph["entity_chapter_index"]:
-            raise ValueError("Empty entity data or chapter index")
     except (OSError, ValueError) as exc:
         logger.warning("Text-only snapshot at %s: %s", base, exc)
         return "text_only", data

@@ -6,7 +6,7 @@ from typing import Any, Dict, List, Optional, Set
 
 from src.config import settings
 
-from src.utils.snapshot_source import snapshot
+from src.utils.snapshot_source import local_details, snapshot
 
 logger = logging.getLogger(__name__)
 
@@ -24,6 +24,8 @@ def load_snapshot(snapshot_dir: str) -> Dict[str, List[Dict[str, Any]]]:
 def _entity_text(ent: Dict[str, Any]) -> str:
     aliases = " ".join(ent.get("alt_names") or [])
     actions = " ".join(item.get("summary", "") for item in (ent.get("actions_by_chapter") or []))
+    if not ent.get("entity_id"):
+        actions += " " + str(ent.get("profile_summary") or ent.get("summary") or "")
     return f"{ent.get('main_name', '')} {aliases} {actions}"
 
 
@@ -64,17 +66,14 @@ def guided_deterministic_search(
 
     entity_scored: List[Dict[str, Any]] = []
     entity_rejected: List[Dict[str, Any]] = []
-    selected_entity_ids: Set[str] = set()
     selected_chapter_ids: Set[int] = set(hint_chapter_ids)
 
     for ent in snapshot["entities_merged"]:
-        eid = str(ent.get("entity_id", ""))
-        if not eid:
-            continue
+        eid = str(ent["entity_id"]) if ent.get("entity_id") else None
         ent_tokens = _tokenize(_entity_text(ent))
         overlap = query_tokens.intersection(ent_tokens)
         score = float(len(overlap))
-        if eid in hint_entity_ids:
+        if eid and eid in hint_entity_ids:
             score += 2.5
         if query_tokens.intersection(hint_entity_tokens.intersection(ent_tokens)):
             score += 1.5
@@ -90,29 +89,29 @@ def guided_deterministic_search(
                 # Hydrate the selected ID after ranking, before shortening
                 # action summaries for the final graph card.
                 "alt_names": ent.get("alt_names") or [],
+                **local_details(ent),
             }
         )
 
     entity_scored.sort(key=lambda x: x["score"], reverse=True)
     selected_entities = entity_scored[:max_entities]
     for item in selected_entities:
-        selected_entity_ids.add(item["entity_id"])
         for cid in item.get("chapters", []):
             if isinstance(cid, int):
                 selected_chapter_ids.add(cid)
 
     relation_scored: List[Dict[str, Any]] = []
     relation_rejected: List[Dict[str, Any]] = []
+    selected_names = {
+        e["main_name"].lower() for e in selected_entities if e.get("entity_id") and e.get("main_name")
+    }
     for rel in snapshot["relations_merged"]:
         src = str(rel.get("source_entity", ""))
         dst = str(rel.get("target_entity", ""))
         text_tokens = _tokenize(_relation_text(rel))
         overlap = query_tokens.intersection(text_tokens)
 
-        entity_hit = False
-        if selected_entities:
-            selected_names = {e["main_name"].lower() for e in selected_entities if e.get("main_name")}
-            entity_hit = src.lower() in selected_names or dst.lower() in selected_names
+        entity_hit = src.lower() in selected_names or dst.lower() in selected_names
 
         score = float(len(overlap)) + (2.0 if entity_hit else 0.0)
         if score <= 0:
@@ -166,7 +165,7 @@ def guided_deterministic_search(
             break
 
     return {
-        "entity_ids": [e["entity_id"] for e in selected_entities],
+        "entity_ids": [e["entity_id"] for e in selected_entities if e.get("entity_id")],
         "chapter_ids": [c["chapter_id"] for c in selected_chapters],
         "entities": selected_entities,
         "relations": selected_relations,
