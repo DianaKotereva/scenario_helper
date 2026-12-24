@@ -17,6 +17,7 @@ from langchain_core.output_parsers import BaseOutputParser
 from langchain_core.output_parsers.pydantic import PydanticOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.retrievers import BaseRetriever
+from src.agent.services.graph_cards import graph_context
 from src.agent.services.text_search import query_words, search_chapters
 from src.agent.vector_store.retriever import (
     extract_retrieval_hints, high_recall_search, retriever,
@@ -292,22 +293,10 @@ class RetrieveAgent(LLMBase):
             ],
         }
 
-    def _format_phase_b_context(self, phase_b: Dict[str, Any]) -> Dict[str, str]:
-        entities_text = "\n***\n".join(
-            [
-                f"{row.get('main_name', '')}: {row.get('summary', '')}"
-                for row in (phase_b.get("entities") or [])
-            ]
-        )
-        relations_text = "\n***\n".join(
-            [
-                (
-                    f"{row.get('source_entity', '')} -[{row.get('type', '')}]-> "
-                    f"{row.get('target_entity', '')}: {row.get('description', '')}"
-                )
-                for row in (phase_b.get("relations") or [])
-            ]
-        )
+    def _format_phase_b_context(
+        self, phase_b: Dict[str, Any], query: str, hints: Dict[str, Any],
+    ) -> Dict[str, str]:
+        graph = graph_context(query, phase_b, load_snapshot(""), hints=hints)
         chapters_text = "\n***\n".join(
             [
                 (
@@ -318,8 +307,7 @@ class RetrieveAgent(LLMBase):
             ]
         )
         return {
-            "entities_text": entities_text,
-            "relations_text": relations_text,
+            **graph,
             "chapters_text": chapters_text,
         }
 
@@ -412,11 +400,9 @@ class RetrieveAgent(LLMBase):
                 "entity_ids": [row.get("entity_id") for row in index_hints.get("entities", []) if row.get("entity_id")],
                 "entity_names": [row.get("main_name") for row in index_hints.get("entities", []) if row.get("main_name")],
             },
-            "context": {
-                "entities_text": "\n***\n".join(
-                    [f"{row.get('main_name', '')}: {row.get('summary', '')}" for row in index_hints.get("entities", [])]
-                )
-            },
+            "context": graph_context(
+                query, index_hints.get("selected_items", []), load_snapshot(""), hints=hints,
+            ),
             "reason": index_hints.get("reason", ""),
             "latency_ms": round((time.perf_counter() - started) * 1000, 2),
         }
@@ -467,7 +453,7 @@ class RetrieveAgent(LLMBase):
                 continue
             phase_b.setdefault("relations", []).append(rel)
 
-        context = self._format_phase_b_context(phase_b)
+        context = self._format_phase_b_context(phase_b, query, hints)
         return {
             "tool_name": "deterministic_graph_expand",
             "input": {
@@ -841,7 +827,7 @@ class RetrieveAgent(LLMBase):
                 }
             )
 
-            phase_b_context = self._format_phase_b_context(phase_b)
+            phase_b_context = self._format_phase_b_context(phase_b, query, combined_hints)
             if phase_b_context["entities_text"]:
                 answer_input["nodes_texts"] = (
                     (answer_input.get("nodes_texts", "") + "\n\n" + phase_b_context["entities_text"]).strip()

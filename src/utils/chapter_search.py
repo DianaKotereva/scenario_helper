@@ -87,9 +87,9 @@ def guided_deterministic_search(
                 "main_name": ent.get("main_name", ""),
                 "score": score,
                 "chapters": ent.get("chapter_ids") or [],
-                "summary": " | ".join(
-                    (row.get("summary", "")[:180] for row in (ent.get("actions_by_chapter") or [])[:2])
-                ),
+                # Hydrate the selected ID after ranking, before shortening
+                # action summaries for the final graph card.
+                "alt_names": ent.get("alt_names") or [],
             }
         )
 
@@ -124,9 +124,11 @@ def guided_deterministic_search(
                 "relation_id": rel.get("relation_id"),
                 "source_entity": src,
                 "target_entity": dst,
+                "source_entity_id": rel.get("source_entity_id"),
+                "target_entity_id": rel.get("target_entity_id"),
                 "type": rel.get("type", ""),
                 "score": score,
-                "description": str(rel.get("description", ""))[:220],
+                "description": str(rel.get("description", "")),
                 "chapter_id": rel.get("chapter_id"),
                 "source_id": rel.get("source_id"),
             }

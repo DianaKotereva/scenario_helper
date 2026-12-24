@@ -140,6 +140,7 @@ def search_entity_chapter_index(
                 "main_name": row.get("main_name"),
                 "chapters": row.get("chapters") or [],
                 "aliases": row.get("aliases") or [],
+                "profile_summary": row.get("profile_summary") or "",
                 "mentions_count": row.get("mentions_count", 0),
                 "score": score,
             }
@@ -185,6 +186,9 @@ def traverse_relations_for_entities(
                 {
                     "relation_id": rel.get("relation_id"),
                     "source_entity": rel.get("source_entity"),
+                    "source_entity_id": rel.get("source_entity_id"),
+                    "target_entity_id": rel.get("target_entity_id"),
+                    "source_id": rel.get("source_id"),
                     "target_entity": rel.get("target_entity"),
                     "type": rel.get("type"),
                     "description": rel.get("description"),
