@@ -1,0 +1,1085 @@
+{
+  "path_base": "scenatio_helper",
+  "calls": [
+    {
+      "chunk_id": "chapter_16_chunk_3",
+      "source_id": 16,
+      "stage": "ExtractRelations",
+      "call_id": "03529427d66b4749b26687ad57c55ada",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/03529427d66b4749b26687ad57c55ada/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/03529427d66b4749b26687ad57c55ada/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/03529427d66b4749b26687ad57c55ada/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_11_chunk_1",
+      "source_id": 11,
+      "stage": "ExtractNames",
+      "call_id": "0fb69b92af5a4130b4b2891aaba486f4",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/0fb69b92af5a4130b4b2891aaba486f4/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/0fb69b92af5a4130b4b2891aaba486f4/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/0fb69b92af5a4130b4b2891aaba486f4/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_12_chunk_2",
+      "source_id": 12,
+      "stage": "ExtractNames",
+      "call_id": "102ffc9ccfbc41eb8738c69b9dea5415",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/102ffc9ccfbc41eb8738c69b9dea5415/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/102ffc9ccfbc41eb8738c69b9dea5415/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/102ffc9ccfbc41eb8738c69b9dea5415/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_10_chunk_1",
+      "source_id": 10,
+      "stage": "ExtractRelations",
+      "call_id": "10a23e7d82aa4a7695911e7bb1c9f006",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/10a23e7d82aa4a7695911e7bb1c9f006/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/10a23e7d82aa4a7695911e7bb1c9f006/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/10a23e7d82aa4a7695911e7bb1c9f006/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_16_chunk_1",
+      "source_id": 16,
+      "stage": "ExtractNames",
+      "call_id": "14d396d829aa4c0a89ab878b5ff4d7c4",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/14d396d829aa4c0a89ab878b5ff4d7c4/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/14d396d829aa4c0a89ab878b5ff4d7c4/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/14d396d829aa4c0a89ab878b5ff4d7c4/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_12_chunk_2",
+      "source_id": 12,
+      "stage": "ExtractRelations",
+      "call_id": "15253efa9b564218beee00e3a40d3f89",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/15253efa9b564218beee00e3a40d3f89/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/15253efa9b564218beee00e3a40d3f89/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/15253efa9b564218beee00e3a40d3f89/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_0_chunk_0",
+      "source_id": 0,
+      "stage": "ExtractRelations",
+      "call_id": "1695aa3eb9b24e31997886d595bbb9b1",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/1695aa3eb9b24e31997886d595bbb9b1/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/1695aa3eb9b24e31997886d595bbb9b1/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/1695aa3eb9b24e31997886d595bbb9b1/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_24_chunk_1",
+      "source_id": 24,
+      "stage": "ExtractNames",
+      "call_id": "1a2d029e8980452290db8b3290a833ce",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/1a2d029e8980452290db8b3290a833ce/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/1a2d029e8980452290db8b3290a833ce/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/1a2d029e8980452290db8b3290a833ce/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_25_chunk_0",
+      "source_id": 25,
+      "stage": "ExtractRelations",
+      "call_id": "1afca2cc5300419990e8365062982876",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/1afca2cc5300419990e8365062982876/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/1afca2cc5300419990e8365062982876/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/1afca2cc5300419990e8365062982876/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_24_chunk_1",
+      "source_id": 24,
+      "stage": "ExtractRelations",
+      "call_id": "1b8d498ca1294da1ad59c8f4912e70a6",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/1b8d498ca1294da1ad59c8f4912e70a6/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/1b8d498ca1294da1ad59c8f4912e70a6/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/1b8d498ca1294da1ad59c8f4912e70a6/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_15_chunk_0",
+      "source_id": 15,
+      "stage": "ExtractNames",
+      "call_id": "1e38cb6221da43dcbf097268a5d9cf43",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/1e38cb6221da43dcbf097268a5d9cf43/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/1e38cb6221da43dcbf097268a5d9cf43/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/1e38cb6221da43dcbf097268a5d9cf43/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_0_chunk_1",
+      "source_id": 0,
+      "stage": "ExtractRelations",
+      "call_id": "2372ef1a91384ee2b1ed558a276a080f",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/2372ef1a91384ee2b1ed558a276a080f/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/2372ef1a91384ee2b1ed558a276a080f/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/2372ef1a91384ee2b1ed558a276a080f/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_25_chunk_0",
+      "source_id": 25,
+      "stage": "ExtractNames",
+      "call_id": "27c6a22e49814409922166bbe981b533",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/27c6a22e49814409922166bbe981b533/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/27c6a22e49814409922166bbe981b533/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/27c6a22e49814409922166bbe981b533/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_6_chunk_1",
+      "source_id": 6,
+      "stage": "ExtractRelations",
+      "call_id": "2839cde2b3914d2a81acf03c84448c04",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/2839cde2b3914d2a81acf03c84448c04/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/2839cde2b3914d2a81acf03c84448c04/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/2839cde2b3914d2a81acf03c84448c04/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_23_chunk_1",
+      "source_id": 23,
+      "stage": "ExtractRelations",
+      "call_id": "297cf5b216c844fd9d054352d9fca725",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/297cf5b216c844fd9d054352d9fca725/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/297cf5b216c844fd9d054352d9fca725/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/297cf5b216c844fd9d054352d9fca725/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_10_chunk_0",
+      "source_id": 10,
+      "stage": "ExtractRelations",
+      "call_id": "2c95b7866f7a40459d1412a7020f5eed",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/2c95b7866f7a40459d1412a7020f5eed/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/2c95b7866f7a40459d1412a7020f5eed/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/2c95b7866f7a40459d1412a7020f5eed/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_9_chunk_0",
+      "source_id": 9,
+      "stage": "ExtractNames",
+      "call_id": "2eaa694970c54f27800a478a386da955",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/2eaa694970c54f27800a478a386da955/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/2eaa694970c54f27800a478a386da955/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/2eaa694970c54f27800a478a386da955/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_15_chunk_0",
+      "source_id": 15,
+      "stage": "ExtractRelations",
+      "call_id": "2eb87b00c25740969ea3270f9fb9188d",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/2eb87b00c25740969ea3270f9fb9188d/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/2eb87b00c25740969ea3270f9fb9188d/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/2eb87b00c25740969ea3270f9fb9188d/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_6_chunk_1",
+      "source_id": 6,
+      "stage": "ExtractNames",
+      "call_id": "30a9f48c417f439dadb10e6cc158e22e",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/30a9f48c417f439dadb10e6cc158e22e/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/30a9f48c417f439dadb10e6cc158e22e/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/30a9f48c417f439dadb10e6cc158e22e/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_23_chunk_0",
+      "source_id": 23,
+      "stage": "ExtractNames",
+      "call_id": "4187f5ad674149a5b73a35082b0571df",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/4187f5ad674149a5b73a35082b0571df/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/4187f5ad674149a5b73a35082b0571df/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/4187f5ad674149a5b73a35082b0571df/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_23_chunk_1",
+      "source_id": 23,
+      "stage": "ExtractNames",
+      "call_id": "42b0dc7e3452497384b8864868a0b3f6",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/42b0dc7e3452497384b8864868a0b3f6/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/42b0dc7e3452497384b8864868a0b3f6/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/42b0dc7e3452497384b8864868a0b3f6/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_20_chunk_0",
+      "source_id": 20,
+      "stage": "ExtractNames",
+      "call_id": "42ffbe1716f94707852ebd4c683c4340",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/42ffbe1716f94707852ebd4c683c4340/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/42ffbe1716f94707852ebd4c683c4340/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/42ffbe1716f94707852ebd4c683c4340/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_18_chunk_0",
+      "source_id": 18,
+      "stage": "ExtractNames",
+      "call_id": "4814fb4456464709994e3d4ce805ae6e",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/4814fb4456464709994e3d4ce805ae6e/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/4814fb4456464709994e3d4ce805ae6e/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/4814fb4456464709994e3d4ce805ae6e/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_16_chunk_3",
+      "source_id": 16,
+      "stage": "ExtractNames",
+      "call_id": "4c5524eec96b4b4098d3d6b52cfabf9b",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/4c5524eec96b4b4098d3d6b52cfabf9b/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/4c5524eec96b4b4098d3d6b52cfabf9b/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/4c5524eec96b4b4098d3d6b52cfabf9b/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_6_chunk_0",
+      "source_id": 6,
+      "stage": "ExtractNames",
+      "call_id": "4cbec4b137c84e7096d61ae8eaa0d0cd",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/4cbec4b137c84e7096d61ae8eaa0d0cd/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/4cbec4b137c84e7096d61ae8eaa0d0cd/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/4cbec4b137c84e7096d61ae8eaa0d0cd/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_17_chunk_0",
+      "source_id": 17,
+      "stage": "ExtractRelations",
+      "call_id": "4da6a9c3550149d08cbe01dbe19a39a6",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/4da6a9c3550149d08cbe01dbe19a39a6/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/4da6a9c3550149d08cbe01dbe19a39a6/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/4da6a9c3550149d08cbe01dbe19a39a6/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_17_chunk_0",
+      "source_id": 17,
+      "stage": "ExtractNames",
+      "call_id": "4ed5ad0724834ff990ca31acca487e7d",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/4ed5ad0724834ff990ca31acca487e7d/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/4ed5ad0724834ff990ca31acca487e7d/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/4ed5ad0724834ff990ca31acca487e7d/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_11_chunk_0",
+      "source_id": 11,
+      "stage": "ExtractNames",
+      "call_id": "519ad4c869704400b1c71ec3a34d97b5",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/519ad4c869704400b1c71ec3a34d97b5/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/519ad4c869704400b1c71ec3a34d97b5/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/519ad4c869704400b1c71ec3a34d97b5/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_21_chunk_1",
+      "source_id": 21,
+      "stage": "ExtractNames",
+      "call_id": "5733d6eb2cf7478cbf645eb12ea9d371",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/5733d6eb2cf7478cbf645eb12ea9d371/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/5733d6eb2cf7478cbf645eb12ea9d371/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/5733d6eb2cf7478cbf645eb12ea9d371/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_22_chunk_0",
+      "source_id": 22,
+      "stage": "ExtractNames",
+      "call_id": "57da43ac2d3e430bbcfc00573aa3acef",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/57da43ac2d3e430bbcfc00573aa3acef/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/57da43ac2d3e430bbcfc00573aa3acef/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/57da43ac2d3e430bbcfc00573aa3acef/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_16_chunk_0",
+      "source_id": 16,
+      "stage": "ExtractNames",
+      "call_id": "59258648695040608bcfc16cc234a23c",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/59258648695040608bcfc16cc234a23c/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/59258648695040608bcfc16cc234a23c/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/59258648695040608bcfc16cc234a23c/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_16_chunk_0",
+      "source_id": 16,
+      "stage": "ExtractRelations",
+      "call_id": "59e919ea9e0348c4900c0e7cb40b50d6",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/59e919ea9e0348c4900c0e7cb40b50d6/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/59e919ea9e0348c4900c0e7cb40b50d6/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/59e919ea9e0348c4900c0e7cb40b50d6/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_11_chunk_2",
+      "source_id": 11,
+      "stage": "ExtractNames",
+      "call_id": "5a5075e5cdda4908869e56a59e8758eb",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/5a5075e5cdda4908869e56a59e8758eb/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/5a5075e5cdda4908869e56a59e8758eb/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/5a5075e5cdda4908869e56a59e8758eb/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_11_chunk_1",
+      "source_id": 11,
+      "stage": "ExtractRelations",
+      "call_id": "5caeaf16b69d4482b4c5cfb2fa20c81a",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/5caeaf16b69d4482b4c5cfb2fa20c81a/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/5caeaf16b69d4482b4c5cfb2fa20c81a/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/5caeaf16b69d4482b4c5cfb2fa20c81a/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_0_chunk_0",
+      "source_id": 0,
+      "stage": "ExtractNames",
+      "call_id": "5d00631728d942d894e319f67f5f236d",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/5d00631728d942d894e319f67f5f236d/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/5d00631728d942d894e319f67f5f236d/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/5d00631728d942d894e319f67f5f236d/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_8_chunk_0",
+      "source_id": 8,
+      "stage": "ExtractRelations",
+      "call_id": "5d0ed877d15c4d43a887f4b0701acd46",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/5d0ed877d15c4d43a887f4b0701acd46/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/5d0ed877d15c4d43a887f4b0701acd46/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/5d0ed877d15c4d43a887f4b0701acd46/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_6_chunk_0",
+      "source_id": 6,
+      "stage": "ExtractRelations",
+      "call_id": "61e0b522abd94ce7bfd3b26109ce6cc0",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/61e0b522abd94ce7bfd3b26109ce6cc0/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/61e0b522abd94ce7bfd3b26109ce6cc0/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/61e0b522abd94ce7bfd3b26109ce6cc0/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_10_chunk_1",
+      "source_id": 10,
+      "stage": "ExtractNames",
+      "call_id": "650cb2a7736249e2b4c05a170ac6cd20",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/650cb2a7736249e2b4c05a170ac6cd20/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/650cb2a7736249e2b4c05a170ac6cd20/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/650cb2a7736249e2b4c05a170ac6cd20/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_12_chunk_0",
+      "source_id": 12,
+      "stage": "ExtractRelations",
+      "call_id": "6d06c63c0c51467399a8d03a5b9ab761",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/6d06c63c0c51467399a8d03a5b9ab761/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/6d06c63c0c51467399a8d03a5b9ab761/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/6d06c63c0c51467399a8d03a5b9ab761/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_14_chunk_0",
+      "source_id": 14,
+      "stage": "ExtractRelations",
+      "call_id": "6e4e4b6a68a34d0f98f0d9257977b2e4",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/6e4e4b6a68a34d0f98f0d9257977b2e4/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/6e4e4b6a68a34d0f98f0d9257977b2e4/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/6e4e4b6a68a34d0f98f0d9257977b2e4/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_3_chunk_2",
+      "source_id": 3,
+      "stage": "ExtractRelations",
+      "call_id": "711bd04a05e7400cb059b3ba74d0b856",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/711bd04a05e7400cb059b3ba74d0b856/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/711bd04a05e7400cb059b3ba74d0b856/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/711bd04a05e7400cb059b3ba74d0b856/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_11_chunk_2",
+      "source_id": 11,
+      "stage": "ExtractRelations",
+      "call_id": "711fe1da32d4487cb04a641c677842ab",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/711fe1da32d4487cb04a641c677842ab/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/711fe1da32d4487cb04a641c677842ab/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/711fe1da32d4487cb04a641c677842ab/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_2_chunk_0",
+      "source_id": 2,
+      "stage": "ExtractNames",
+      "call_id": "751185336ad24f8fbb184bf7250bd33b",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/751185336ad24f8fbb184bf7250bd33b/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/751185336ad24f8fbb184bf7250bd33b/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/751185336ad24f8fbb184bf7250bd33b/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_9_chunk_0",
+      "source_id": 9,
+      "stage": "ExtractRelations",
+      "call_id": "76e31ba4529c4fdf8b9bd97f195b6e0a",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/76e31ba4529c4fdf8b9bd97f195b6e0a/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/76e31ba4529c4fdf8b9bd97f195b6e0a/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/76e31ba4529c4fdf8b9bd97f195b6e0a/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_17_chunk_1",
+      "source_id": 17,
+      "stage": "ExtractNames",
+      "call_id": "7aa8816d0c2a4f77b1aeee6fe3659264",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/7aa8816d0c2a4f77b1aeee6fe3659264/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/7aa8816d0c2a4f77b1aeee6fe3659264/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/7aa8816d0c2a4f77b1aeee6fe3659264/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_13_chunk_0",
+      "source_id": 13,
+      "stage": "ExtractRelations",
+      "call_id": "7f1d76812ea640f9a3b3ff935bd5e46f",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/7f1d76812ea640f9a3b3ff935bd5e46f/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/7f1d76812ea640f9a3b3ff935bd5e46f/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/7f1d76812ea640f9a3b3ff935bd5e46f/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_7_chunk_2",
+      "source_id": 7,
+      "stage": "ExtractRelations",
+      "call_id": "82ee2a6b217e4ec09cca5684e400146d",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/82ee2a6b217e4ec09cca5684e400146d/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/82ee2a6b217e4ec09cca5684e400146d/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/82ee2a6b217e4ec09cca5684e400146d/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_14_chunk_1",
+      "source_id": 14,
+      "stage": "ExtractRelations",
+      "call_id": "84e220cbd51242b5a1578c4bbbeae803",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/84e220cbd51242b5a1578c4bbbeae803/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/84e220cbd51242b5a1578c4bbbeae803/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/84e220cbd51242b5a1578c4bbbeae803/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_8_chunk_0",
+      "source_id": 8,
+      "stage": "ExtractNames",
+      "call_id": "8b244b07ea1646a98c0020cd531a2f38",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/8b244b07ea1646a98c0020cd531a2f38/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/8b244b07ea1646a98c0020cd531a2f38/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/8b244b07ea1646a98c0020cd531a2f38/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_19_chunk_0",
+      "source_id": 19,
+      "stage": "ExtractNames",
+      "call_id": "8b4e00e81d0943b3ae6c2e1a9ab6b1ce",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/8b4e00e81d0943b3ae6c2e1a9ab6b1ce/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/8b4e00e81d0943b3ae6c2e1a9ab6b1ce/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/8b4e00e81d0943b3ae6c2e1a9ab6b1ce/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_16_chunk_2",
+      "source_id": 16,
+      "stage": "ExtractNames",
+      "call_id": "8cc04b88e9ff419f81cc66b08a80ec78",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/8cc04b88e9ff419f81cc66b08a80ec78/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/8cc04b88e9ff419f81cc66b08a80ec78/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/8cc04b88e9ff419f81cc66b08a80ec78/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_18_chunk_0",
+      "source_id": 18,
+      "stage": "ExtractRelations",
+      "call_id": "90d878457a8d454fb4ccd64841cab4af",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/90d878457a8d454fb4ccd64841cab4af/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/90d878457a8d454fb4ccd64841cab4af/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/90d878457a8d454fb4ccd64841cab4af/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_7_chunk_0",
+      "source_id": 7,
+      "stage": "ExtractNames",
+      "call_id": "91a3801181144108ba988ad9bf21f7c2",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/91a3801181144108ba988ad9bf21f7c2/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/91a3801181144108ba988ad9bf21f7c2/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/91a3801181144108ba988ad9bf21f7c2/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_16_chunk_1",
+      "source_id": 16,
+      "stage": "ExtractRelations",
+      "call_id": "91f2b966fbee4414b8579c12a198cd37",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/91f2b966fbee4414b8579c12a198cd37/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/91f2b966fbee4414b8579c12a198cd37/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/91f2b966fbee4414b8579c12a198cd37/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_3_chunk_1",
+      "source_id": 3,
+      "stage": "ExtractRelations",
+      "call_id": "9597b5e9b8c343e3b428112101b2231b",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/9597b5e9b8c343e3b428112101b2231b/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/9597b5e9b8c343e3b428112101b2231b/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/9597b5e9b8c343e3b428112101b2231b/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_11_chunk_0",
+      "source_id": 11,
+      "stage": "ExtractRelations",
+      "call_id": "9bfcd35072844a80a7b21c42e0a7431a",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/9bfcd35072844a80a7b21c42e0a7431a/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/9bfcd35072844a80a7b21c42e0a7431a/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/9bfcd35072844a80a7b21c42e0a7431a/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_8_chunk_1",
+      "source_id": 8,
+      "stage": "ExtractRelations",
+      "call_id": "9d46481fc7ec420f9431750772c51d70",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/9d46481fc7ec420f9431750772c51d70/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/9d46481fc7ec420f9431750772c51d70/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/9d46481fc7ec420f9431750772c51d70/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_24_chunk_0",
+      "source_id": 24,
+      "stage": "ExtractRelations",
+      "call_id": "9f15e1b7b2dc4e5498b2e701d25d274c",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/9f15e1b7b2dc4e5498b2e701d25d274c/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/9f15e1b7b2dc4e5498b2e701d25d274c/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/9f15e1b7b2dc4e5498b2e701d25d274c/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_3_chunk_0",
+      "source_id": 3,
+      "stage": "ExtractNames",
+      "call_id": "a00460b92cf4476b85bc4812436aecb3",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/a00460b92cf4476b85bc4812436aecb3/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/a00460b92cf4476b85bc4812436aecb3/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/a00460b92cf4476b85bc4812436aecb3/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_4_chunk_1",
+      "source_id": 4,
+      "stage": "ExtractNames",
+      "call_id": "a396b9f5334845af87abfe05496639e3",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/a396b9f5334845af87abfe05496639e3/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/a396b9f5334845af87abfe05496639e3/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/a396b9f5334845af87abfe05496639e3/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_16_chunk_2",
+      "source_id": 16,
+      "stage": "ExtractRelations",
+      "call_id": "a4dd0771d2dc4e25a076c53df4fb915d",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/a4dd0771d2dc4e25a076c53df4fb915d/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/a4dd0771d2dc4e25a076c53df4fb915d/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/a4dd0771d2dc4e25a076c53df4fb915d/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_14_chunk_1",
+      "source_id": 14,
+      "stage": "ExtractNames",
+      "call_id": "a5021fd7da454838a94a27b878f374a9",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/a5021fd7da454838a94a27b878f374a9/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/a5021fd7da454838a94a27b878f374a9/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/a5021fd7da454838a94a27b878f374a9/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_12_chunk_1",
+      "source_id": 12,
+      "stage": "ExtractNames",
+      "call_id": "a7423caf865b4a779dc4480f0cc49355",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/a7423caf865b4a779dc4480f0cc49355/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/a7423caf865b4a779dc4480f0cc49355/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/a7423caf865b4a779dc4480f0cc49355/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_12_chunk_0",
+      "source_id": 12,
+      "stage": "ExtractNames",
+      "call_id": "a904e042422e4f3b95c7252f9ff73b60",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/a904e042422e4f3b95c7252f9ff73b60/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/a904e042422e4f3b95c7252f9ff73b60/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/a904e042422e4f3b95c7252f9ff73b60/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_24_chunk_2",
+      "source_id": 24,
+      "stage": "ExtractRelations",
+      "call_id": "ab76f2963d1141a292274721bdf259a7",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/ab76f2963d1141a292274721bdf259a7/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/ab76f2963d1141a292274721bdf259a7/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/ab76f2963d1141a292274721bdf259a7/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_10_chunk_0",
+      "source_id": 10,
+      "stage": "ExtractNames",
+      "call_id": "ac61b1f260ae48fe8971a3121344aa6f",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/ac61b1f260ae48fe8971a3121344aa6f/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/ac61b1f260ae48fe8971a3121344aa6f/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/ac61b1f260ae48fe8971a3121344aa6f/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_4_chunk_1",
+      "source_id": 4,
+      "stage": "ExtractRelations",
+      "call_id": "acfa024953a94f779219c3d4cfab72a5",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/acfa024953a94f779219c3d4cfab72a5/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/acfa024953a94f779219c3d4cfab72a5/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/acfa024953a94f779219c3d4cfab72a5/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_18_chunk_2",
+      "source_id": 18,
+      "stage": "ExtractNames",
+      "call_id": "ae0a1a74c34d41f5b7fe0bbddafe2264",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/ae0a1a74c34d41f5b7fe0bbddafe2264/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/ae0a1a74c34d41f5b7fe0bbddafe2264/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/ae0a1a74c34d41f5b7fe0bbddafe2264/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_24_chunk_2",
+      "source_id": 24,
+      "stage": "ExtractNames",
+      "call_id": "afd9dea4950744a8adcfedc2b9f316fe",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/afd9dea4950744a8adcfedc2b9f316fe/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/afd9dea4950744a8adcfedc2b9f316fe/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/afd9dea4950744a8adcfedc2b9f316fe/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_19_chunk_0",
+      "source_id": 19,
+      "stage": "ExtractRelations",
+      "call_id": "b21ee784d1d14bfeb9f05e249c4720c4",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/b21ee784d1d14bfeb9f05e249c4720c4/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/b21ee784d1d14bfeb9f05e249c4720c4/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/b21ee784d1d14bfeb9f05e249c4720c4/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_25_chunk_1",
+      "source_id": 25,
+      "stage": "ExtractNames",
+      "call_id": "c0f037556fd34f99bdbb578981230eb8",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/c0f037556fd34f99bdbb578981230eb8/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/c0f037556fd34f99bdbb578981230eb8/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/c0f037556fd34f99bdbb578981230eb8/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_23_chunk_0",
+      "source_id": 23,
+      "stage": "ExtractRelations",
+      "call_id": "c16a57b4d0454b9c86a3fe9ae9be5b32",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/c16a57b4d0454b9c86a3fe9ae9be5b32/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/c16a57b4d0454b9c86a3fe9ae9be5b32/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/c16a57b4d0454b9c86a3fe9ae9be5b32/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_9_chunk_1",
+      "source_id": 9,
+      "stage": "ExtractNames",
+      "call_id": "c180b6d4397c456fba7467e03a8a4314",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/c180b6d4397c456fba7467e03a8a4314/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/c180b6d4397c456fba7467e03a8a4314/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/c180b6d4397c456fba7467e03a8a4314/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_3_chunk_3",
+      "source_id": 3,
+      "stage": "ExtractRelations",
+      "call_id": "c1c989f4c8714fa798d67854ec0c7c36",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/c1c989f4c8714fa798d67854ec0c7c36/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/c1c989f4c8714fa798d67854ec0c7c36/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/c1c989f4c8714fa798d67854ec0c7c36/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_3_chunk_0",
+      "source_id": 3,
+      "stage": "ExtractRelations",
+      "call_id": "c287d12e14134a86b99f5f99c4e4425b",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/c287d12e14134a86b99f5f99c4e4425b/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/c287d12e14134a86b99f5f99c4e4425b/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/c287d12e14134a86b99f5f99c4e4425b/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_20_chunk_0",
+      "source_id": 20,
+      "stage": "ExtractRelations",
+      "call_id": "c799aaaeea1a4a5092d8e96772afd9e1",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/c799aaaeea1a4a5092d8e96772afd9e1/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/c799aaaeea1a4a5092d8e96772afd9e1/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/c799aaaeea1a4a5092d8e96772afd9e1/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_4_chunk_0",
+      "source_id": 4,
+      "stage": "ExtractRelations",
+      "call_id": "cb2f16f54ba64adcb7bec833ff7386de",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/cb2f16f54ba64adcb7bec833ff7386de/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/cb2f16f54ba64adcb7bec833ff7386de/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/cb2f16f54ba64adcb7bec833ff7386de/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_5_chunk_0",
+      "source_id": 5,
+      "stage": "ExtractNames",
+      "call_id": "d122047fa96e4a3b849f766d19cc2921",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/d122047fa96e4a3b849f766d19cc2921/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/d122047fa96e4a3b849f766d19cc2921/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/d122047fa96e4a3b849f766d19cc2921/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_21_chunk_1",
+      "source_id": 21,
+      "stage": "ExtractRelations",
+      "call_id": "d239b47bbd30446ea597ad18fcf8d5d8",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/d239b47bbd30446ea597ad18fcf8d5d8/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/d239b47bbd30446ea597ad18fcf8d5d8/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/d239b47bbd30446ea597ad18fcf8d5d8/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_13_chunk_0",
+      "source_id": 13,
+      "stage": "ExtractNames",
+      "call_id": "d57d6114629a4515bac306fe3d8dc970",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/d57d6114629a4515bac306fe3d8dc970/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/d57d6114629a4515bac306fe3d8dc970/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/d57d6114629a4515bac306fe3d8dc970/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_8_chunk_1",
+      "source_id": 8,
+      "stage": "ExtractNames",
+      "call_id": "d5f24018495b4eb68294f18e8cf72d04",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/d5f24018495b4eb68294f18e8cf72d04/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/d5f24018495b4eb68294f18e8cf72d04/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/d5f24018495b4eb68294f18e8cf72d04/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_7_chunk_2",
+      "source_id": 7,
+      "stage": "ExtractNames",
+      "call_id": "d612777675bb4ae08ea012de9eee1a0f",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/d612777675bb4ae08ea012de9eee1a0f/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/d612777675bb4ae08ea012de9eee1a0f/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/d612777675bb4ae08ea012de9eee1a0f/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_21_chunk_0",
+      "source_id": 21,
+      "stage": "ExtractRelations",
+      "call_id": "d624aa3e776647ebaece2c72c5d4d12d",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/d624aa3e776647ebaece2c72c5d4d12d/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/d624aa3e776647ebaece2c72c5d4d12d/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/d624aa3e776647ebaece2c72c5d4d12d/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_3_chunk_2",
+      "source_id": 3,
+      "stage": "ExtractNames",
+      "call_id": "d8943704ccbc4d78943191b74ee11c5c",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/d8943704ccbc4d78943191b74ee11c5c/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/d8943704ccbc4d78943191b74ee11c5c/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/d8943704ccbc4d78943191b74ee11c5c/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_9_chunk_1",
+      "source_id": 9,
+      "stage": "ExtractRelations",
+      "call_id": "d9d4e9c890cd4541a2fcdbf5547787c6",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/d9d4e9c890cd4541a2fcdbf5547787c6/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/d9d4e9c890cd4541a2fcdbf5547787c6/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/d9d4e9c890cd4541a2fcdbf5547787c6/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_22_chunk_0",
+      "source_id": 22,
+      "stage": "ExtractRelations",
+      "call_id": "d9dfa193332445798bee130ef4927057",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/d9dfa193332445798bee130ef4927057/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/d9dfa193332445798bee130ef4927057/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/d9dfa193332445798bee130ef4927057/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_0_chunk_1",
+      "source_id": 0,
+      "stage": "ExtractNames",
+      "call_id": "dcfc3a5c3bc74938be2db7633df10d58",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/dcfc3a5c3bc74938be2db7633df10d58/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/dcfc3a5c3bc74938be2db7633df10d58/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/dcfc3a5c3bc74938be2db7633df10d58/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_18_chunk_2",
+      "source_id": 18,
+      "stage": "ExtractRelations",
+      "call_id": "de81b614de1545ce828b1e9897b049f7",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/de81b614de1545ce828b1e9897b049f7/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/de81b614de1545ce828b1e9897b049f7/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/de81b614de1545ce828b1e9897b049f7/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_6_chunk_2",
+      "source_id": 6,
+      "stage": "ExtractRelations",
+      "call_id": "deacad8387b4483a81f0ecbf90906a3f",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/deacad8387b4483a81f0ecbf90906a3f/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/deacad8387b4483a81f0ecbf90906a3f/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/deacad8387b4483a81f0ecbf90906a3f/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_1_chunk_0",
+      "source_id": 1,
+      "stage": "ExtractNames",
+      "call_id": "e14b2821912e4c22b435eb6efa8f872d",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/e14b2821912e4c22b435eb6efa8f872d/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/e14b2821912e4c22b435eb6efa8f872d/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/e14b2821912e4c22b435eb6efa8f872d/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_18_chunk_1",
+      "source_id": 18,
+      "stage": "ExtractRelations",
+      "call_id": "e3daf8da49df4f77ad5f28adbfbdef37",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/e3daf8da49df4f77ad5f28adbfbdef37/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/e3daf8da49df4f77ad5f28adbfbdef37/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/e3daf8da49df4f77ad5f28adbfbdef37/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_3_chunk_3",
+      "source_id": 3,
+      "stage": "ExtractNames",
+      "call_id": "e4bfd001c3c540c79b53d3adc25b4e28",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/e4bfd001c3c540c79b53d3adc25b4e28/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/e4bfd001c3c540c79b53d3adc25b4e28/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/e4bfd001c3c540c79b53d3adc25b4e28/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_7_chunk_0",
+      "source_id": 7,
+      "stage": "ExtractRelations",
+      "call_id": "e6c9d7bf62f54c62abfa5aad2f971850",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/e6c9d7bf62f54c62abfa5aad2f971850/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/e6c9d7bf62f54c62abfa5aad2f971850/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/e6c9d7bf62f54c62abfa5aad2f971850/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_12_chunk_1",
+      "source_id": 12,
+      "stage": "ExtractRelations",
+      "call_id": "e98bfa65d48b4b55bdea9bd6cb2f0e55",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/e98bfa65d48b4b55bdea9bd6cb2f0e55/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/e98bfa65d48b4b55bdea9bd6cb2f0e55/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/e98bfa65d48b4b55bdea9bd6cb2f0e55/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_17_chunk_1",
+      "source_id": 17,
+      "stage": "ExtractRelations",
+      "call_id": "eae0a6643e1e4bc0a310be93b01c2dc1",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/eae0a6643e1e4bc0a310be93b01c2dc1/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/eae0a6643e1e4bc0a310be93b01c2dc1/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/eae0a6643e1e4bc0a310be93b01c2dc1/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_7_chunk_1",
+      "source_id": 7,
+      "stage": "ExtractNames",
+      "call_id": "eb44c6d8c2da45e0861e9b69c1640464",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/eb44c6d8c2da45e0861e9b69c1640464/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/eb44c6d8c2da45e0861e9b69c1640464/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/eb44c6d8c2da45e0861e9b69c1640464/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_14_chunk_0",
+      "source_id": 14,
+      "stage": "ExtractNames",
+      "call_id": "ebe621a9ba6243318b57cfd96f5b7576",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/ebe621a9ba6243318b57cfd96f5b7576/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/ebe621a9ba6243318b57cfd96f5b7576/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/ebe621a9ba6243318b57cfd96f5b7576/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_7_chunk_1",
+      "source_id": 7,
+      "stage": "ExtractRelations",
+      "call_id": "ede9ca34815140be97abf07b27eba0e1",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/ede9ca34815140be97abf07b27eba0e1/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/ede9ca34815140be97abf07b27eba0e1/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/ede9ca34815140be97abf07b27eba0e1/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_3_chunk_1",
+      "source_id": 3,
+      "stage": "ExtractNames",
+      "call_id": "f02540e9150b4a66b89a57a3d89f65d4",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/f02540e9150b4a66b89a57a3d89f65d4/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/f02540e9150b4a66b89a57a3d89f65d4/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/f02540e9150b4a66b89a57a3d89f65d4/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_5_chunk_0",
+      "source_id": 5,
+      "stage": "ExtractRelations",
+      "call_id": "f0f818be90b64839bac0e5553783ec5a",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/f0f818be90b64839bac0e5553783ec5a/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/f0f818be90b64839bac0e5553783ec5a/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/f0f818be90b64839bac0e5553783ec5a/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_2_chunk_0",
+      "source_id": 2,
+      "stage": "ExtractRelations",
+      "call_id": "f4885b2d788a42b3993ccc91856781f3",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/f4885b2d788a42b3993ccc91856781f3/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/f4885b2d788a42b3993ccc91856781f3/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/f4885b2d788a42b3993ccc91856781f3/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_18_chunk_1",
+      "source_id": 18,
+      "stage": "ExtractNames",
+      "call_id": "f5c3ad4ad99e4496a5437c67604599a3",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/f5c3ad4ad99e4496a5437c67604599a3/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/f5c3ad4ad99e4496a5437c67604599a3/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/f5c3ad4ad99e4496a5437c67604599a3/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_1_chunk_0",
+      "source_id": 1,
+      "stage": "ExtractRelations",
+      "call_id": "f79b42c8d941491cbdf3161d2cc156ab",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/f79b42c8d941491cbdf3161d2cc156ab/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/f79b42c8d941491cbdf3161d2cc156ab/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/f79b42c8d941491cbdf3161d2cc156ab/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_6_chunk_2",
+      "source_id": 6,
+      "stage": "ExtractNames",
+      "call_id": "f98f285327f14f498275348387baad7c",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/f98f285327f14f498275348387baad7c/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/f98f285327f14f498275348387baad7c/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/f98f285327f14f498275348387baad7c/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_24_chunk_0",
+      "source_id": 24,
+      "stage": "ExtractNames",
+      "call_id": "fae64822da2944bb826517eaa62ee4de",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/fae64822da2944bb826517eaa62ee4de/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/fae64822da2944bb826517eaa62ee4de/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/fae64822da2944bb826517eaa62ee4de/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_21_chunk_0",
+      "source_id": 21,
+      "stage": "ExtractNames",
+      "call_id": "fd1f5288b6a64b189cf015427b851e6f",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/fd1f5288b6a64b189cf015427b851e6f/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/fd1f5288b6a64b189cf015427b851e6f/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/fd1f5288b6a64b189cf015427b851e6f/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_4_chunk_0",
+      "source_id": 4,
+      "stage": "ExtractNames",
+      "call_id": "fdac0136acf244ba855d3e0ff5d55e23",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/fdac0136acf244ba855d3e0ff5d55e23/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/fdac0136acf244ba855d3e0ff5d55e23/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/fdac0136acf244ba855d3e0ff5d55e23/1/parsed.json"
+    },
+    {
+      "chunk_id": "chapter_25_chunk_1",
+      "source_id": 25,
+      "stage": "ExtractRelations",
+      "call_id": "fe3fae3c0b424a14aefeee9d135caa79",
+      "attempt": 1,
+      "request": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/fe3fae3c0b424a14aefeee9d135caa79/1/request.json",
+      "response": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/fe3fae3c0b424a14aefeee9d135caa79/1/response.json",
+      "parsed": "test_data/prompt_revision_20261102/full_current_control/llm_traces/extraction/fe3fae3c0b424a14aefeee9d135caa79/1/parsed.json"
+    }
+  ]
+}
