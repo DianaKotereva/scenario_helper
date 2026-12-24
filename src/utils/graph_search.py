@@ -32,6 +32,7 @@ class BookNode:
     profile_summary: str = ""
     profile_version: int = 0
     profile_source_ids: List[int] = field(default_factory=list)
+    mention_source_ids: List[int] = field(default_factory=list)
 
 
 @dataclass
@@ -65,6 +66,7 @@ class AllBooksEdges:
 class BookGraph:
     nodes: AllBookNodes
     relationships: AllBooksEdges
+    processed_source_ids: List[int] = field(default_factory=list)
 
 
 # Кастомный Unpickler

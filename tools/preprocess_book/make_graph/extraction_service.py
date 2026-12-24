@@ -35,6 +35,10 @@ from tools.preprocess_book.prompts.extract_names import (
     ExtractionPayload,
 )
 
+from tools.preprocess_book.services.extraction_coverage import (
+    ExtractionCoverage, check_records, current_coverage,
+)
+from tools.preprocess_book.services.strict_json import strict_object
 from tools.preprocess_book.services.extraction_trace import (
     ExtractionTraceError, ainvoke_recorded, extraction_context, save_record,
 )
@@ -167,6 +171,19 @@ class ExtractionService:
 
         return out
 
+    @staticmethod
+    def _mention_sources(node: dict[str, Any], inputs: set[int] | None = None) -> list[int]:
+        supplied = {
+            v for v in [node.get("source_id"), node.get("chapter_id"),
+                        *(node.get("mention_source_ids") or [])]
+            if type(v) is int
+        }
+        if inputs is None:
+            return sorted(supplied)
+        if supplied - inputs:
+            raise ValueError("Mention binding outside extraction input")
+        return sorted(supplied or (inputs if len(inputs) == 1 else set()))
+
     def _coerce_payload_schema(self, payload: Dict[str, Any], source_id: Any) -> Dict[str, Any]:
         fallback_source_id = self._first_source_id(source_id) or 0
 
@@ -182,6 +199,7 @@ class ExtractionService:
             nodes.append(
                 {
                     "extraction_ids": list(node.get("extraction_ids") or []),
+                    "mention_source_ids": self._mention_sources(node),
                     "main_name": str(node.get("main_name", "")).strip(),
                     "alt_names": node.get("alt_names") if isinstance(node.get("alt_names"), list) else [],
                     "actions": self._coerce_evidence_items(node.get("actions"), fallback_source_id),
@@ -548,17 +566,52 @@ class ExtractionService:
         })
 
     @staticmethod
-    def _split_text_for_small_chunk_extraction(text: str) -> List[str]:
-        raw_text = str(text or "").strip()
-        if not raw_text:
+    def _small_chunk_spans(text: str) -> List[tuple[int, int]]:
+        size = int(EXTRACTION_SMALL_CHUNK_SIZE)
+        overlap = int(EXTRACTION_SMALL_CHUNK_OVERLAP)
+        if size <= 0 or overlap < 0 or overlap >= size:
+            raise ValueError("Chunk limits require 0 <= overlap < size")
+        if not text.strip():
             return []
         splitter = RecursiveCharacterTextSplitter(
-            separators=["\n\n", "\n", ". ", " "],
-            chunk_size=max(256, int(EXTRACTION_SMALL_CHUNK_SIZE or 4000)),
-            chunk_overlap=max(0, int(EXTRACTION_SMALL_CHUNK_OVERLAP or 250)),
+            separators=["\n\n", "\n", ". ", " ", ""],
+            chunk_size=size,
+            chunk_overlap=overlap,
+            strip_whitespace=False,
         )
-        chunks = [c.strip() for c in splitter.split_text(raw_text) if str(c).strip()]
-        return chunks or [raw_text]
+        spans = []
+        end = 0
+        for part in splitter.split_text(text):
+            start = text.find(part, max(0, end - overlap))
+            if start < 0 or start > end or start + len(part) <= end:
+                # A periodic passage can admit several placements. If the
+                # splitter cannot prove a covering span, use direct offsets.
+                return ExtractionService._fixed_spans(text, size, overlap)
+            end = start + len(part)
+            if part.strip():
+                trimmed_end = start + len(part.rstrip())
+                if not spans or trimmed_end > spans[-1][1]:
+                    spans.append((start + len(part) - len(part.lstrip()), trimmed_end))
+        if end != len(text):
+            return ExtractionService._fixed_spans(text, size, overlap)
+        return spans
+
+    @staticmethod
+    def _fixed_spans(text: str, size: int, overlap: int) -> List[tuple[int, int]]:
+        spans = []
+        start = 0
+        while start < len(text):
+            end = min(start + size, len(text))
+            if text[start:end].strip():
+                spans.append((start, end))
+            if end == len(text):
+                break
+            start = end - overlap
+        return spans
+
+    @staticmethod
+    def _split_text_for_small_chunk_extraction(text: str) -> List[str]:
+        return [text[a:b] for a, b in ExtractionService._small_chunk_spans(text)]
 
     def _build_small_chunk_blocks(
         self, chapter_blocks: Sequence[Dict[str, Any]]
@@ -570,12 +623,8 @@ class ExtractionService:
             text = block.get("text")
             if not isinstance(sid, int) or not isinstance(cid, int) or not isinstance(text, str):
                 continue
-            chunks = self._split_text_for_small_chunk_extraction(text)
-            previous_end = 0
-            for chunk_idx, chunk_text in enumerate(chunks):
-                start = text.find(chunk_text, max(0, previous_end - EXTRACTION_SMALL_CHUNK_OVERLAP))
-                end = start + len(chunk_text) if start >= 0 else None
-                previous_end = end or previous_end
+            for chunk_idx, (start, end) in enumerate(self._small_chunk_spans(text)):
+                chunk_text = text[start:end]
                 out.append(
                     [
                         {
@@ -584,7 +633,7 @@ class ExtractionService:
                             "text": chunk_text,
                             "chunk_idx": chunk_idx,
                             "chunk_id": f"chapter_{sid}_chunk_{chunk_idx}",
-                            "char_start": start if start >= 0 else None,
+                            "char_start": start,
                             "char_end": end,
                         }
                     ]
@@ -713,11 +762,8 @@ class ExtractionService:
         self, payload: Dict[str, Any], source_id: Any
     ) -> Dict[str, Any]:
         """
-        Enforce invariant:
-        - every relation endpoint has a node;
-        - every node participates in at least one relation endpoint.
+        Preserve isolated mentions and materialize missing relation endpoints.
         """
-        fallback_source_id = self._first_source_id(source_id) or 0
         nodes = payload.get("nodes") if isinstance(payload.get("nodes"), list) else []
         relations = (
             payload.get("relations") if isinstance(payload.get("relations"), list) else []
@@ -751,36 +797,24 @@ class ExtractionService:
                         "classification": self._classification_from_endpoint_type(
                             rel.get(type_key)
                         ),
-                        "evidence": rel.get("descriptions") or [],
+                        "evidence": [],
                     }
+                endpoint_meta[n]["evidence"].extend(rel.get("descriptions") or [])
 
         missing_endpoint_nodes = [n for n in endpoint_norms if n not in node_by_norm]
         for norm_name in missing_endpoint_nodes:
             meta = endpoint_meta.get(norm_name, {})
             main_name = str(meta.get("main_name") or norm_name).strip() or norm_name
-            evidence = meta.get("evidence")
-            actions = []
-            if isinstance(evidence, list) and evidence:
-                first = evidence[0]
-                if isinstance(first, dict):
-                    actions = [
-                        {
-                            "source_id": int(first.get("source_id", fallback_source_id)),
-                            "chapter_id": int(
-                                first.get("chapter_id", first.get("source_id", fallback_source_id))
-                            ),
-                            "description": str(first.get("description", "Упомянут в отношениях")).strip()
-                            or "Упомянут в отношениях",
-                        }
-                    ]
-            nodes.append(
-                {
-                    "main_name": main_name,
-                    "alt_names": [],
-                    "actions": actions,
-                    "classification": meta.get("classification", "термин"),
-                }
-            )
+            nodes.append({
+                "main_name": main_name,
+                "alt_names": [],
+                "actions": [],
+                "mention_source_ids": sorted({
+                    row["source_id"] for row in meta.get("evidence", [])
+                    if isinstance(row, dict) and type(row.get("source_id")) is int
+                }),
+                "classification": meta.get("classification", "термин"),
+            })
             node_by_norm[norm_name] = nodes[-1]
 
         if missing_endpoint_nodes:
@@ -803,6 +837,8 @@ class ExtractionService:
         for kind in ("nodes", "relations"):
             for original, validated in zip(payload.get(kind, []), result[kind]):
                 validated["extraction_ids"] = list(original.get("extraction_ids") or [])
+                if kind == "nodes":
+                    validated["mention_source_ids"] = list(original.get("mention_source_ids") or [])
         return result
 
     @staticmethod
@@ -810,6 +846,7 @@ class ExtractionService:
         try:
             result = ExtractedNode.model_validate(node).model_dump(mode="json")
             result["extraction_ids"] = list(node.get("extraction_ids") or [])
+            result["mention_source_ids"] = list(node.get("mention_source_ids") or [])
             return result
         except Exception:
             return None
@@ -927,9 +964,12 @@ class ExtractionService:
                     len(salvaged.get("nodes", [])),
                     len(salvaged.get("relations", [])),
                 )
+                if (len(salvaged["nodes"]) != len(coerced["nodes"])
+                        or len(salvaged["relations"]) != len(coerced["relations"])):
+                    raise ValueError("Extraction validation dropped records") from ex
                 normalized = salvaged
             else:
-                return self._empty_payload()
+                raise
 
         missing_sources = self._find_missing_source_ids_in_payload(
             payload=normalized,
@@ -974,12 +1014,7 @@ class ExtractionService:
         except ExtractionTraceError:
             raise
         except Exception as patch_ex:
-            logger.warning(
-                "Targeted add-missing pass failed for batch=%s source_ids=%s: %s",
-                batch_idx,
-                source_ids,
-                patch_ex,
-            )
+            raise RuntimeError(f"Missing-entity pass failed for {source_ids}") from patch_ex
 
         missing_after_patch = self._find_missing_required_entities(
             payload=normalized,
@@ -1011,6 +1046,7 @@ class ExtractionService:
         for node in nodes:
             if not isinstance(node, dict):
                 continue
+            present.update(node.get("mention_source_ids") or [])
             actions = node.get("actions") if isinstance(node.get("actions"), list) else []
             for action in actions:
                 if not isinstance(action, dict):
@@ -1048,15 +1084,27 @@ class ExtractionService:
     async def _invoke_raw_llm_with(
         self, extractor: Any, llm_input: Dict[str, Any],
         semaphore: Optional[asyncio.Semaphore] = None,
+        *, kind: str = "nodes",
     ) -> Any:
         prompt = extractor.prompt_template.invoke(llm_input)
         budget = semaphore or getattr(self, "_semaphore", None)
 
         def process(raw: Any) -> Dict[str, Any]:
+            # The general LLM parser can repair truncated JSON. Verify the raw
+            # object first, while extraction_trace can still report parse_error.
+            content = getattr(raw, "content", raw)
+            if isinstance(content, list):
+                content = "".join(
+                    item if isinstance(item, str) else item.get("text", "")
+                    for item in content if isinstance(item, (dict, str))
+                )
+            original = strict_object(content) if isinstance(content, str) else None
             processed = extractor._process_output(raw)
-            payload = self._as_dict_with(extractor, processed)
+            payload = original if original is not None else self._as_dict_with(extractor, processed)
             if payload is None:
                 raise ValueError("Extraction response is not a JSON object")
+            sources = extraction_context.get().get("source_ids")
+            check_records(kind, payload.get(kind), set(sources) if sources else None)
             return payload
 
         async def call() -> Any:
@@ -1084,8 +1132,13 @@ class ExtractionService:
             block.setdefault("chunk_id", hashlib.sha256(
                 (str(block.get("source_id")) + ":" + str(block.get("text", ""))).encode("utf-8")
             ).hexdigest())
-        context = {"extraction_id": extraction_id, "source_ids": list(source_ids),
-                   "chapter_blocks": blocks}
+        coverage = current_coverage.get()
+        chunk_ids = [block["chunk_id"] for block in blocks]
+        context = {
+            "run_id": coverage.run_id if coverage else extraction_id,
+            "extraction_id": extraction_id, "source_ids": list(source_ids),
+            "chapter_blocks": blocks,
+        }
         token = extraction_context.set(context)
         try:
             self._save_stage("input", blocks)
@@ -1096,9 +1149,19 @@ class ExtractionService:
                 for index, item in enumerate(payload.get(kind) or []):
                     if isinstance(item, dict):
                         item["extraction_ids"] = [f"{extraction_id}:{kind}:{index}"]
+                        if kind == "nodes":
+                            item["mention_source_ids"] = self._mention_sources(
+                                item, {b["source_id"] for b in blocks}
+                            )
             self._save_stage("chunk_parsed", payload)
+            if coverage:
+                coverage.completed_chunk_ids.extend(chunk_ids)
+                if not payload.get("nodes") and not payload.get("relations"):
+                    coverage.empty_chunk_ids.extend(chunk_ids)
             return payload
         except Exception as exc:
+            if coverage:
+                coverage.failed_chunk_ids.update(dict.fromkeys(chunk_ids, str(exc)))
             self._save_stage("chunk_error", {"type": type(exc).__name__, "error": str(exc)})
             raise
         finally:
@@ -1142,8 +1205,8 @@ class ExtractionService:
             raise ValueError("nodes extraction returned non-json payload")
 
         known_nodes = nodes_payload.get("nodes")
-        if not isinstance(known_nodes, list):
-            known_nodes = []
+        if not isinstance(known_nodes, list) or not all(isinstance(n, dict) for n in known_nodes):
+            raise ValueError("Invalid nodes extraction result")
 
         rel_input = self.extractor_relations.make_user_prompt(
             text="",
@@ -1151,29 +1214,13 @@ class ExtractionService:
             source_id=source_tuple,
             chapter_blocks=chapter_blocks,
         )
-        try:
-            relations_raw = await self._invoke_raw_llm_with(
-                self.extractor_relations,
-                rel_input,
-                semaphore=semaphore,
-            )
-            relations_payload = (
-                self._as_dict_with(self.extractor_relations, relations_raw) or {}
-            )
-            relations = (
-                relations_payload.get("relations")
-                if isinstance(relations_payload.get("relations"), list)
-                else []
-            )
-        except ExtractionTraceError:
-            raise
-        except Exception as ex:  # noqa: BLE001
-            logger.warning(
-                "Relations extraction failed for source_ids=%s; using empty relations: %s",
-                source_tuple,
-                ex,
-            )
-            relations = []
+        relations_raw = await self._invoke_raw_llm_with(
+            self.extractor_relations, rel_input, semaphore=semaphore, kind="relations",
+        )
+        relations_payload = self._as_dict_with(self.extractor_relations, relations_raw) or {}
+        relations = relations_payload.get("relations")
+        if not isinstance(relations, list) or not all(isinstance(r, dict) for r in relations):
+            raise ValueError("Invalid relations extraction result")
 
         return {
             "nodes": nodes_payload.get("nodes", []),
@@ -1186,6 +1233,7 @@ class ExtractionService:
         source_ids: Sequence[int],
         chapter_blocks: Sequence[Dict[str, Any]],
         semaphore: Optional[asyncio.Semaphore] = None,
+        chunk_groups: Optional[List[List[Dict[str, Any]]]] = None,
     ) -> Dict[str, Any]:
         """
         Chunk-level extraction for one chapter-batch:
@@ -1193,13 +1241,14 @@ class ExtractionService:
         2) append-merge all chunk payloads,
         3) return merged payload (clean merge is applied later in normalization).
         """
-        chunk_groups = self._build_small_chunk_blocks(chapter_blocks)
+        if chunk_groups is None:
+            chunk_groups = self._build_small_chunk_blocks(chapter_blocks)
         if not chunk_groups:
             return {"nodes": [], "relations": [], "summarization": ""}
 
         async def _run_chunk(chunk_blocks: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
             return await self._invoke_extraction_for_batch(
-                source_ids=source_ids,
+                source_ids=[block["source_id"] for block in chunk_blocks],
                 chapter_blocks=chunk_blocks,
                 required_entities=[],
                 semaphore=semaphore,
@@ -1224,12 +1273,8 @@ class ExtractionService:
             merged = self._append_extraction_payloads(merged, result)
 
         if failed_chunks:
-            logger.warning(
-                "Small-chunk extraction had failed chunks: source_ids=%s failed=%s total=%s",
-                tuple(source_ids),
-                failed_chunks,
-                len(chunk_groups),
-            )
+            self._save_stage("partial_append", merged, source_ids=source_ids)
+            raise RuntimeError(f"Incomplete extraction: {failed_chunks}/{len(chunk_groups)} failed")
         logger.info(
             "Small-chunk extraction merged: source_ids=%s chunks=%s nodes=%s relations=%s",
             tuple(source_ids),
@@ -1291,7 +1336,9 @@ class ExtractionService:
                 )
 
             patch_id = uuid4().hex
+            coverage = current_coverage.get()
             token = extraction_context.set({"extraction_id": patch_id,
+                "run_id": coverage.run_id if coverage else patch_id,
                 "source_ids": list(source_tuple), "chapter_blocks": list(chapter_blocks),
                 "stage": "missing_entities", "requested_mentions": list(chunk_mentions)})
             try:
@@ -1299,12 +1346,15 @@ class ExtractionService:
             finally:
                 extraction_context.reset(token)
             nodes_payload = self._as_dict_with(patch_extractor, nodes_raw)
-            if nodes_payload is None:
-                raise ValueError("missing-entities retry returned non-json payload")
+            if nodes_payload is None or not isinstance(nodes_payload.get("nodes"), list):
+                raise ValueError("missing-entities retry returned invalid payload")
 
             for index, item in enumerate(nodes_payload.get("nodes") or []):
                 if isinstance(item, dict):
                     item["extraction_ids"] = [f"{patch_id}:nodes:{index}"]
+                    item["mention_source_ids"] = self._mention_sources(
+                        item, {b["source_id"] for b in chapter_blocks}
+                    )
             self._save_stage("missing_patch_parsed", nodes_payload, extraction_id=patch_id)
             # Hard filter: keep only nodes from this chunk.
             allowed_keys = {
@@ -1342,8 +1392,7 @@ class ExtractionService:
             if isinstance(result, ExtractionTraceError):
                 raise result
             if isinstance(result, Exception):
-                logger.warning("Missing-node extraction failed: %s", result)
-                continue
+                raise result
             nodes.extend(result)
         payload = {"nodes": nodes, "relations": [], "summarization": ""}
         self._save_stage("missing_patch", payload)
@@ -1363,6 +1412,7 @@ class ExtractionService:
                     return await self._invoke_extraction_for_batch_chunked(
                         source_ids=group["source_ids"],
                         chapter_blocks=group["chapter_blocks"],
+                        chunk_groups=group["chunk_groups"],
                         semaphore=semaphore,
                     )
                 return await self._invoke_extraction_for_batch(
@@ -1452,15 +1502,32 @@ class ExtractionService:
         texts: List[Document],
         concurrency: int = 5,
     ) -> List[str]:
+        coverage = ExtractionCoverage(self.results_dir)
+        token = current_coverage.set(coverage)
+        try:
+            coverage.save("running")
+            result = await self._extract_batches(texts, concurrency, coverage)
+            coverage.finish()
+            return result
+        except Exception as exc:
+            if not coverage.errors:
+                coverage.errors.append(str(exc))
+                coverage.save("partial" if coverage.completed_chunk_ids else "failed")
+            raise
+        finally:
+            current_coverage.reset(token)
+
+    async def _extract_batches(
+        self, texts: List[Document], concurrency: int, coverage: ExtractionCoverage,
+    ) -> List[str]:
         groups_meta: List[Dict[str, Any]] = []
         all_summarizations: List[str] = ["" for _ in texts]
 
         valid_entries: List[Dict[str, Any]] = []
         for idx, text in enumerate(texts):
             source_id = text.metadata.get("source_id")
-            if not isinstance(source_id, int):
-                logger.warning("Text at idx=%s has invalid source_id and is skipped", idx)
-                continue
+            if type(source_id) is not int:
+                raise ValueError(f"Invalid source_id at input {idx}")
             valid_entries.append(
                 {
                     "index": idx,
@@ -1487,10 +1554,22 @@ class ExtractionService:
                 }
                 for entry in batch_entries
             ]
+            tag = f"batch_{len(groups_meta):03d}_{source_tuple[0]}_{source_tuple[-1]}"
+            coverage.packages[f"{tag}.json"] = {"source_ids": list(source_tuple)}
+            for block in chapter_blocks:
+                block["chunk_id"] = f"chapter_{block['source_id']}_full"
+            chunk_groups = (
+                self._build_small_chunk_blocks(chapter_blocks)
+                if EXTRACTION_USE_SMALL_CHUNKS else [chapter_blocks]
+            )
+            coverage.expected_chunk_ids.extend(
+                block["chunk_id"] for group in chunk_groups for block in group
+            )
             required_entities = self._build_required_entities(chapter_blocks)
             groups_meta.append(
                 {
                     "source_ids": source_tuple,
+                    "chunk_groups": chunk_groups,
                     "indices": [entry["index"] for entry in batch_entries],
                     "chapter_blocks": chapter_blocks,
                     "required_entities": required_entities,
@@ -1504,6 +1583,7 @@ class ExtractionService:
             concurrency,
             "small_chunks" if EXTRACTION_USE_SMALL_CHUNKS else "regular",
         )
+        coverage.save("running")
         results = await self._invoke_raw_batch(groups_meta, concurrency=concurrency)
 
         batch_append_dir = self.results_dir / "_batch_append_payloads"
@@ -1522,6 +1602,8 @@ class ExtractionService:
                     group_idx,
                     source_tuple,
                 )
+                if isinstance(raw_result, Exception):
+                    raise raw_result
                 raw_payload = self._as_dict(raw_result)
                 append_payload: Dict[str, Any]
                 if isinstance(raw_payload, dict):
@@ -1550,6 +1632,9 @@ class ExtractionService:
                     encoding="utf-8",
                 )
 
+                coverage.packages[batch_dump_path.name]["sha256"] = hashlib.sha256(
+                    batch_dump_path.read_bytes()
+                ).hexdigest()
                 required_entities = meta.get("required_entities") or []
                 missing_before = self._find_missing_required_entities(
                     payload=append_payload,
@@ -1605,6 +1690,7 @@ class ExtractionService:
             except ExtractionTraceError:
                 raise
             except Exception as ex:
+                coverage.errors.append(f"{batch_tag}: {type(ex).__name__}: {ex}")
                 logger.error(
                     "Error while handling extraction batch idx=%s source_ids=%s: %s",
                     group_idx,

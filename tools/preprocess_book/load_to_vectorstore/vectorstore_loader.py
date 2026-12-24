@@ -149,6 +149,7 @@ class VectorStoreLoader:
                 full_reload=force_reload,
                 faiss_path=faiss_path,
                 changed_source_ids=changed_source_ids,
+                expected_document_count=len(documents),
             )
             
             logger.info("Документы успешно загружены в векторное хранилище")

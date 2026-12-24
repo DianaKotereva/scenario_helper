@@ -71,52 +71,35 @@ class LLMJudge:
 
     @staticmethod
     def _normalize_payload(payload: Any) -> Dict[str, Any]:
-        if isinstance(payload, bool):
+        data = dict(payload) if isinstance(payload, dict) else {}
+        verdict = data.get("is_same_entity")
+        flags = data.get("hard_conflict_flags", [])
+        blocker = data.get("merge_blocked_by")
+        if (type(verdict) is not bool or not isinstance(flags, list)
+                or any(not isinstance(flag, str) for flag in flags)
+                or (blocker is not None and not isinstance(blocker, str))):
             return {
-                "is_same_entity": payload,
-                "confidence": "unknown",
-                "key_evidence": [],
-                "conflicting_attributes": [],
-                "hard_conflict_flags": [],
-                "kinship_anchors": {
-                    "child_of": [],
-                    "parent_of": [],
-                    "grandchild_of": [],
-                },
-                "merge_blocked_by": None,
+                **LLMJudge._fail_closed_payload("Invalid decision or blocking fields"),
+                "decision_status": "invalid",
+                "invalid_payload": payload,
             }
-        if isinstance(payload, dict):
-            normalized = dict(payload)
-            normalized["is_same_entity"] = bool(normalized.get("is_same_entity", False))
-            normalized["confidence"] = str(normalized.get("confidence", "unknown"))
-            normalized["key_evidence"] = list(normalized.get("key_evidence", []) or [])
-            normalized["conflicting_attributes"] = list(
-                normalized.get("conflicting_attributes", []) or []
-            )
-            normalized["hard_conflict_flags"] = list(
-                normalized.get("hard_conflict_flags", []) or []
-            )
-            kinship = normalized.get("kinship_anchors") or {}
-            normalized["kinship_anchors"] = {
-                "child_of": list((kinship.get("child_of") or [])),
-                "parent_of": list((kinship.get("parent_of") or [])),
-                "grandchild_of": list((kinship.get("grandchild_of") or [])),
-            }
-            normalized["merge_blocked_by"] = normalized.get("merge_blocked_by")
-            return normalized
-        return {
-            "is_same_entity": False,
-            "confidence": "low",
-            "key_evidence": ["Unexpected verifier output"],
-            "conflicting_attributes": [],
-            "hard_conflict_flags": [],
-            "kinship_anchors": {
-                "child_of": [],
-                "parent_of": [],
-                "grandchild_of": [],
-            },
-            "merge_blocked_by": "unexpected_verifier_output",
-        }
+        if blocker == "judge_output_parse_error":
+            status = "invalid"
+        elif blocker == "judge_disabled":
+            status = "disabled"
+        elif flags or (blocker and blocker.strip()):
+            status = "blocked"
+        else:
+            status = "accepted" if verdict else "different"
+        if verdict and status != "accepted":
+            data["blocked_positive"] = True
+        data.update(
+            is_same_entity=status == "accepted",
+            decision_status=status,
+            hard_conflict_flags=flags,
+            merge_blocked_by=blocker,
+        )
+        return data
 
     @staticmethod
     def _fail_closed_payload(reason: str, err: Exception | None = None) -> Dict[str, Any]:
@@ -162,12 +145,14 @@ class LLMJudge:
                     "grandchild_of": [],
                 },
                 "merge_blocked_by": "judge_disabled",
+                "attempts": 0,
             }
 
         max_attempts = 4
         for attempt in range(1, max_attempts + 1):
             try:
-                return self._invoke_once(cluster, new_node, source_id)
+                verdict = self._invoke_once(cluster, new_node, source_id)
+                return dict(verdict, attempts=attempt)
             except Exception as err:  # noqa: BLE001
                 if attempt < max_attempts and self._is_transient_error(err):
                     delay = min(6, 1.5 * attempt)
@@ -184,10 +169,11 @@ class LLMJudge:
                     "LLM judge verify failed after retries (sync). Using fail-closed decision. error=%s",
                     err,
                 )
-                return self._fail_closed_payload(
+                verdict = self._fail_closed_payload(
                     "LLM judge failed after retries (sync)",
                     err,
                 )
+                return dict(verdict, attempts=attempt)
 
         return self._fail_closed_payload("LLM judge failed after retries (sync)")
 
@@ -210,12 +196,14 @@ class LLMJudge:
                     "grandchild_of": [],
                 },
                 "merge_blocked_by": "judge_disabled",
+                "attempts": 0,
             }
 
         max_attempts = 4
         for attempt in range(1, max_attempts + 1):
             try:
-                return await asyncio.to_thread(self._invoke_once, cluster, new_node, source_id)
+                verdict = await asyncio.to_thread(self._invoke_once, cluster, new_node, source_id)
+                return dict(verdict, attempts=attempt)
             except Exception as err:  # noqa: BLE001
                 if attempt < max_attempts and self._is_transient_error(err):
                     delay = min(6, 1.5 * attempt)
@@ -232,9 +220,10 @@ class LLMJudge:
                     "LLM judge verify failed after retries (async). Using fail-closed decision. error=%s",
                     err,
                 )
-                return self._fail_closed_payload(
+                verdict = self._fail_closed_payload(
                     "LLM judge failed after retries (async)",
                     err,
                 )
+                return dict(verdict, attempts=attempt)
 
         return self._fail_closed_payload("LLM judge failed after retries (async)")

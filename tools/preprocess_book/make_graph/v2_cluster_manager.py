@@ -83,7 +83,7 @@ class ClusterManager:
         cluster = self.clusters.get(root)
         if not cluster or not cluster.is_active:
             return set()
-        out: Set[int] = set()
+        out: Set[int] = set(cluster.mention_source_ids)
         for _action, sid in cluster.actions:
             if isinstance(sid, tuple):
                 out.update(int(v) for v in sid if isinstance(v, int))
@@ -91,7 +91,9 @@ class ClusterManager:
 
     def create_cluster(self, event: NodeEvent) -> str:
         cluster_id = self._next_cluster_id()
-        action_items = event.action_entries or [(event.actions, event.source_id)]
+        action_items = event.action_entries or (
+            [(event.actions, event.source_id)] if event.actions.strip() else []
+        )
         cluster = EntityCluster(
             cluster_id=cluster_id,
             canonical_name=event.main_name,
@@ -99,6 +101,7 @@ class ClusterManager:
             alt_names=list(dict.fromkeys(event.alt_names)),
             kinship_aliases=list(dict.fromkeys(event.kinship_aliases)),
             actions=list(action_items),
+            mention_source_ids=list(event.mention_source_ids),
             event_ids=[f"{event.chapter_id}:{event.event_idx}"],
             first_seen_chapter=event.chapter_id,
             last_seen_chapter=event.chapter_id,
@@ -171,8 +174,15 @@ class ClusterManager:
     def attach_event(self, cluster_id: str, event: NodeEvent) -> None:
         root_id = self.resolve_cluster_id(cluster_id)
         cluster = self.clusters[root_id]
-        cluster.last_seen_chapter = max(cluster.last_seen_chapter, event.chapter_id)
-        action_items = event.action_entries or [(event.actions, event.source_id)]
+        cluster.mention_source_ids = sorted(set(cluster.mention_source_ids + event.mention_source_ids))
+        if event.chapter_id is not None:
+            if cluster.first_seen_chapter is None:
+                cluster.first_seen_chapter = event.chapter_id
+            previous = cluster.last_seen_chapter
+            cluster.last_seen_chapter = max(previous, event.chapter_id) if previous is not None else event.chapter_id
+        action_items = event.action_entries or (
+            [(event.actions, event.source_id)] if event.actions.strip() else []
+        )
         cluster.actions.extend(action_items)
         self._sort_actions_by_source(cluster)
         cluster.event_ids.append(f"{event.chapter_id}:{event.event_idx}")
@@ -223,8 +233,13 @@ class ClusterManager:
         target.actions.extend(donor.actions)
         self._sort_actions_by_source(target)
         target.event_ids.extend(donor.event_ids)
-        target.first_seen_chapter = min(target.first_seen_chapter, donor.first_seen_chapter)
-        target.last_seen_chapter = max(target.last_seen_chapter, donor.last_seen_chapter)
+        target.mention_source_ids = sorted(set(target.mention_source_ids + donor.mention_source_ids))
+        seen = [
+            sid for c in (target, donor) for sid in (c.first_seen_chapter, c.last_seen_chapter)
+            if sid is not None
+        ]
+        target.first_seen_chapter = min(seen, default=None)
+        target.last_seen_chapter = max(seen, default=None)
 
         donor.is_active = False
         donor.merged_into = t
@@ -414,6 +429,8 @@ class ClusterManager:
         for members in buckets.values():
             if len(members) < 2:
                 continue
+            members = [c for c in members if c.first_seen_chapter is not None
+                       and c.last_seen_chapter is not None]
             members = sorted(members, key=lambda c: c.first_seen_chapter)
             for i in range(len(members) - 1):
                 a, b = members[i], members[i + 1]

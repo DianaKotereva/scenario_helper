@@ -49,6 +49,7 @@ class VectorStore:
         faiss_path: Optional[str] = "./faiss_index",  # Путь для сохранения FAISS
         setup_index: bool = True,
         changed_source_ids: Optional[List[int]] = None,
+        expected_document_count: Optional[int] = None,
     ):
         if not embedding_function:
             raise ValueError("Embedding function is required")
@@ -63,6 +64,7 @@ class VectorStore:
         self.faiss_path = Path(faiss_path) if faiss_path else None
         self.setup_index = setup_index
         self.changed_source_ids = changed_source_ids or []
+        self.expected_document_count = expected_document_count
         self.store = self._initialize_store()
         if self.setup_index:
             self._setup_index()
@@ -207,7 +209,7 @@ class VectorStore:
             texts = [d.page_content for d in batch]
             vectors = self._embed_with_retry(texts)
             actions = []
-            for doc, vector in zip(batch, vectors):
+            for doc, vector in zip(batch, vectors, strict=True):
                 actions.append(
                     {
                         "_op_type": "index",
@@ -220,7 +222,9 @@ class VectorStore:
                         },
                     }
                 )
-            helpers.bulk(client, actions)
+            acknowledged, failures = helpers.bulk(client, actions)
+            if failures or acknowledged != len(actions):
+                raise RuntimeError("Incomplete vector bulk write")
             total += len(actions)
         logger.info(
             "Upserted %s docs into '%s' in %.2fs",
@@ -234,12 +238,14 @@ class VectorStore:
             return
         client = self.store.client
         query = {"query": {"terms": {"metadata.source_id": source_ids}}}
-        client.delete_by_query(
+        result = client.delete_by_query(
             index=self.index_name,
             body=query,
             conflicts="proceed",
             refresh=True,
         )
+        if result.get("failures") or result.get("timed_out") or result.get("version_conflicts"):
+            raise RuntimeError("Incomplete vector source replacement")
         logger.info("Deleted existing docs by source_ids: %s", len(source_ids))
 
     def _incremental_change(self, new_docs) -> None:
@@ -285,6 +291,8 @@ class VectorStore:
         vector_store_type = getattr(settings, "USE_FAISS", False)
 
         documents = self._load_documents_from_pickle()
+        if self.expected_document_count is not None and len(documents) != self.expected_document_count:
+            raise RuntimeError("Vector input count changed before indexing")
 
         if vector_store_type:
             # Для FAISS просто добавляем документы если они есть

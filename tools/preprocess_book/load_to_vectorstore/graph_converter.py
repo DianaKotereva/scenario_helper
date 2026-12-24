@@ -22,11 +22,11 @@ logger = logging.getLogger(__name__)
 GRAPH_SCHEMA_VERSION = "graph_v1"
 
 
-def _to_int_source_id(source_id) -> int:
-    if isinstance(source_id, int):
+def _to_int_source_id(source_id: object) -> int:
+    if type(source_id) is int:
         return source_id
     if isinstance(source_id, tuple) and source_id:
-        if isinstance(source_id[0], int):
+        if type(source_id[0]) is int:
             return source_id[0]
     raise ValueError(f"Unsupported source_id type: {source_id!r}")
 

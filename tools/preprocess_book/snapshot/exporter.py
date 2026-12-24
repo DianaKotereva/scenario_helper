@@ -331,30 +331,39 @@ def _extract_raw_from_results(results_dir: Path, max_files: int) -> Tuple[List[E
     relations: List[RelationRecord] = []
     chapter_ids: List[int] = []
 
-    def _coerce_payload(raw: Any, chapter_id: int, fp: Path) -> Optional[Dict[str, Any]]:
-        if isinstance(raw, dict):
-            return raw
-        logger.warning(
-            "Skip non-dict extraction payload for chapter %s from %s (type=%s)",
-            chapter_id,
-            fp,
-            type(raw).__name__,
-        )
-        return None
+    from tools.preprocess_book.make_graph.v2_io import (
+        _filter_payload_to_source_ids, load_results,
+    )
+    from tools.preprocess_book.services.extraction_coverage import MARKER
 
-    for chapter_id, fp in _iter_numeric_pickles(results_dir, max_files=max_files):
-        data_raw = pickle.load(fp.open("rb"))
-        data = _coerce_payload(data_raw, chapter_id, fp)
-        if not data:
-            continue
+    batch_mode = (results_dir / "_batch_payloads").exists() or (results_dir / MARKER).exists()
+
+    def records() -> Iterable[tuple[int, Dict[str, Any]]]:
+        if not batch_mode:
+            for chapter_id, fp in _iter_numeric_pickles(results_dir, max_files=max_files):
+                with fp.open("rb") as stream:
+                    data = pickle.load(stream)
+                if not isinstance(data, dict):
+                    raise ValueError(f"Invalid legacy extraction object: {fp}")
+                yield chapter_id, data
+            return
+        for data in load_results(results_dir, max_files=max_files, include_empty=True):
+            for chapter_id in data["_source_id"]:
+                # Preserve the source of each raw record. A multi-source legacy
+                # mention with no binding must never receive an inferred date.
+                yield chapter_id, _filter_payload_to_source_ids(data, {chapter_id})
+
+    for chapter_id, data in records():
         chapter_ids.append(chapter_id)
-        for node in data.get("nodes", []):
+        for index, node in enumerate(data.get("nodes", [])):
             main_name = str(node.get("main_name", "")).strip()
             if not main_name:
                 continue
             alt_names = [str(v).strip() for v in node.get("alt_names", []) if str(v).strip()]
             actions = _normalize_actions_from_raw(node.get("actions"), chapter_id)
             payload = {"chapter_id": chapter_id, "main_name": main_name, "classification": node.get("classification", "")}
+            if batch_mode:
+                payload["row"] = index
             entity_id = _stable_id("raw_ent", payload)
             entities.append(
                 EntityRecord(
@@ -366,7 +375,8 @@ def _extract_raw_from_results(results_dir: Path, max_files: int) -> Tuple[List[E
                     chapter_id=chapter_id,
                     source_id=chapter_id,
                     record_type="raw",
-                    metadata={"origin": "results"},
+                    metadata={"origin": "batch" if batch_mode else "results",
+                              "extraction_ids": node.get("extraction_ids", [])},
                 )
             )
 
@@ -389,7 +399,8 @@ def _extract_raw_from_results(results_dir: Path, max_files: int) -> Tuple[List[E
                         chapter_id=rel_row["chapter_id"],
                         source_id=rel_row["source_id"],
                         record_type="raw",
-                        metadata={"origin": "results"},
+                        metadata={"origin": "batch" if batch_mode else "results",
+                                  "extraction_ids": rel.get("extraction_ids", [])},
                     )
                 )
     return entities, relations, chapter_ids
@@ -471,7 +482,23 @@ def _extract_merged_entities_and_relations(
     entity_index: List[EntityChapterIndexRecord] = []
     alias_to_main: Dict[str, str] = {}
 
-    for node in merged_graph.nodes.nodes.values():
+    # Older pickles may have no mention field. A relation with an unambiguous
+    # endpoint is evidence of presence, never of an individual action.
+    owners: dict[str, set[str]] = {}
+    for key, node in merged_graph.nodes.nodes.items():
+        for name in (key, node.main_name, *(node.alt_names or [])):
+            owners.setdefault(_normalize_name_key(name), set()).add(key)
+    endpoint_ids: dict[str, set[int]] = {}
+    for edge in merged_graph.relationships.relationships.values():
+        for endpoint in (edge.object_1, edge.object_2):
+            matches = owners.get(_normalize_name_key(endpoint), set())
+            if len(matches) == 1:
+                endpoint_ids.setdefault(next(iter(matches)), set()).update(
+                    sid for d in edge.description for sid in (d.source_id or ())
+                    if type(sid) is int
+                )
+
+    for key, node in merged_graph.nodes.nodes.items():
         main_name = _strip_cluster_suffix(node.main_name)
         per_chapter: Dict[int, List[str]] = {}
         for action in node.actions or []:
@@ -484,23 +511,25 @@ def _extract_merged_entities_and_relations(
             for chapter_id in source_ids:
                 per_chapter.setdefault(chapter_id, []).append(action_text)
 
-        chapter_ids = sorted(per_chapter.keys())
+        mention_ids = set(getattr(node, "mention_source_ids", []) or [])
+        mention_ids.update(endpoint_ids.get(key, set()))
+        chapter_ids = sorted(set(per_chapter) | mention_ids)
         actions_by_chapter = [
             ActionByChapter(
                 chapter_id=chapter_id,
                 summary=_normalize_whitespace(" ".join(per_chapter[chapter_id])),
                 evidence_refs=[{"source_id": chapter_id}],
             )
-            for chapter_id in chapter_ids
+            for chapter_id in sorted(per_chapter)
         ]
-        mentions_count = sum(len(v) for v in per_chapter.values())
+        mentions_count = sum(len(v) for v in per_chapter.values()) + len(mention_ids - per_chapter.keys())
         entity_payload = {
             "main_name": main_name,
             "classification": node.classification,
             "chapter_ids": chapter_ids,
             "alt_names": sorted(_strip_cluster_suffix(v) for v in (node.alt_names or []) if str(v).strip()),
         }
-        if getattr(node, "profile_summary", "") and getattr(node, "cluster_id", None):
+        if getattr(node, "cluster_id", None):
             entity_payload["cluster_id"] = node.cluster_id
         entity_id = _stable_id("merged_ent", entity_payload)
         alt_names = sorted(
@@ -594,6 +623,7 @@ def export_snapshot(
     merged_graph_path: Optional[Path] = None,
     chunk_size: int = 1400,
     chunk_overlap: int = 250,
+    expected_chapters: Optional[Dict[int, str]] = None,
 ) -> Dict[str, Any]:
     """Export snapshot JSONL files from preprocessing artifacts."""
 
@@ -608,7 +638,11 @@ def export_snapshot(
         if raw_entities:
             logger.info("Raw snapshot extracted from results: entities=%s relations=%s", len(raw_entities), len(raw_relations))
 
-    if not raw_entities and graph_nodes_dir and graph_relations_dir:
+    has_batches = results_dir and (
+        (results_dir / "_batch_payloads").exists() or
+        (results_dir / "_extraction_coverage.json").exists()
+    )
+    if not has_batches and not chapter_ids and not raw_entities and graph_nodes_dir and graph_relations_dir:
         raw_entities, raw_relations, chapter_ids = _extract_raw_from_graph_pickles(
             graph_nodes_dir=graph_nodes_dir,
             graph_relations_dir=graph_relations_dir,
@@ -621,6 +655,17 @@ def export_snapshot(
         )
 
     merged_entities, merged_relations, entity_index = _extract_merged_entities_and_relations(merged_graph_path)
+    if expected_chapters is not None:
+        expected_ids = set(expected_chapters)
+        if set(chapter_ids) - expected_ids:
+            raise ValueError("Raw snapshot includes chapters outside the requested range")
+        if any(set(entity.chapter_ids or []) - expected_ids for entity in merged_entities):
+            raise ValueError("Merged snapshot includes chapters outside the requested range")
+        if any(set((edge.metadata or {}).get("source_ids", [])) - expected_ids
+               or (edge.chapter_id is not None and edge.chapter_id not in expected_ids)
+               for edge in merged_relations):
+            raise ValueError("Relations outside the requested chapter range")
+        chapter_ids = sorted(expected_ids)
     if not chapter_ids:
         inferred_ids: set[int] = set()
         for item in merged_entities:
@@ -642,6 +687,10 @@ def export_snapshot(
         )
 
     chapters = _build_chapters(book_path=book_path, chapter_ids=chapter_ids)
+    if expected_chapters is not None and {
+        ch.chapter_id: ch.text for ch in chapters
+    } != {sid: text.strip() for sid, text in expected_chapters.items()}:
+        raise ValueError("Snapshot chapters differ from the requested book")
     chapter_title_by_id = {int(ch.chapter_id): str(ch.title) for ch in chapters}
 
     chunks: List[ChunkRecord] = []

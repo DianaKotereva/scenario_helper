@@ -238,84 +238,66 @@ class ChapterIndexer:
             RuntimeError: Если не удается сохранить главы
         """
         if not chapters:
-            logger.warning("Список глав пуст, пропускаем индексацию")
-            return
-        
-        # Валидация глав
-        valid_chapters = []
-        for chapter in chapters:
-            if not isinstance(chapter, Document):
-                logger.warning(f"Пропущен невалидный документ: {type(chapter)}")
-                continue
-            
-            source_id = chapter.metadata.get("source_id")
-            if source_id is None:
-                logger.warning(f"Глава без source_id пропущена: {chapter.metadata}")
-                continue
-            
-            if not chapter.page_content or not chapter.page_content.strip():
-                logger.warning(f"Глава {source_id} пуста, пропущена")
-                continue
-            
-            valid_chapters.append(chapter)
-        
-        if not valid_chapters:
-            raise ValueError("Нет валидных глав для индексации")
-        
-        logger.info(f"Индексация {len(valid_chapters)} глав в индекс '{self.index_name}'...")
-        
-        # Создаем/обновляем индекс
+            raise ValueError("No chapters requested")
+        expected: Dict[str, str] = {}
+        for pos, chapter in enumerate(chapters):
+            if not isinstance(chapter, Document) or not chapter.page_content.strip():
+                raise ValueError(f"Invalid chapter at position {pos} of {len(chapters)}")
+            sid = chapter.metadata.get("source_id")
+            if type(sid) is not int or str(sid) in expected:
+                raise ValueError(f"Invalid or duplicate chapter source_id at position {pos}")
+            expected[str(sid)] = chapter.page_content
+
+        # Validate all inputs before creating or replacing any index.
         self._create_index(force_reload=force_reload)
-        
-        # Подготавливаем документы для bulk индексации
         client = self._setup_opensearch_client()
-        actions = []
-        
-        for chapter in valid_chapters:
-            source_id = chapter.metadata.get("source_id")
-            chapter_text = chapter.page_content
-            
-            action = {
+        actions = [
+            {
                 "_index": self.index_name,
-                "_id": str(source_id),  # Используем source_id как document ID
+                "_id": doc_id,
                 "_source": {
-                    "source_id": int(source_id),
-                    "chapter_text": chapter_text,
-                    "created_at": datetime.now().isoformat()
-                }
+                    "source_id": int(doc_id),
+                    "chapter_text": text,
+                    "created_at": datetime.now().isoformat(),
+                },
             }
-            actions.append(action)
-        
-        # Выполняем bulk индексацию
-        try:
-            success_count, failed_items = helpers.bulk(
-                client, 
-                actions, 
-                chunk_size=100, 
-                raise_on_error=False
+            for doc_id, text in expected.items()
+        ]
+        success, failures = helpers.bulk(
+            client, actions, chunk_size=100, raise_on_error=False,
+        )
+        if failures or success != len(expected):
+            failed_ids = [
+                info.get("_id") for failure in failures for info in failure.values()
+            ]
+            raise RuntimeError(
+                f"Chapter bulk incomplete: requested={len(chapters)}, sent={len(actions)}, "
+                f"acknowledged={success}, failed_ids={failed_ids[:20]}"
             )
-            
-            failed_count = len(failed_items)
-            
-            if failed_items:
-                logger.warning(f"Ошибки при индексации {failed_count} глав:")
-                for item in failed_items[:5]:  # Показываем первые 5 ошибок
-                    logger.warning(f"  {item}")
-                if failed_count > 5:
-                    logger.warning(f"  ... и еще {failed_count - 5} ошибок")
-            
-            logger.info(
-                f"Индексация завершена: {success_count} успешно, {failed_count} ошибок "
-                f"из {len(actions)} глав"
-            )
-            
-            if failed_count > 0:
-                logger.warning(f"Некоторые главы не были проиндексированы ({failed_count} ошибок)")
-            
-        except Exception as e:
-            logger.error(f"Ошибка при bulk индексации глав: {e}", exc_info=True)
-            raise
-    
+        # Real-time reads also verify writes before the next automatic refresh.
+        ids = list(expected)
+        for pos in range(0, len(ids), 100):
+            batch = ids[pos:pos + 100]
+            response = client.mget(index=self.index_name, body={"ids": batch})
+            missing = set(batch)
+            for item in response.get("docs", []):
+                doc_id = item.get("_id")
+                source = item.get("_source") or {}
+                if (
+                    not item.get("found") or doc_id not in missing
+                    or type(source.get("source_id")) is not int
+                    or str(source["source_id"]) != doc_id
+                    or source.get("chapter_text") != expected[doc_id]
+                ):
+                    raise RuntimeError(f"Chapter readback mismatch for {doc_id}")
+                missing.remove(doc_id)
+            if missing:
+                raise RuntimeError(f"Missing chapters on readback: {sorted(missing)}")
+        logger.info(
+            "Verified chapters: requested=%s sent=%s confirmed=%s",
+            len(chapters), len(actions), success,
+        )
+
     def get_chapter_by_source_id(self, source_id: int) -> Optional[str]:
         """
         Получает текст главы по source_id.

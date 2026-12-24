@@ -13,6 +13,7 @@ import json
 import logging
 import os
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from langchain_core.documents import Document
@@ -34,7 +35,6 @@ from tools.preprocess_book.load_to_vectorstore import (
 )
 from tools.preprocess_book.load_to_vectorstore.chunk_splitter import split_text
 from tools.preprocess_book.load_to_vectorstore.quality_gates import (
-    expected_graph_fact_counts,
     validate_chapters,
     validate_graph_documents,
     validate_non_chapter_documents,
@@ -95,10 +95,12 @@ def _load_manifest(path: Path):
 
 def _save_manifest(path: Path, source_hashes):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
+    pending = path.with_suffix(".tmp")
+    pending.write_text(
         json.dumps({"source_hashes": source_hashes}, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
+    pending.replace(path)
 
 
 def _detect_changed_source_ids(current_hashes, previous_hashes):
@@ -341,6 +343,8 @@ def main():
         help="Update character profiles after N chapters and use them in merge (0 disables; use 10).",
     )
     args = parser.parse_args()
+    if args.snapshot_validate:
+        args.export_snapshot = True
 
     book_path = Path(args.book_path)
     if args.output_path:
@@ -383,7 +387,9 @@ def main():
 
         # Инициализация сервисов
         logger.info("Инициализация сервисов...")
+        budget = asyncio.Semaphore(run_concurrency)
         extraction_service = ExtractionService(
+            semaphore=budget,
             extractor=extractor,
             extractor_relations=extractor_relations,
             extractor_missing_nodes=extractor_missing_nodes,
@@ -416,39 +422,24 @@ def main():
             len(verification_chunks),
         )
 
-        if not args.skip_extraction:
-            # Этап 1.5: Создание суммаризаций (если запрошено)
-            if args.create_summaries:
-                logger.info("Этап 1.5: Создание суммаризаций глав...")
-                summaries_output_dir = (
-                    Path(args.summaries_output_dir)
-                    if args.summaries_output_dir
-                    else SUMMARIES_DIR
-                )
-                summaries_output_dir.mkdir(parents=True, exist_ok=True)
-
-                summarization_prompt = SummarizationPrompt(llm=llm)
-                summarization_service = SummarizationService(summarization_prompt)
-                summaries = summarization_service.create_summaries(
-                    texts, summaries_output_dir, concurrency=run_concurrency
-                )
-
-                logger.info(f"Создано {len([s for s in summaries if s])} суммаризаций")
-                logger.info(f"Суммаризации сохранены в: {summaries_output_dir}")
-
-            # Этап 2: Экстракция данных из глав книги
-            logger.info("Этап 2: Экстракция сущностей и отношений из глав книги...")
-            extraction_outputs = extraction_service.extract_from_texts(
-                texts, concurrency=run_concurrency
+        if not args.skip_extraction and args.create_summaries:
+            logger.info("Этап 1.5: Создание суммаризаций глав...")
+            summaries_output_dir = (
+                Path(args.summaries_output_dir)
+                if args.summaries_output_dir
+                else SUMMARIES_DIR
             )
-            logger.info(f"Обработано {len(extraction_outputs)} глав")
-        else:
-            logger.info(
-                "Пропуск этапа экстракции (используются существующие результаты)"
+            summaries_output_dir.mkdir(parents=True, exist_ok=True)
+
+            summarization_prompt = SummarizationPrompt(llm=llm)
+            summarization_service = SummarizationService(summarization_prompt)
+            summaries = summarization_service.create_summaries(
+                texts, summaries_output_dir, concurrency=run_concurrency
             )
 
-        # Этап 3: Построение графа из результатов экстракции
-        logger.info("Stage 3: build graph (engine=v2like)...")
+            logger.info(f"Создано {len([s for s in summaries if s])} суммаризаций")
+            logger.info(f"Суммаризации сохранены в: {summaries_output_dir}")
+
         decisions_log_path = (
             Path(args.merge_decisions_log_path)
             if args.merge_decisions_log_path
@@ -457,6 +448,8 @@ def main():
         decisions_log_path.parent.mkdir(parents=True, exist_ok=True)
 
         pipeline = VerificationPipelineV2(
+            expected_source_ids={doc.metadata["source_id"] for doc in texts},
+            semaphore=budget,
             results_dir=RESULTS_DIR,
             output_path=output_path,
             logs_path=decisions_log_path,
@@ -470,7 +463,17 @@ def main():
             verification_snippets_top_k=snippets_top_k,
             summary_interval=args.entity_summary_interval,
         )
-        book_graph = pipeline.run()
+        # Both stages must share a concurrency limit and its owning event loop.
+        with ThreadPoolExecutor(max_workers=run_concurrency) as pool, asyncio.Runner() as runner:
+            runner.get_loop().set_default_executor(pool)
+            if not args.skip_extraction:
+                logger.info("Этап 2: Экстракция сущностей и отношений из глав книги...")
+                extraction_outputs = runner.run(
+                    extraction_service.extract_from_texts_async(texts, concurrency=run_concurrency)
+                )
+                logger.info("Обработано %s глав", len(extraction_outputs))
+            logger.info("Этап 3: Построение графа из результатов экстракции")
+            book_graph = runner.run(pipeline.run_async())
         logger.info(
             "v2like merge completed: nodes=%s relations=%s logs=%s",
             len(book_graph.nodes.nodes),
@@ -513,7 +516,7 @@ def main():
         logger.info(f"Сохранение графа в {output_path}...")
         FileManager.save_pickle(book_graph, output_path)
 
-        logger.info("Обработка завершена успешно!")
+        logger.info("Граф сохранён")
         logger.info(f"Результаты сохранены в: {output_path}")
 
         # Этап 4: Загрузка в векторное хранилище (если запрошено)
@@ -546,36 +549,35 @@ def main():
                     include_summaries=summaries_dir.exists(),
                     include_graph=True,
                 )
-                expected_node_facts, expected_relation_facts = expected_graph_fact_counts(
-                    book_graph
-                )
                 graph_docs = [
-                    doc
-                    for doc in all_documents
+                    doc for doc in all_documents
                     if doc.metadata.get("source") in {"nodes", "relations"}
                 ]
-                graph_gate_stats = validate_graph_documents(
-                    graph_docs,
-                    expected_node_facts=expected_node_facts,
-                    expected_relation_facts=expected_relation_facts,
-                )
-                logger.info(
-                    "Graph quality gate passed: total=%s, nodes=%s, relations=%s",
-                    graph_gate_stats["total_docs"],
-                    graph_gate_stats["nodes_docs"],
-                    graph_gate_stats["relations_docs"],
-                )
+                graph_stats = validate_graph_documents(graph_docs, book_graph)
+                logger.info("Graph quality gate passed: %s", graph_stats)
 
                 # Отделяем главы от остальных документов
                 logger.info("Разделение глав и остальных документов...")
-                chapters = preparer.get_chapters(all_documents)
-                other_documents = [doc for doc in all_documents if doc not in chapters]
+                # Respect the same chapter range as extraction, even in debug mode.
+                chapters = preparer.get_chapters(all_documents)[:chapter_limit]
+                if [(c.metadata["source_id"], c.page_content) for c in chapters] != [
+                    (c.metadata["source_id"], c.page_content) for c in texts
+                ]:
+                    raise ValueError("Chapter input changed during preprocessing")
+                selected_ids = {c.metadata["source_id"] for c in chapters}
+                other_documents = [
+                    doc for doc in all_documents if doc.metadata.get("source") != "book"
+                    and (doc.metadata.get("source") != "summary"
+                         or doc.metadata.get("source_id") in selected_ids)
+                ]
+                if any(doc.metadata.get("source_id") not in selected_ids for doc in graph_docs):
+                    raise ValueError("Graph contains a source outside the requested chapters")
                 chapter_gate_stats = validate_chapters(chapters)
                 logger.info(
                     "Chapters quality gate passed: chapters_count=%s",
                     chapter_gate_stats["chapters_count"],
                 )
-                other_gate_stats = validate_non_chapter_documents(other_documents)
+                other_gate_stats = validate_non_chapter_documents(other_documents) if other_documents else {}
                 logger.info(
                     "Non-chapter quality gate passed: %s",
                     other_gate_stats,
@@ -600,16 +602,25 @@ def main():
 
                 # Incremental rebuild by changed source_id hashes.
                 manifest_path = OUTPUT_DIR / "preprocess_manifest.json"
-                current_hashes = _source_hash_map(split_docs)
+                if {d.metadata["source_id"] for d in chapter_chunk_docs} != selected_ids:
+                    raise ValueError("Book chunks do not cover the requested chapters")
+                current_hashes = _source_hash_map(split_docs + chapters)
                 previous_hashes = _load_manifest(manifest_path).get("source_hashes", {})
                 changed_source_ids = _detect_changed_source_ids(
                     current_hashes=current_hashes,
                     previous_hashes=previous_hashes,
                 )
+                # A failed forced rewrite can invalidate an otherwise identical
+                # manifest. Revisit affected IDs even on a normal retry.
+                pending_path = manifest_path.with_suffix(".pending.json")
+                if pending_path.exists():
+                    pending_ids = set(json.loads(pending_path.read_text(encoding="utf-8")))
+                    changed_source_ids = sorted(set(changed_source_ids) | pending_ids)
                 if args.vectorstore_force_reload:
                     changed_source_ids = sorted(current_hashes.keys())
 
                 if changed_source_ids:
+                    pending_path.write_text(json.dumps(changed_source_ids), encoding="utf-8")
                     split_docs = [
                         d for d in split_docs if d.metadata.get("source_id") in changed_source_ids
                     ]
@@ -658,14 +669,11 @@ def main():
                         "Главы не найдены, пропускаем сохранение в ES индекс"
                     )
 
-                _save_manifest(manifest_path, current_hashes)
-                logger.info("Incremental manifest saved: %s", manifest_path)
-
             except Exception as e:
                 logger.error(
                     f"Ошибка при загрузке в векторное хранилище: {e}", exc_info=True
                 )
-                # Не прерываем выполнение, только логируем ошибку
+                raise
 
         # Этап 5: Snapshot export (опционально)
         if args.export_snapshot:
@@ -690,6 +698,10 @@ def main():
                     graph_nodes_dir=GRAPH_NODES_DIR,
                     graph_relations_dir=GRAPH_RELATIONS_DIR,
                     merged_graph_path=output_path,
+                    expected_chapters={
+                        doc.metadata["source_id"]: doc.page_content
+                        for doc in (texts[:snapshot_max_files] if snapshot_max_files > 0 else texts)
+                    },
                 )
                 logger.info("Snapshot export завершен: %s", export_stats)
 
@@ -705,6 +717,8 @@ def main():
                         validation.get("status"),
                         validation_path,
                     )
+                    if validation.get("status") != "ok":
+                        raise RuntimeError(f"Snapshot validation failed: {validation_path}")
 
                 logger.info(
                     "Этап 5.1: Генерация profile_summary для merged entities (llm_type=%s, concurrency=%s)...",
@@ -744,6 +758,13 @@ def main():
 
             except Exception as e:
                 logger.error("Ошибка при snapshot export: %s", e, exc_info=True)
+                raise
+
+        if args.load_to_vectorstore:
+            _save_manifest(manifest_path, current_hashes)
+            pending_path.unlink(missing_ok=True)
+            logger.info("Incremental manifest saved: %s", manifest_path)
+        logger.info("Обработка завершена успешно!")
 
     except Exception as e:
         logger.error(f"Критическая ошибка: {e}", exc_info=True)

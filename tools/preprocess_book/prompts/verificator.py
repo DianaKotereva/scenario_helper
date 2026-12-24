@@ -4,10 +4,11 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
-from langchain_core.output_parsers import JsonOutputParser
+from langchain_core.output_parsers import BaseOutputParser, JsonOutputParser
 
 from src.llm_core.llm_prompt_base import LLMBase
 from src.utils.graph_search import BookNode
+from tools.preprocess_book.services.strict_json import strict_object
 from tools.preprocess_book.services.action_evidence import normalize_action_evidence
 
 RUSSIAN_STOPWORDS = {
@@ -68,6 +69,13 @@ system_prompt = """
 """
 
 
+class VerdictParser(BaseOutputParser[dict[str, Any]]):
+    """Never infer missing JSON delimiters or discard a duplicate blocker."""
+
+    def parse(self, text: str) -> dict[str, Any]:
+        return strict_object(text)
+
+
 class Verification(LLMBase):
     """Класс для верификации сущностей."""
 
@@ -77,12 +85,11 @@ class Verification(LLMBase):
         parser: JsonOutputParser = None,
         snippets_top_k: int = 5,
     ):
-        if parser is None:
-            parser = JsonOutputParser()
+        # Legacy callers still pass a permissive JsonOutputParser.
         super().__init__(
             llm=llm,
             system_prompt=system_prompt,
-            parser=parser,
+            parser=VerdictParser(),
             parse_json=True,
         )
         self.snippets_top_k = max(1, int(snippets_top_k))

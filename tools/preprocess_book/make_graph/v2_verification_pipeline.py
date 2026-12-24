@@ -140,12 +140,14 @@ class VerificationPipelineV2:
         summary_interval: int = 0,
         profile_service: EntityProfileService | None = None,
         semaphore: asyncio.Semaphore | None = None,
+        expected_source_ids: set[int] | None = None,
     ):
         self.results_dir = results_dir
         self.output_path = output_path
         self.logs_path = logs_path
         self.top_k = top_k
         self.max_files = max_files
+        self.expected_source_ids = expected_source_ids
         self.enable_bridge_merge = enable_bridge_merge
         from tools.preprocess_book.config.preprocess_settings import PARALLEL_CONCURRENCY
         self.judge_concurrency = max(1, judge_concurrency or PARALLEL_CONCURRENCY)
@@ -208,6 +210,7 @@ class VerificationPipelineV2:
         for node in nodes:
             if not isinstance(node, dict):
                 continue
+            source_ids.update(node.get("mention_source_ids") or [])
             for action in (
                 node.get("actions") if isinstance(node.get("actions"), list) else []
             ):
@@ -232,6 +235,7 @@ class VerificationPipelineV2:
     def _extract_source_ids_from_clusters(self) -> set[int]:
         source_ids: set[int] = set()
         for cluster in self.cluster_manager.get_active_clusters().values():
+            source_ids.update(cluster.mention_source_ids)
             for _action, sid in cluster.actions:
                 if isinstance(sid, tuple):
                     source_ids.update(int(v) for v in sid if isinstance(v, int))
@@ -571,14 +575,16 @@ class VerificationPipelineV2:
         return entries
 
     @staticmethod
-    def _event_chapter_id(raw: dict, fallback_source: Tuple[int, ...]) -> int:
-        fallback = int(fallback_source[0]) if fallback_source else 0
+    def _event_chapter_id(raw: dict, fallback_source: Tuple[int, ...]) -> int | None:
         actions = raw.get("actions")
         if isinstance(actions, list):
             for item in actions:
                 if isinstance(item, dict) and isinstance(item.get("chapter_id"), int):
                     return int(item["chapter_id"])
-        return fallback
+                if isinstance(item, dict) and type(item.get("source_id")) is int:
+                    return item["source_id"]
+        known = raw.get("mention_source_ids") or []
+        return min(known, default=None)
 
     def _passes_generic_guard(self, event: NodeEvent, cluster, cand) -> bool:
         if not self._is_generic_main_name(event.main_name):
@@ -630,6 +636,7 @@ class VerificationPipelineV2:
             event_idx=idx,
             action_entries=self._extract_action_entries(raw_actions, source_id),
             extraction_ids=list(raw.get("extraction_ids") or []),
+            mention_source_ids=list(raw.get("mention_source_ids") or []),
         )
 
     async def _judge_candidate_async(self, event: NodeEvent, cand, cluster) -> dict:
@@ -645,8 +652,9 @@ class VerificationPipelineV2:
                 },
                 source_id=event.source_id,
             )
+        judge = LLMJudge._normalize_payload(judge)
         has_hard_conflict = self._judge_has_hard_conflict(judge)
-        is_same = bool(judge.get("is_same_entity", False)) and not has_hard_conflict
+        is_same = judge["is_same_entity"] and not has_hard_conflict
         passed_generic_guard = self._passes_generic_guard(event, cluster, cand)
         return {
             "candidate_cluster_id": cand.cluster_id,
@@ -698,8 +706,11 @@ class VerificationPipelineV2:
             effective_candidates.append(cand)
             effective_clusters.append(cluster)
 
+        proposed = [candidate.cluster_id for candidate in candidates]
         if not effective_candidates:
             return VerificationDecision(
+                proposed_cluster_ids=proposed,
+                stop_reason="no_active_candidates",
                 accepted_cluster_id=None,
                 candidates_checked=[],
                 judge_traces=[],
@@ -722,7 +733,8 @@ class VerificationPipelineV2:
             cluster = active_clusters.get(cand.cluster_id)
             if cluster is None:
                 return
-            if not self._passes_non_identical_event_anchor_guard(event, cluster):
+            trace["passed_anchor_guard"] = self._passes_non_identical_event_anchor_guard(event, cluster)
+            if not trace["passed_anchor_guard"]:
                 return
 
             confidence = str(trace["judge"].get("confidence", ""))
@@ -762,7 +774,10 @@ class VerificationPipelineV2:
             )
             return VerificationDecision(
                 accepted_cluster_id=option["cluster_id"],
-                candidates_checked=effective_candidates,
+                candidates_checked=effective_candidates[:1],
+                proposed_cluster_ids=proposed,
+                eligible_cluster_ids=[option["cluster_id"]],
+                stop_reason="first_accepted",
                 judge_traces=judge_traces,
                 reason="judge_accept",
             )
@@ -800,15 +815,25 @@ class VerificationPipelineV2:
             return VerificationDecision(
                 accepted_cluster_id=best_cluster_id,
                 candidates_checked=effective_candidates,
+                proposed_cluster_ids=proposed,
+                eligible_cluster_ids=[t["candidate_cluster_id"] for t in judge_traces
+                                      if t.get("passed_anchor_guard")],
+                stop_reason="all_checked",
                 judge_traces=judge_traces,
                 reason="judge_accept",
             )
 
+        checked = [
+            cand for cand, trace in zip(effective_candidates, judge_traces, strict=True)
+            if trace["judge"]["decision_status"] != "disabled"
+        ]
         return VerificationDecision(
             accepted_cluster_id=None,
-            candidates_checked=effective_candidates,
+            candidates_checked=checked,
             judge_traces=judge_traces,
-            reason="judge_reject_all",
+            reason="judge_reject_all" if checked else "judge_disabled",
+            proposed_cluster_ids=proposed,
+            stop_reason="all_checked" if checked else "judge_disabled",
         )
 
     async def _verify_events_batch_async(
@@ -860,6 +885,8 @@ class VerificationPipelineV2:
             return b_root, a_root
         if b_support < a_support:
             return a_root, b_root
+        if b.first_seen_chapter is None or a.first_seen_chapter is None:
+            return tuple(sorted([a_root, b_root]))
         if b.first_seen_chapter < a.first_seen_chapter:
             return b_root, a_root
         if b.first_seen_chapter > a.first_seen_chapter:
@@ -906,9 +933,10 @@ class VerificationPipelineV2:
             judge = await self.judge.verify_async(
                 cluster=ca,
                 new_node=self._repair_new_node_payload(cb),
-                source_id=(cb.first_seen_chapter,),
+                source_id=(cb.first_seen_chapter,) if cb.first_seen_chapter is not None else (),
             )
 
+        judge = LLMJudge._normalize_payload(judge)
         return {
             "skip": False,
             "iteration": iteration,
@@ -916,7 +944,7 @@ class VerificationPipelineV2:
             "b_root": b_root,
             "candidate": cand,
             "judge": judge,
-            "is_same": bool(judge.get("is_same_entity", False))
+            "is_same": judge["is_same_entity"]
             and not self._judge_has_hard_conflict(judge),
         }
 
@@ -1081,6 +1109,7 @@ class VerificationPipelineV2:
                 profile_summary=cluster.profile_summary,
                 profile_version=cluster.profile_version,
                 profile_source_ids=list(cluster.profile_source_ids),
+                mention_source_ids=list(cluster.mention_source_ids),
             )
             node_key = _unique_key_for_canonical(node.main_name, cluster.cluster_id)
             cluster_to_node_key[cluster.cluster_id] = node_key
@@ -1148,8 +1177,22 @@ class VerificationPipelineV2:
             raise ValueError("Incomplete extraction for the requested chapter range")
 
     async def run_async(self) -> BookGraph:
-        results = load_results(self.results_dir, max_files=self.max_files,
-                               include_empty=bool(self.summary_interval))
+        results = load_results(self.results_dir, max_files=self.max_files, include_empty=True)
+        ids = [sid for result in results for sid in result["_source_id"]]
+        expected = self.expected_source_ids
+        if expected is None and self.max_files:
+            expected = set(range(self.max_files))
+        if not ids or len(ids) != len(set(ids)) or (expected is not None and set(ids) != expected):
+            raise ValueError(
+                f"Incomplete extraction: missing={sorted((expected or set()) - set(ids))}, "
+                f"unexpected={sorted(set(ids) - expected) if expected is not None else []}, "
+                f"duplicate_count={len(ids) - len(set(ids))}"
+            )
+        if not (self.results_dir / "_extraction_coverage.json").exists():
+            append_jsonl(self.logs_path, {
+                "stage": "extraction_coverage", "status": "legacy_unverified_chunks",
+                "source_ids": ids,
+            })
         if self.summary_interval:
             self._validate_profile_boundaries(results)
         logger.info(
@@ -1198,11 +1241,24 @@ class VerificationPipelineV2:
                         "source_id": source_id,
                         "event_idx": event.event_idx,
                         "extraction_ids": event.extraction_ids,
+                        "mention_source_ids": event.mention_source_ids,
                         "main_name": event.main_name,
                         "classification": event.classification,
                         "action": action,
                         "assigned_cluster_id": assigned,
                         "decision_reason": decision.reason,
+                        "proposed_cluster_ids": decision.proposed_cluster_ids,
+                        "checked_cluster_ids": [c.cluster_id for c in decision.candidates_checked],
+                        "judge_attempts": sum(
+                            t["judge"].get("attempts", 1) for t in decision.judge_traces
+                        ),
+                        "valid_cluster_ids": [
+                            t["candidate_cluster_id"] for t in decision.judge_traces
+                            if t["judge"]["decision_status"] not in {"disabled", "invalid"}
+                        ],
+                        "eligible_cluster_ids": decision.eligible_cluster_ids,
+                        "selected_cluster_id": decision.accepted_cluster_id,
+                        "stop_reason": decision.stop_reason,
                         "candidates_checked": [
                             {
                                 "cluster_id": c.cluster_id,
@@ -1234,6 +1290,7 @@ class VerificationPipelineV2:
                 self.logs_path,
                 {
                     "stage": "batch_coverage",
+                    "unresolved_mentions": payload.get("_unresolved_mentions", []),
                     "source_id": source_id,
                     "expected_source_ids_current": sorted(expected_source_ids),
                     "expected_source_ids_cumulative": sorted(
@@ -1263,6 +1320,8 @@ class VerificationPipelineV2:
             )
 
         graph = self._to_book_graph(relations_by_source)
+        # Empty scenes are part of the processed range even without graph facts.
+        graph.processed_source_ids = sorted(cumulative_expected_source_ids)
         FileManager.save_pickle(graph, self.output_path)
         logger.info(
             "v2 graph saved to %s (nodes=%s, relations=%s, repair_merges=%s, repair_iterations=%s)",

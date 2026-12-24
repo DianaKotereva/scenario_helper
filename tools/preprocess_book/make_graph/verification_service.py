@@ -4,6 +4,7 @@ import time
 from typing import Any, Dict, Tuple
 
 from src.utils.graph_search import BookNode
+from tools.preprocess_book.make_graph.v2_llm_judge import LLMJudge
 
 try:
     import httpx
@@ -91,9 +92,10 @@ class VerificationService:
                     source_id=source_id,
                     last_n=last_n,
                 )
-                if isinstance(res_verify, dict):
-                    return res_verify.get("is_same_entity", False)
-                return bool(res_verify)
+                decision = LLMJudge._normalize_payload(res_verify)
+                if decision["decision_status"] == "invalid":
+                    logger.warning("Rejected invalid identity verdict")
+                return decision["is_same_entity"]
             except Exception as e:
                 is_retryable = self._is_retryable_connection_error(e)
                 is_last_attempt = attempt >= self.connection_retry_count

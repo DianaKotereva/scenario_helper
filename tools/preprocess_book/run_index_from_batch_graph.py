@@ -30,6 +30,12 @@ from tools.preprocess_book.load_to_vectorstore import (
     DocumentPreparer,
     VectorStoreLoader,
 )
+from tools.preprocess_book.load_to_vectorstore.quality_gates import (
+    validate_chapters,
+    validate_graph_documents,
+    validate_non_chapter_documents,
+)
+from tools.preprocess_book.services.extraction_coverage import MARKER, verified_packages
 from tools.preprocess_book.snapshot import export_snapshot, validate_snapshot
 from tools.preprocess_book.snapshot.profile_summarizer import generate_entity_profiles
 from tools.preprocess_book.storage.storage import FileManager
@@ -45,6 +51,7 @@ logger = logging.getLogger(__name__)
 def _graph_source_ids(book_graph) -> set[int]:
     out: set[int] = set()
     for node in book_graph.nodes.nodes.values():
+        out.update(getattr(node, "mention_source_ids", None) or [])
         for action in (getattr(node, "actions", None) or []):
             sid = getattr(action, "source_id", None)
             if isinstance(sid, tuple):
@@ -114,7 +121,7 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--strict-vector-index",
         action="store_true",
-        help="Fail the whole run if vector indexing fails",
+        help="Compatibility flag. Requested vector indexing failures always stop the run.",
     )
     return parser.parse_args()
 
@@ -128,10 +135,7 @@ def _read_jsonl(path: Path) -> List[Dict[str, Any]]:
             line = line.strip()
             if not line:
                 continue
-            try:
-                rows.append(json.loads(line))
-            except Exception:
-                continue
+            rows.append(json.loads(line))
     return rows
 
 
@@ -142,8 +146,8 @@ def _verification_chunks_to_documents(rows: List[Dict[str, Any]]) -> List[Docume
         chapter_id = row.get("chapter_id", source_id)
         text = str(row.get("text", "") or "")
         chunk_id = str(row.get("chunk_id", "") or "")
-        if not isinstance(source_id, int) or not text.strip():
-            continue
+        if type(source_id) is not int or not text.strip():
+            raise ValueError("Malformed verification chunk")
         metadata = {
             "source": "book",
             "source_id": int(source_id),
@@ -168,6 +172,21 @@ def main() -> None:
     logger.info("Loading merged graph: %s", bookgraph_path)
     book_graph = FileManager.load_pickle(bookgraph_path)
     graph_source_ids = _graph_source_ids(book_graph)
+    scope = set(getattr(book_graph, "processed_source_ids", []) or [])
+    if args.results_dir and (Path(args.results_dir) / MARKER).exists():
+        packages = verified_packages(Path(args.results_dir))
+        confirmed = [
+            sid for package in (packages or {}).values() for sid in package["source_ids"]
+        ]
+        if not confirmed or len(confirmed) != len(set(confirmed)):
+            raise ValueError("Missing or repeated source IDs in extraction packages")
+        if scope and scope != set(confirmed):
+            raise ValueError("Extraction and graph have different chapter ranges")
+        scope = set(confirmed)
+    if scope:
+        if graph_source_ids - scope:
+            raise ValueError("Facts outside the processed chapter range")
+        graph_source_ids = scope
     logger.info("Graph source ids: %s", len(graph_source_ids))
 
     logger.info("Preparing documents (book + summaries + graph)")
@@ -197,36 +216,35 @@ def main() -> None:
             if not isinstance(doc.metadata.get("source_id"), int)
             or int(doc.metadata["source_id"]) in graph_source_ids
         ]
-    split_docs = preparer.split_to_small_chunks(other_documents)
-
-    # Always include book chunks in all_langchain_chunks:
-    # prefer exact pipeline verification chunks (source_id-aligned), fallback to
-    # splitter-based chapter chunking.
-    verification_chunk_docs: List[Document] = []
-    if args.results_dir:
-        verification_chunks_path = (
+    validate_chapters(chapters)
+    chapter_ids = {c.metadata["source_id"] for c in chapters}
+    if graph_source_ids - chapter_ids:
+        raise ValueError("Missing chapters requested by the graph")
+    graph_docs = [
+        d for d in other_documents if d.metadata.get("source") in {"nodes", "relations"}
+    ]
+    logger.info("Graph quality gate: %s", validate_graph_documents(graph_docs, book_graph))
+    split_docs: List[Document] = []
+    if not args.skip_vector_index:
+        split_docs = preparer.split_to_small_chunks(other_documents)
+        chunks_path = (
             Path(args.results_dir) / "_verification_chunks" / "chunks_source_split_512tok.jsonl"
+            if args.results_dir else None
         )
-        rows = _read_jsonl(verification_chunks_path)
-        verification_chunk_docs = _verification_chunks_to_documents(rows)
-        if verification_chunk_docs:
-            logger.info(
-                "Book chunks added from verification chunks: path=%s rows=%s",
-                verification_chunks_path,
-                len(verification_chunk_docs),
-            )
-
-    if not verification_chunk_docs:
-        verification_chunk_docs = preparer.split_to_small_chunks(chapters, include_chapters=True)
-        logger.warning(
-            "Verification chunks not found; fallback chapter chunking used: rows=%s",
-            len(verification_chunk_docs),
-        )
-
-    split_docs = split_docs + verification_chunk_docs
+        if chunks_path and chunks_path.exists():
+            chunks = _verification_chunks_to_documents(_read_jsonl(chunks_path))
+            chunks = [c for c in chunks if c.metadata["source_id"] in chapter_ids]
+        else:
+            chunks = preparer.split_to_small_chunks(chapters, include_chapters=True)
+            for i, chunk in enumerate(chunks):
+                chunk.metadata["doc_uid"] = f"book_chunk::{chunk.metadata['source_id']}::{i}"
+        if {c.metadata["source_id"] for c in chunks} != chapter_ids:
+            raise ValueError("Book chunks do not cover the requested chapters")
+        split_docs += chunks
+        validate_non_chapter_documents(split_docs)
 
     vector_index_status = {
-        "ok": True,
+        "ok": None if args.skip_vector_index else True,
         "skipped": args.skip_vector_index,
         "docs_indexed": 0 if args.skip_vector_index else len(split_docs),
         "error": None,
@@ -235,19 +253,12 @@ def main() -> None:
         logger.warning("Skipping vector indexing by flag --skip-vector-index")
     else:
         logger.info("Indexing vector documents: %s", len(split_docs))
-        try:
-            loader = VectorStoreLoader()
-            loader.load_documents(
-                documents=split_docs,
-                output_pickle_path=vectorstore_pickle_path,
-                force_reload=args.force_reload,
-            )
-        except Exception as exc:  # noqa: BLE001
-            vector_index_status["ok"] = False
-            vector_index_status["error"] = str(exc)
-            logger.exception("Vector indexing failed: %s", exc)
-            if args.strict_vector_index:
-                raise
+        loader = VectorStoreLoader()
+        loader.load_documents(
+            documents=split_docs,
+            output_pickle_path=vectorstore_pickle_path,
+            force_reload=args.force_reload,
+        )
 
     logger.info("Indexing chapters: %s", len(chapters))
     chapter_indexer = ChapterIndexer()
@@ -262,6 +273,7 @@ def main() -> None:
         "graph_nodes_dir": Path(args.graph_nodes_dir) if args.graph_nodes_dir else None,
         "graph_relations_dir": Path(args.graph_relations_dir) if args.graph_relations_dir else None,
         "merged_graph_path": bookgraph_path,
+        "expected_chapters": {c.metadata["source_id"]: c.page_content for c in chapters},
     }
     export_stats = export_snapshot(**export_kwargs)
 
@@ -283,7 +295,9 @@ def main() -> None:
             encoding="utf-8",
         )
 
+    valid = not args.validate_snapshot or validation.get("status") == "ok"
     report = {
+        "status": "ok" if valid else "fail",
         "bookgraph_path": str(bookgraph_path),
         "vectorstore_pickle_path": str(vectorstore_pickle_path),
         "snapshot_output_dir": str(snapshot_output_dir),
@@ -296,6 +310,8 @@ def main() -> None:
         json.dumps(report, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
+    if not valid:
+        raise RuntimeError(f"Snapshot validation failed in {snapshot_output_dir}")
     logger.info("Indexing finished. Report: %s", snapshot_output_dir / "indexing_report.json")
 
 
