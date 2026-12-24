@@ -34,4 +34,5 @@ class AgentState(TypedDict):
     graph_chapter_ids: List[int]
     failed_tools: List[str]
     source_fragments: List[Dict[str, Any]]
+    scene_trace: List[Dict[str, Any]]
     answer_status: str

@@ -306,3 +306,18 @@ def test_streamlit_catches_request_error(monkeypatch: pytest.MonkeyPatch) -> Non
     assert entry["answer_status"] == "error"
     assert "PRIVATE" not in entry["answer"]
     assert ui.error[0].value == entry["answer"]
+
+
+@pytest.mark.parametrize("second_bad", [True, False])
+def test_one_answer_format_retry(generator: Mock, second_bad: bool) -> None:
+    malformed = nodes.AnswerFormatError("Invalid JSON")
+    generator.side_effect = [
+        malformed,
+        malformed if second_bad else {"has_evidence": True, "final_answer": "Заря"},
+    ]
+    state = nodes.final_answer_node({
+        "user_question": "Что наступило?", "context": [{"text": "Заря"}],
+    })
+    assert generator.call_count == 2
+    assert generator.call_args_list[0] == generator.call_args_list[1]
+    assert state["answer_status"] == ("error" if second_bad else "ok")

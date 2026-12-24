@@ -11,8 +11,10 @@ import src.config.settings as settings
 from src.agent.agent_graph.constants import AgentDefaults, NextStep
 from src.agent.agent_graph.states.agent_state import AgentState
 from src.agent.prompts import answer_agent, retrieve_agent
+from src.agent.prompts.final_answer_prompt import AnswerFormatError
 from src.agent.prompts.output_models import FinalAnswerOutput
-from src.utils.snapshot_source import snapshot_mode
+from src.agent.services.scene_context import scene_context
+from src.utils.snapshot_source import snapshot, snapshot_mode
 
 logger = logging.getLogger(__name__)
 
@@ -46,6 +48,7 @@ def _initialize_default_values(state: AgentState) -> AgentState:
         "graph_chapter_ids": [],
         "failed_tools": [],
         "source_fragments": [],
+        "scene_trace": [],
         "plan": [],
         "pending_tool_call": {},
         "tool_calls": [],
@@ -440,11 +443,24 @@ def final_answer_node(state: AgentState) -> AgentState:
         )
         return state
     try:
-        result = answer_agent.invoke(
-            user_question=state["user_question"],
-            thoughts=state.get("thoughts", []),
-            context=state["context"],
-        )
+        material = state["context"]
+        if settings.GENERATOR_SCENES:
+            material, state["scene_trace"] = scene_context(
+                state["user_question"], material, state["observations"],
+                snapshot()[1]["chapters"],
+                radius=settings.GENERATOR_SCENE_RADIUS,
+                max_chars=settings.GENERATOR_SCENE_CHARS,
+            )
+        arguments = {
+            "user_question": state["user_question"],
+            "thoughts": state.get("thoughts", []),
+            "context": material,
+        }
+        try:
+            result = answer_agent.invoke(**arguments)
+        except AnswerFormatError:
+            logger.warning("Invalid answer JSON, retrying once on unchanged input")
+            result = answer_agent.invoke(**arguments)
         if not isinstance(result, FinalAnswerOutput):
             result = FinalAnswerOutput.model_validate(result)
         status = "ok" if result.has_evidence else "no_evidence"
