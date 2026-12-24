@@ -24,7 +24,9 @@ with patch.dict(os.environ, {
 
 @pytest.fixture
 def generator(monkeypatch: pytest.MonkeyPatch) -> Mock:
-    invoke = Mock(return_value={"final_answer": "Ответ на основе источников."})
+    invoke = Mock(return_value={
+        "final_answer": "Ответ на основе источников.", "has_evidence": True,
+    })
     monkeypatch.setattr(nodes.answer_agent, "invoke", invoke)
     monkeypatch.setattr(nodes, "snapshot_mode", lambda: "full")
     monkeypatch.setattr(nodes.settings, "MAX_CHAPTERS_IN_CONTEXT", 3)

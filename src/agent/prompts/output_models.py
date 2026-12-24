@@ -7,7 +7,7 @@ Pydantic модели для валидации выходных данных а
 
 from enum import Enum
 from typing import List, Optional
-from pydantic import BaseModel, Field, validator, root_validator
+from pydantic import BaseModel, Field, field_validator, validator, root_validator
 
 
 class NextStep(str, Enum):
@@ -193,59 +193,17 @@ class RetrieveOutput(BaseModel):
 
 
 class FinalAnswerOutput(BaseModel):
-    """
-    Выходные данные агента финального ответа (AnswerAgent).
-    
-    Валидирует структуру финального ответа.
-    """
+    """Evidence may support a partial answer. Formatting cannot measure truth."""
+
     has_evidence: bool = Field(
-        default=True,
-        description="Контекст подтверждает хотя бы часть ответа на вопрос",
+        ..., strict=True,
+        description="Текст подтверждает хотя бы часть ответа",
     )
-    final_answer: str = Field(
-        ...,
-        min_length=50,
-        description="Финальный ответ на вопрос пользователя"
-    )
-    
-    @validator('final_answer')
-    def validate_final_answer(cls, v):
-        """Проверяет качество финального ответа."""
-        if not v or len(v.strip()) < 50:
-            raise ValueError(
-                "Финальный ответ должен содержать минимум 50 символов. "
-                "Ответ должен быть подробным и структурированным."
-            )
-        
-        v_clean = v.strip()
-        
-        # Проверяем структуру ответа (должен содержать несколько предложений)
-        sentences = v_clean.split('.')
-        if len([s for s in sentences if s.strip()]) < 2:
-            raise ValueError(
-                "Финальный ответ должен содержать минимум 2 предложения. "
-                "Ответ должен быть развернутым и структурированным."
-            )
-        
-        # Проверяем, что ответ не является просто сообщением об ошибке
-        error_indicators = [
-            "произошла ошибка",
-            "не удалось сформировать",
-            "попробуйте переформулировать",
-        ]
-        
-        if any(indicator in v_clean.lower() for indicator in error_indicators):
-            if len(v_clean) < 100:  # Очень короткое сообщение об ошибке
-                raise ValueError(
-                    "Финальный ответ содержит только сообщение об ошибке. "
-                    "Попробуйте собрать больше контекста или переформулировать вопрос."
-                )
-        
-        return v_clean
-    
-    class Config:
-        json_schema_extra = {
-            "example": {
-                "final_answer": "Согласно анализу главных диалогов (Глава 5, с. 45-47) и авторским комментариям (Глава 12, с. 112), мотивы главного героя можно разделить на несколько уровней:\n\n1. **Основной мотив** - стремление к справедливости, основанное на детских переживаниях несправедливости со стороны взрослых. Это видно в эпизоде с учителем (Глава 3).\n\n2. **Второстепенный мотив** - желание доказать свою ценность через достижения, что проявляется в его упорстве в учебе (Глава 7).\n\n3. **Скрытый мотив** - потребность в признании и любви, которая движет его отношениями с другими персонажами (Главы 9-11).\n\n**Вывод**: Совокупность факторов указывает на сложную мотивационную структуру героя, где личные переживания детства формируют его взрослые стремления и поступки."
-            }
-        }
+    final_answer: str = Field(..., min_length=1, description="Ответ читателю")
+
+    @field_validator("final_answer")
+    @classmethod
+    def validate_final_answer(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("Ответ не может быть пустым")
+        return value.strip()

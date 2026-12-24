@@ -445,16 +445,10 @@ def final_answer_node(state: AgentState) -> AgentState:
             thoughts=state.get("thoughts", []),
             context=state["context"],
         )
-        has_evidence = True
-        if isinstance(result, FinalAnswerOutput):
-            has_evidence = result.has_evidence
-            result = result.final_answer
-        elif isinstance(result, dict):
-            has_evidence = result.get("has_evidence", True)
-            result = result.get("final_answer")
-        if not isinstance(result, str) or not result.strip():
-            raise ValueError("Missing answer text")
-        status = "no_evidence" if has_evidence is False else "ok"
+        if not isinstance(result, FinalAnswerOutput):
+            result = FinalAnswerOutput.model_validate(result)
+        status = "ok" if result.has_evidence else "no_evidence"
+        result = result.final_answer
         state["answer_status"] = "partial" if failed else status
         state["final_answer"] = result.strip()
         if failed:
