@@ -32,7 +32,7 @@ def dump(path: Path, data: Any) -> None:
         json.dump(data, out, ensure_ascii=False, indent=2)
 
 
-def request_body(item: dict[str, Any]) -> dict[str, Any]:
+def request_body(item: dict[str, Any], max_output: int = MAX_OUTPUT) -> dict[str, Any]:
     """Only these two messages go to the provider, never the saved answer."""
     if set(item) != {"id", "system", "user"}:
         raise ValueError("Unexpected replay fields")
@@ -44,8 +44,10 @@ def request_body(item: dict[str, Any]) -> dict[str, Any]:
         if not isinstance(value, str) or not value.strip():
             raise ValueError("Missing message")
         messages.append({"role": role, "content": value})
+    if type(max_output) is not int or max_output < 1:
+        raise ValueError("Invalid output budget")
     return dict(model=MODEL, messages=messages, temperature=0,
-                max_tokens=MAX_OUTPUT, thinking={"type": "disabled"})
+                max_tokens=max_output, thinking={"type": "disabled"})
 
 
 class Budget:
@@ -63,8 +65,10 @@ class Budget:
             db.execute("CREATE TABLE IF NOT EXISTS calls("
                        "id TEXT PRIMARY KEY, reserved INTEGER, spent INTEGER)")
 
-    def reserve(self, key: str, size: int) -> None:
-        amount = (size + 2048) * INPUT_RATE + MAX_OUTPUT * OUTPUT_RATE
+    def reserve(self, key: str, size: int, max_output: int = MAX_OUTPUT) -> None:
+        if type(max_output) is not int or max_output < 1:
+            raise ValueError("Invalid output budget")
+        amount = (size + 2048) * INPUT_RATE + max_output * OUTPUT_RATE
         with sqlite3.connect(self.path, timeout=30) as db:
             db.execute("BEGIN IMMEDIATE")
             cap = db.execute("SELECT amount FROM limits").fetchone()[0]
@@ -92,14 +96,17 @@ class Budget:
 
 
 def run_call(item: dict[str, Any], folder: Path, budget: Budget,
-             client: httpx.Client) -> None:
-    request = request_body(item)
+             client: httpx.Client, *, max_output: int = MAX_OUTPUT,
+             archive_response: bool = False) -> None:
+    request = request_body(item, max_output)
     payload = json.dumps(request, ensure_ascii=False).encode("utf-8")
     target = folder / item["id"]
-    target.mkdir()
     key = f"{folder.name}/{target.name}"
+    if target.exists():
+        raise FileExistsError(target)
+    budget.reserve(key, len(payload), max_output)
+    target.mkdir()
     (target / "request.json").write_bytes(payload)
-    budget.reserve(key, len(payload))
     started = time.monotonic()
     record: dict[str, Any] = {
         "request_sha256": hashlib.sha256(payload).hexdigest(),
@@ -112,6 +119,8 @@ def run_call(item: dict[str, Any], folder: Path, budget: Budget,
         if not response.is_success:
             # Error bodies may echo credentials. Only retain the HTTP code.
             return
+        if archive_response:
+            (target / "response.json").write_bytes(response.content)
         data = response.json()
         choice = data["choices"][0]
         raw = choice["message"]["content"]
