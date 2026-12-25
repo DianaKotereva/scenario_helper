@@ -1,0 +1,573 @@
+{
+  "cases": {
+    "A5": {
+      "events": {
+        "events": 12,
+        "blocks": [
+          140,
+          149,
+          150,
+          153
+        ],
+        "roles": 27,
+        "bound": 0,
+        "ambiguous": 15,
+        "unresolved": 12,
+        "rejected": 0,
+        "missing": [
+          "watch",
+          "risk"
+        ],
+        "intersections": {
+          "recruit": [
+            "E1",
+            "E6",
+            "E7",
+            "E11"
+          ],
+          "watch": [],
+          "risk": [],
+          "dreams": [
+            "E11",
+            "E12"
+          ],
+          "confession": [
+            "E5",
+            "E6",
+            "E11"
+          ],
+          "expose": [
+            "E7"
+          ],
+          "offer": [
+            "E8"
+          ],
+          "order": [
+            "E8",
+            "E9"
+          ],
+          "release": [
+            "E10"
+          ],
+          "plan": [
+            "E11",
+            "E12"
+          ]
+        }
+      },
+      "events_text": {
+        "events": 5,
+        "blocks": [
+          140,
+          149,
+          150,
+          153
+        ],
+        "roles": 12,
+        "bound": 0,
+        "ambiguous": 0,
+        "unresolved": 0,
+        "rejected": 0,
+        "missing": [
+          "watch",
+          "risk"
+        ],
+        "intersections": {
+          "recruit": [
+            "E1",
+            "E3",
+            "E4"
+          ],
+          "watch": [],
+          "risk": [],
+          "dreams": [
+            "E2",
+            "E4",
+            "E5"
+          ],
+          "confession": [
+            "E2",
+            "E3",
+            "E4"
+          ],
+          "expose": [
+            "E3"
+          ],
+          "offer": [
+            "E3"
+          ],
+          "order": [
+            "E3"
+          ],
+          "release": [
+            "E3"
+          ],
+          "plan": [
+            "E4",
+            "E5"
+          ]
+        }
+      },
+      "links": {
+        "total": 10,
+        "types": {
+          "before": 3,
+          "causes": 2,
+          "motivates": 2,
+          "enables": 2,
+          "responds_to": 1
+        },
+        "rejected": 0,
+        "next_id": 9,
+        "across_blocks": 3
+      }
+    },
+    "A6": {
+      "events": {
+        "events": 13,
+        "blocks": [
+          149,
+          150,
+          153
+        ],
+        "roles": 27,
+        "bound": 0,
+        "ambiguous": 0,
+        "unresolved": 0,
+        "rejected": 0,
+        "missing": [],
+        "intersections": {
+          "series": [
+            "E1",
+            "E12",
+            "E13"
+          ],
+          "question": [
+            "E1"
+          ],
+          "marsh": [
+            "E1"
+          ],
+          "death": [
+            "E1"
+          ],
+          "doubt": [
+            "E1",
+            "E3"
+          ],
+          "talk": [
+            "E4",
+            "E12"
+          ],
+          "release": [
+            "E10"
+          ],
+          "pain": [
+            "E11",
+            "E12"
+          ]
+        }
+      },
+      "events_text": {
+        "events": 18,
+        "blocks": [
+          149,
+          150,
+          153
+        ],
+        "roles": 33,
+        "bound": 0,
+        "ambiguous": 0,
+        "unresolved": 0,
+        "rejected": 0,
+        "missing": [],
+        "intersections": {
+          "series": [
+            "E4",
+            "E17",
+            "E18"
+          ],
+          "question": [
+            "E1",
+            "E2"
+          ],
+          "marsh": [
+            "E1",
+            "E2",
+            "E3",
+            "E4"
+          ],
+          "death": [
+            "E2",
+            "E3",
+            "E4"
+          ],
+          "doubt": [
+            "E4",
+            "E5",
+            "E7"
+          ],
+          "talk": [
+            "E8",
+            "E17"
+          ],
+          "release": [
+            "E14",
+            "E15"
+          ],
+          "pain": [
+            "E16",
+            "E17"
+          ]
+        }
+      },
+      "links": {
+        "total": 11,
+        "types": {
+          "motivates": 1,
+          "causes": 2,
+          "before": 6,
+          "responds_to": 2
+        },
+        "rejected": 0,
+        "next_id": 10,
+        "across_blocks": 2
+      }
+    },
+    "A11": {
+      "events": {
+        "events": 34,
+        "blocks": [
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63
+        ],
+        "roles": 70,
+        "bound": 36,
+        "ambiguous": 0,
+        "unresolved": 5,
+        "rejected": 0,
+        "missing": [],
+        "intersections": {
+          "arrival": [
+            "E1",
+            "E2",
+            "E32"
+          ],
+          "gifts": [
+            "E4",
+            "E5",
+            "E6",
+            "E7"
+          ],
+          "hunt": [
+            "E13",
+            "E14"
+          ],
+          "flight": [
+            "E19",
+            "E28"
+          ],
+          "reject": [
+            "E17",
+            "E20",
+            "E28"
+          ],
+          "table": [
+            "E22"
+          ],
+          "stones": [
+            "E23",
+            "E24",
+            "E25"
+          ],
+          "ack": [
+            "E26"
+          ],
+          "challenge": [
+            "E27"
+          ],
+          "duel": [
+            "E28",
+            "E31"
+          ],
+          "break": [
+            "E33"
+          ]
+        }
+      },
+      "events_text": {
+        "events": 38,
+        "blocks": [
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64
+        ],
+        "roles": 87,
+        "bound": 0,
+        "ambiguous": 0,
+        "unresolved": 0,
+        "rejected": 0,
+        "missing": [],
+        "intersections": {
+          "arrival": [
+            "E2",
+            "E3",
+            "E34"
+          ],
+          "gifts": [
+            "E6",
+            "E7"
+          ],
+          "hunt": [
+            "E14",
+            "E15"
+          ],
+          "flight": [
+            "E20",
+            "E21",
+            "E31"
+          ],
+          "reject": [
+            "E21",
+            "E22",
+            "E31",
+            "E37"
+          ],
+          "table": [
+            "E24"
+          ],
+          "stones": [
+            "E26",
+            "E27",
+            "E28",
+            "E36"
+          ],
+          "ack": [
+            "E29"
+          ],
+          "challenge": [
+            "E30"
+          ],
+          "duel": [
+            "E31",
+            "E33"
+          ],
+          "break": [
+            "E34"
+          ]
+        }
+      },
+      "links": {
+        "total": 33,
+        "types": {
+          "before": 33
+        },
+        "rejected": 0,
+        "next_id": 33,
+        "across_blocks": 6
+      }
+    },
+    "A19": {
+      "events": {
+        "events": 26,
+        "blocks": [
+          3,
+          12,
+          17,
+          18,
+          25,
+          34,
+          126
+        ],
+        "roles": 62,
+        "bound": 0,
+        "ambiguous": 48,
+        "unresolved": 12,
+        "rejected": 0,
+        "missing": [],
+        "intersections": {
+          "marriage": [
+            "E13"
+          ],
+          "witness": [
+            "E13",
+            "E14"
+          ],
+          "his": [
+            "E8",
+            "E13",
+            "E17"
+          ],
+          "hers": [
+            "E13",
+            "E25"
+          ]
+        }
+      },
+      "events_text": {
+        "events": 28,
+        "blocks": [
+          3,
+          12,
+          17,
+          18,
+          25,
+          34,
+          81,
+          126,
+          136
+        ],
+        "roles": 57,
+        "bound": 0,
+        "ambiguous": 0,
+        "unresolved": 0,
+        "rejected": 0,
+        "missing": [],
+        "intersections": {
+          "marriage": [
+            "E8"
+          ],
+          "witness": [
+            "E8"
+          ],
+          "his": [
+            "E4",
+            "E8"
+          ],
+          "hers": [
+            "E8"
+          ]
+        }
+      },
+      "links": {
+        "total": 24,
+        "types": {
+          "before": 20,
+          "responds_to": 3,
+          "causes": 1
+        },
+        "rejected": 0,
+        "next_id": 23,
+        "across_blocks": 5
+      }
+    },
+    "A21": {
+      "events": {
+        "events": 34,
+        "blocks": [
+          28
+        ],
+        "roles": 81,
+        "bound": 0,
+        "ambiguous": 0,
+        "unresolved": 0,
+        "rejected": 0,
+        "missing": [
+          "conflict",
+          "cult",
+          "legend",
+          "split",
+          "pressure",
+          "counter",
+          "turn"
+        ],
+        "intersections": {
+          "conflict": [],
+          "cult": [],
+          "legend": [],
+          "split": [],
+          "pressure": [],
+          "counter": [],
+          "turn": []
+        }
+      },
+      "events_text": {
+        "events": 25,
+        "blocks": [
+          28,
+          101,
+          117,
+          139,
+          140,
+          141,
+          150
+        ],
+        "roles": 70,
+        "bound": 0,
+        "ambiguous": 0,
+        "unresolved": 0,
+        "rejected": 0,
+        "missing": [
+          "split"
+        ],
+        "intersections": {
+          "conflict": [
+            "E20"
+          ],
+          "cult": [
+            "E7",
+            "E8",
+            "E20",
+            "E21"
+          ],
+          "legend": [
+            "E8",
+            "E21"
+          ],
+          "split": [],
+          "pressure": [
+            "E20"
+          ],
+          "counter": [
+            "E8"
+          ],
+          "turn": [
+            "E8",
+            "E9",
+            "E10",
+            "E11",
+            "E12",
+            "E13"
+          ]
+        }
+      },
+      "links": {
+        "total": 4,
+        "types": {
+          "motivates": 2,
+          "before": 1,
+          "causes": 1
+        },
+        "rejected": 0,
+        "next_id": 4,
+        "across_blocks": 0
+      }
+    }
+  },
+  "median_seconds_per_call": {
+    "A": 3.68,
+    "B": 4.34,
+    "H1": 4.08,
+    "C": 4.55,
+    "C_text": 4.55,
+    "D": 3.74,
+    "Revision": 3.34,
+    "events_v2": 12.95,
+    "events_text_v2": 13.28,
+    "links_v2": 2.44
+  },
+  "finish_reasons": {
+    "stop": 93,
+    "length": 11
+  }
+}

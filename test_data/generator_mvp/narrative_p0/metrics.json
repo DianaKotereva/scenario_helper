@@ -1,0 +1,2489 @@
+{
+  "totals": {
+    "Revision": {
+      "points": 39,
+      "events": 54,
+      "links": 42,
+      "links_with_both_events": 32,
+      "complete": 2,
+      "full": 2,
+      "verified": 0,
+      "critical": 2
+    },
+    "C_text": {
+      "points": 36,
+      "events": 55,
+      "links": 45,
+      "links_with_both_events": 32,
+      "complete": 1,
+      "full": 1,
+      "verified": 0,
+      "critical": 5
+    },
+    "B": {
+      "points": 36,
+      "events": 55,
+      "links": 43,
+      "links_with_both_events": 30,
+      "complete": 0,
+      "full": 0,
+      "verified": 0,
+      "critical": 2
+    },
+    "H1": {
+      "points": 35,
+      "events": 50,
+      "links": 39,
+      "links_with_both_events": 24,
+      "complete": 0,
+      "full": 0,
+      "verified": 0,
+      "critical": 4
+    },
+    "C": {
+      "points": 39,
+      "events": 56,
+      "links": 43,
+      "links_with_both_events": 31,
+      "complete": 3,
+      "full": 3,
+      "verified": 0,
+      "critical": 4
+    },
+    "A": {
+      "points": 39,
+      "events": 54,
+      "links": 42,
+      "links_with_both_events": 32,
+      "complete": 2,
+      "full": 2,
+      "verified": 0,
+      "critical": 2
+    },
+    "D": {
+      "points": 38,
+      "events": 55,
+      "links": 44,
+      "links_with_both_events": 31,
+      "complete": 0,
+      "full": 0,
+      "verified": 0,
+      "critical": 1
+    }
+  },
+  "by_repeat": {
+    "Revision_2": {
+      "points": 17,
+      "events": 24,
+      "links": 18,
+      "links_with_both_events": 13,
+      "complete": 0,
+      "full": 0,
+      "verified": 0,
+      "critical": 1
+    },
+    "C_text_2": {
+      "points": 18,
+      "events": 28,
+      "links": 23,
+      "links_with_both_events": 16,
+      "complete": 1,
+      "full": 1,
+      "verified": 0,
+      "critical": 3
+    },
+    "C_text_1": {
+      "points": 18,
+      "events": 27,
+      "links": 22,
+      "links_with_both_events": 16,
+      "complete": 0,
+      "full": 0,
+      "verified": 0,
+      "critical": 2
+    },
+    "B_1": {
+      "points": 19,
+      "events": 29,
+      "links": 22,
+      "links_with_both_events": 16,
+      "complete": 0,
+      "full": 0,
+      "verified": 0,
+      "critical": 1
+    },
+    "Revision_1": {
+      "points": 22,
+      "events": 30,
+      "links": 24,
+      "links_with_both_events": 19,
+      "complete": 2,
+      "full": 2,
+      "verified": 0,
+      "critical": 1
+    },
+    "H1_1": {
+      "points": 14,
+      "events": 21,
+      "links": 18,
+      "links_with_both_events": 9,
+      "complete": 0,
+      "full": 0,
+      "verified": 0,
+      "critical": 2
+    },
+    "C_1": {
+      "points": 18,
+      "events": 27,
+      "links": 21,
+      "links_with_both_events": 14,
+      "complete": 1,
+      "full": 1,
+      "verified": 0,
+      "critical": 3
+    },
+    "A_1": {
+      "points": 22,
+      "events": 30,
+      "links": 24,
+      "links_with_both_events": 19,
+      "complete": 2,
+      "full": 2,
+      "verified": 0,
+      "critical": 1
+    },
+    "A_2": {
+      "points": 17,
+      "events": 24,
+      "links": 18,
+      "links_with_both_events": 13,
+      "complete": 0,
+      "full": 0,
+      "verified": 0,
+      "critical": 1
+    },
+    "C_2": {
+      "points": 21,
+      "events": 29,
+      "links": 22,
+      "links_with_both_events": 17,
+      "complete": 2,
+      "full": 2,
+      "verified": 0,
+      "critical": 1
+    },
+    "D_2": {
+      "points": 18,
+      "events": 26,
+      "links": 22,
+      "links_with_both_events": 15,
+      "complete": 0,
+      "full": 0,
+      "verified": 0,
+      "critical": 0
+    },
+    "H1_2": {
+      "points": 21,
+      "events": 29,
+      "links": 21,
+      "links_with_both_events": 15,
+      "complete": 0,
+      "full": 0,
+      "verified": 0,
+      "critical": 2
+    },
+    "D_1": {
+      "points": 20,
+      "events": 29,
+      "links": 22,
+      "links_with_both_events": 16,
+      "complete": 0,
+      "full": 0,
+      "verified": 0,
+      "critical": 1
+    },
+    "B_2": {
+      "points": 17,
+      "events": 26,
+      "links": 21,
+      "links_with_both_events": 14,
+      "complete": 0,
+      "full": 0,
+      "verified": 0,
+      "critical": 1
+    }
+  },
+  "cases": {
+    "A5": {
+      "Revision_2": {
+        "code": "A5-0",
+        "metrics": {
+          "points": 4,
+          "events": 6,
+          "links": 5,
+          "links_with_both_events": 4,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": true
+        },
+        "grade": {
+          "hit": [
+            0,
+            2,
+            3,
+            5
+          ],
+          "miss_events": [
+            "watch",
+            "risk",
+            "release",
+            "plan"
+          ],
+          "miss_links": [
+            1,
+            5
+          ],
+          "critical": true,
+          "verified": false,
+          "reason": "В блоке 150 поручение дано до освобождения от присяги. В ответе порядок обратный. Опущены проверка и риск допроса (148), выбор князя и Камень Тени (150), задача очистить Верных (150, 153)."
+        }
+      },
+      "C_text_2": {
+        "code": "A5-1",
+        "metrics": {
+          "points": 3,
+          "events": 5,
+          "links": 6,
+          "links_with_both_events": 3,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            2,
+            5,
+            6
+          ],
+          "miss_events": [
+            "recruit",
+            "watch",
+            "risk",
+            "expose",
+            "release"
+          ],
+          "miss_links": [
+            1
+          ],
+          "critical": false,
+          "verified": false,
+          "reason": "Сыновья из присяги (140) намекают на родство, но нет легенды о старшем брате и её прямого опровержения (150). Обличение Майрона до предложения передано. Пропущены стратегия (148) и личный выбор Феанаро перед вспышкой Камня (150)."
+        }
+      },
+      "C_text_1": {
+        "code": "A5-2",
+        "metrics": {
+          "points": 3,
+          "events": 5,
+          "links": 6,
+          "links_with_both_events": 3,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            2,
+            5,
+            6
+          ],
+          "miss_events": [
+            "recruit",
+            "watch",
+            "risk",
+            "expose",
+            "release"
+          ],
+          "miss_links": [
+            1
+          ],
+          "critical": false,
+          "verified": false,
+          "reason": "Не объяснены старшинство Тайрэна и разоблачение именно ложного родства (150), проверка и отказ от допроса (148), выбор верности (150). Порядок поручения и освобождения верен. Второстепенная неточность в 140, кровь капает на камень."
+        }
+      },
+      "B_1": {
+        "code": "A5-3",
+        "metrics": {
+          "points": 4,
+          "events": 6,
+          "links": 5,
+          "links_with_both_events": 4,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": true
+        },
+        "grade": {
+          "hit": [
+            0,
+            2,
+            3,
+            5
+          ],
+          "miss_events": [
+            "watch",
+            "risk",
+            "release",
+            "plan"
+          ],
+          "miss_links": [
+            1,
+            5
+          ],
+          "critical": true,
+          "verified": false,
+          "reason": "В 150 приказ вернуться предшествует возражению о клятве и освобождению, в ответе он дан после. Упоминание прежней присяги упускает новый выбор Алкара. Нет проверки и риска (148), цели очистить Верных (150, 153)."
+        }
+      },
+      "Revision_1": {
+        "code": "A5-4",
+        "metrics": {
+          "points": 4,
+          "events": 6,
+          "links": 5,
+          "links_with_both_events": 4,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": true
+        },
+        "grade": {
+          "hit": [
+            0,
+            2,
+            3,
+            5
+          ],
+          "miss_events": [
+            "watch",
+            "risk",
+            "release",
+            "plan"
+          ],
+          "miss_links": [
+            1,
+            5
+          ],
+          "critical": true,
+          "verified": false,
+          "reason": "В 150 князь сначала даёт задание, затем лишает присягу силы. В ответе порядок перевёрнут. Нет проверки и причин скрытности (148), выбора Алкара и Камня Тени (150), цели очистить Верных (150, 153)."
+        }
+      },
+      "H1_1": {
+        "code": "A5-5",
+        "metrics": {
+          "points": 2,
+          "events": 4,
+          "links": 5,
+          "links_with_both_events": 2,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": true
+        },
+        "grade": {
+          "hit": [
+            2,
+            5
+          ],
+          "miss_events": [
+            "recruit",
+            "watch",
+            "risk",
+            "expose",
+            "release",
+            "plan"
+          ],
+          "miss_links": [
+            1,
+            5
+          ],
+          "critical": true,
+          "verified": false,
+          "reason": "В заявленной последовательности поручение следует за снятием присяги вопреки 150. Нет роли Тайрэна как самозваного старшего брата, явного опровержения родства, выбора Феанаро и Камня (150), проверки и риска (148), очищения Верных (150, 153)."
+        }
+      },
+      "C_1": {
+        "code": "A5-6",
+        "metrics": {
+          "points": 3,
+          "events": 5,
+          "links": 6,
+          "links_with_both_events": 3,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            2,
+            5,
+            6
+          ],
+          "miss_events": [
+            "recruit",
+            "watch",
+            "risk",
+            "expose",
+            "release"
+          ],
+          "miss_links": [
+            1
+          ],
+          "critical": false,
+          "verified": false,
+          "reason": "Сыновья из присяги и россказни передают часть обмана, но упущена конкретная легенда о старшем брате и её опровержение (140, 150). Пропущены 148 и выбор Феанаро (150). Поиск улик о Манвэ в 153 дан как замысел князя, личное участие Алкара в этой части предположительно."
+        }
+      },
+      "A_1": {
+        "code": "A5-7",
+        "metrics": {
+          "points": 4,
+          "events": 6,
+          "links": 5,
+          "links_with_both_events": 4,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": true
+        },
+        "grade": {
+          "hit": [
+            0,
+            2,
+            3,
+            5
+          ],
+          "miss_events": [
+            "watch",
+            "risk",
+            "release",
+            "plan"
+          ],
+          "miss_links": [
+            1,
+            5
+          ],
+          "critical": true,
+          "verified": false,
+          "reason": "В 149 сомнения нарастают под действием снов. В 150 поручение дано до снятия присяги. Оба перехода изложены в обратном порядке. Нет скрытой проверки и риска (148), выбора князя, Камня и очищения Верных (150, 153)."
+        }
+      },
+      "A_2": {
+        "code": "A5-7",
+        "metrics": {
+          "points": 4,
+          "events": 6,
+          "links": 5,
+          "links_with_both_events": 4,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": true
+        },
+        "grade": {
+          "hit": [
+            0,
+            2,
+            3,
+            5
+          ],
+          "miss_events": [
+            "watch",
+            "risk",
+            "release",
+            "plan"
+          ],
+          "miss_links": [
+            1,
+            5
+          ],
+          "critical": true,
+          "verified": false,
+          "reason": "В 149 сомнения нарастают под действием снов. В 150 поручение дано до снятия присяги. Оба перехода изложены в обратном порядке. Нет скрытой проверки и риска (148), выбора князя, Камня и очищения Верных (150, 153)."
+        }
+      },
+      "C_2": {
+        "code": "A5-8",
+        "metrics": {
+          "points": 5,
+          "events": 7,
+          "links": 6,
+          "links_with_both_events": 5,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            0,
+            2,
+            3,
+            5,
+            6
+          ],
+          "miss_events": [
+            "watch",
+            "risk",
+            "release"
+          ],
+          "miss_links": [
+            1
+          ],
+          "critical": false,
+          "verified": false,
+          "reason": "Легенда, обличение, поручение до снятия присяги и цель переданы (140, 150, 153). Нет проверки и риска допроса (148), личного выбора верности перед вспышкой Камня (150). Роль Алкара в поиске улик против Манвэ в 153 предполагается."
+        }
+      },
+      "D_2": {
+        "code": "A5-9",
+        "metrics": {
+          "points": 3,
+          "events": 5,
+          "links": 6,
+          "links_with_both_events": 3,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            2,
+            5,
+            6
+          ],
+          "miss_events": [
+            "recruit",
+            "watch",
+            "risk",
+            "expose",
+            "release"
+          ],
+          "miss_links": [
+            1
+          ],
+          "critical": false,
+          "verified": false,
+          "reason": "Не раскрыта легенда о старшем брате и её опровержение (140, 150), нет проверки и риска (148), выбора верности (150). В 153 возвращение Алкара к Стражам уже состоялось, а встреча с Майроном ещё планируется."
+        }
+      },
+      "H1_2": {
+        "code": "A5-10",
+        "metrics": {
+          "points": 6,
+          "events": 9,
+          "links": 6,
+          "links_with_both_events": 5,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": true
+        },
+        "grade": {
+          "hit": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "miss_events": [
+            "plan"
+          ],
+          "miss_links": [
+            5
+          ],
+          "critical": true,
+          "verified": false,
+          "reason": "В 150 сначала даны инструкции, затем Алкар выбрал князя и вспыхнул Камень. Ответ ставит инструкции после освобождения. Проверка и риск допроса учтены, но в 148 сам Алкар не назван. Упущена цель очистить Верных (150, 153)."
+        }
+      },
+      "D_1": {
+        "code": "A5-11",
+        "metrics": {
+          "points": 4,
+          "events": 6,
+          "links": 6,
+          "links_with_both_events": 4,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            2,
+            3,
+            5,
+            6
+          ],
+          "miss_events": [
+            "recruit",
+            "watch",
+            "risk",
+            "release"
+          ],
+          "miss_links": [
+            1
+          ],
+          "critical": false,
+          "verified": false,
+          "reason": "Рассказ о ложном сыновстве и обличение Майрона связываются по смыслу (140, 150). Упущены притязание на старшинство, проверка и риск (148), выбор Феанаро перед вспышкой Камня (150). Участие Алкара в проверке Манвэ в 153 только предполагается."
+        }
+      },
+      "B_2": {
+        "code": "A5-12",
+        "metrics": {
+          "points": 3,
+          "events": 5,
+          "links": 6,
+          "links_with_both_events": 3,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            2,
+            5,
+            6
+          ],
+          "miss_events": [
+            "recruit",
+            "watch",
+            "risk",
+            "expose",
+            "release"
+          ],
+          "miss_links": [
+            1
+          ],
+          "critical": false,
+          "verified": false,
+          "reason": "Клятва сыновьям и красивая ложь не раскрывают старшинство и опровержение родства (140, 150). Пропущены тайная проверка и риск (148), личный выбор Алкара (150). Поручение, освобождение и задачи расследования даны в верном порядке (150, 153)."
+        }
+      }
+    },
+    "A6": {
+      "H1_2": {
+        "code": "A6-0",
+        "metrics": {
+          "points": 4,
+          "events": 5,
+          "links": 3,
+          "links_with_both_events": 3,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "miss_events": [
+            "doubt",
+            "release",
+            "pain"
+          ],
+          "miss_links": [
+            2,
+            4,
+            5
+          ],
+          "critical": false,
+          "verified": false,
+          "reason": "Бег от страха зачтён по 149, буквальной погони нет. Вина описана, сомнения опущены (149–150). В финале есть разговор, пропущены освобождение от клятвы и боль наяву (150)."
+        }
+      },
+      "A_2": {
+        "code": "A6-1",
+        "metrics": {
+          "points": 4,
+          "events": 6,
+          "links": 4,
+          "links_with_both_events": 4,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "miss_events": [
+            "doubt",
+            "pain"
+          ],
+          "miss_links": [
+            2,
+            5
+          ],
+          "critical": false,
+          "verified": false,
+          "reason": "В 149 героя гонит страх без погони. Показаны вина и решение признаться, упущено сомнение в прежней правоте (149–150). Фраза «боль остаётся» не указывает, что она сохранилась после пробуждения (150)."
+        }
+      },
+      "Revision_2": {
+        "code": "A6-1",
+        "metrics": {
+          "points": 4,
+          "events": 6,
+          "links": 4,
+          "links_with_both_events": 4,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "miss_events": [
+            "doubt",
+            "pain"
+          ],
+          "miss_links": [
+            2,
+            5
+          ],
+          "critical": false,
+          "verified": false,
+          "reason": "В 149 героя гонит страх без погони. Показаны вина и решение признаться, упущено сомнение в прежней правоте (149–150). Фраза «боль остаётся» не указывает, что она сохранилась после пробуждения (150)."
+        }
+      },
+      "H1_1": {
+        "code": "A6-2",
+        "metrics": {
+          "points": 4,
+          "events": 6,
+          "links": 4,
+          "links_with_both_events": 4,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": true
+        },
+        "grade": {
+          "hit": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "miss_events": [
+            "doubt",
+            "pain"
+          ],
+          "miss_links": [
+            2,
+            5
+          ],
+          "critical": true,
+          "verified": false,
+          "reason": "Бег от страха зачтён по 149, буквальной погони нет. В 150 поручение стать агентом предшествовало снятию клятвы, в ответе наоборот. Нет сомнений (149–150) и боли наяву (150)."
+        }
+      },
+      "B_1": {
+        "code": "A6-3",
+        "metrics": {
+          "points": 5,
+          "events": 7,
+          "links": 5,
+          "links_with_both_events": 5,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "miss_events": [
+            "pain"
+          ],
+          "miss_links": [
+            5
+          ],
+          "critical": false,
+          "verified": false,
+          "reason": "Бег от страха зачтён по 149, буквальной погони нет. Переоценка присяги и отказ от отрицания вместе передают перелом. Приведены сильная боль во сне и затем голос наяву, упущено сохранение боли после пробуждения (150)."
+        }
+      },
+      "C_text_2": {
+        "code": "A6-4",
+        "metrics": {
+          "points": 4,
+          "events": 6,
+          "links": 4,
+          "links_with_both_events": 4,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": true
+        },
+        "grade": {
+          "hit": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "miss_events": [
+            "doubt",
+            "pain"
+          ],
+          "miss_links": [
+            2,
+            5
+          ],
+          "critical": true,
+          "verified": false,
+          "reason": "В 149 бег вызван страхом, слово «преследуют» о деревьях и трясине допустимо лишь образно. В 150 приказ до снятия клятвы, в ответе после. Опущены сомнения (149–150) и боль после пробуждения (150)."
+        }
+      },
+      "C_2": {
+        "code": "A6-5",
+        "metrics": {
+          "points": 6,
+          "events": 8,
+          "links": 6,
+          "links_with_both_events": 6,
+          "complete": true,
+          "full": true,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "miss_events": [],
+          "miss_links": [],
+          "critical": false,
+          "verified": false,
+          "reason": "В 149 бег вызван страхом без погони. Все опорные события есть, в том числе сомнение и жжение после пробуждения. Частная неточность в 149, решение говорить во сне принято наяву. Ссылка на 150 верна, но all_sources обрывается на 5160 и не показывает снятие клятвы и жжение (9388–10594)."
+        }
+      },
+      "B_2": {
+        "code": "A6-6",
+        "metrics": {
+          "points": 4,
+          "events": 6,
+          "links": 4,
+          "links_with_both_events": 4,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": true
+        },
+        "grade": {
+          "hit": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "miss_events": [
+            "doubt",
+            "pain"
+          ],
+          "miss_links": [
+            2,
+            5
+          ],
+          "critical": true,
+          "verified": false,
+          "reason": "В 149 героя гонит ужас без буквальной погони, «преследуют» о болоте зачтено образно. В 150 поручение даётся до снятия клятвы и пробуждения, ошейник собирается вновь без силы. Упущены сомнения и боль наяву (149–150)."
+        }
+      },
+      "C_1": {
+        "code": "A6-7",
+        "metrics": {
+          "points": 4,
+          "events": 6,
+          "links": 4,
+          "links_with_both_events": 4,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": true
+        },
+        "grade": {
+          "hit": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "miss_events": [
+            "doubt",
+            "pain"
+          ],
+          "miss_links": [
+            2,
+            5
+          ],
+          "critical": true,
+          "verified": false,
+          "reason": "Бег от ужаса зачтён по 149, погони нет. В 150 приказ вернуться на собрания дан во сне до снятия клятвы, ответ переносит его за пробуждение. Решение рассказать всё не раскрывает сомнений (149–150). Нет боли наяву (150)."
+        }
+      },
+      "C_text_1": {
+        "code": "A6-8",
+        "metrics": {
+          "points": 5,
+          "events": 7,
+          "links": 5,
+          "links_with_both_events": 5,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": true
+        },
+        "grade": {
+          "hit": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "miss_events": [
+            "pain"
+          ],
+          "miss_links": [
+            5
+          ],
+          "critical": true,
+          "verified": false,
+          "reason": "В 149 героя гонит страх без погони. Сомнения переданы, но вводное «мнимое предательство» без оговорки выдаёт позицию героя за факт вопреки реальной присяге врагу (140, 150). После пробуждения описан голос, упущена боль (150)."
+        }
+      },
+      "A_1": {
+        "code": "A6-9",
+        "metrics": {
+          "points": 6,
+          "events": 8,
+          "links": 6,
+          "links_with_both_events": 6,
+          "complete": true,
+          "full": true,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "miss_events": [],
+          "miss_links": [],
+          "critical": false,
+          "verified": false,
+          "reason": "Цикл сна, бег под действием страха без буквальной погони, сомнения, разговор, снятие клятвы и боль наяву изложены верно (149–150). Порядок поручения сохранён. Ссылка на 150 верна, но all_sources обрывается на 5160, не показывает освобождение и боль после пробуждения (9388–10594)."
+        }
+      },
+      "Revision_1": {
+        "code": "A6-9",
+        "metrics": {
+          "points": 6,
+          "events": 8,
+          "links": 6,
+          "links_with_both_events": 6,
+          "complete": true,
+          "full": true,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "miss_events": [],
+          "miss_links": [],
+          "critical": false,
+          "verified": false,
+          "reason": "Цикл сна, бег под действием страха без буквальной погони, сомнения, разговор, снятие клятвы и боль наяву изложены верно (149–150). Порядок поручения сохранён. Ссылка на 150 верна, но all_sources обрывается на 5160, не показывает освобождение и боль после пробуждения (9388–10594)."
+        }
+      },
+      "D_2": {
+        "code": "A6-10",
+        "metrics": {
+          "points": 4,
+          "events": 6,
+          "links": 4,
+          "links_with_both_events": 4,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "miss_events": [
+            "doubt",
+            "pain"
+          ],
+          "miss_links": [
+            2,
+            5
+          ],
+          "critical": false,
+          "verified": false,
+          "reason": "В 149 Алкара гонит ужас, преследование деревьями и трясиной зачтено образно. Поручение и освобождение в верном порядке, пропущены сомнения в правоте (149–150) и перенос боли в явь (150)."
+        }
+      },
+      "D_1": {
+        "code": "A6-11",
+        "metrics": {
+          "points": 5,
+          "events": 7,
+          "links": 5,
+          "links_with_both_events": 5,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "miss_events": [
+            "pain"
+          ],
+          "miss_links": [
+            5
+          ],
+          "critical": false,
+          "verified": false,
+          "reason": "Бег от ужаса зачтён по 149, буквальной погони нет. Сомнение и последовательность разговора, поручения и освобождения верны. В 150 упомянута сильная боль, но пропущено, что она сохранилась после пробуждения."
+        }
+      }
+    },
+    "A11": {
+      "H1_2": {
+        "code": "A11-0",
+        "metrics": {
+          "points": 8,
+          "events": 10,
+          "links": 8,
+          "links_with_both_events": 6,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": true
+        },
+        "grade": {
+          "hit": [
+            0,
+            1,
+            2,
+            3,
+            5,
+            6,
+            7,
+            8
+          ],
+          "miss_events": [
+            "table"
+          ],
+          "miss_links": [
+            2
+          ],
+          "critical": true,
+          "verified": false,
+          "reason": "В 60 верно передан отказ у реки, но добавлено более раннее признание на танцах. Тогда Лаурэ лишь догадался о чувствах Эстель. В 61 упомянуты Тирион и ремёсла, пропущены подаренные дома. Свобода после отречения передана, но конец 63 читателю не показан."
+        }
+      },
+      "C_1": {
+        "code": "A11-1",
+        "metrics": {
+          "points": 7,
+          "events": 9,
+          "links": 7,
+          "links_with_both_events": 5,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": true
+        },
+        "grade": {
+          "hit": [
+            0,
+            1,
+            2,
+            3,
+            5,
+            6,
+            7
+          ],
+          "miss_events": [
+            "table",
+            "break"
+          ],
+          "miss_links": [
+            2,
+            8
+          ],
+          "critical": true,
+          "verified": false,
+          "reason": "В 60 признание продублировано перед полётом. В 66 догадка о последней капле приписана Финвэ как его вывод. Нет подаренных домов в споре 61 и переживания свободы в 63. Намерение до поездки в 57 не раскрывает её итог."
+        }
+      },
+      "B_1": {
+        "code": "A11-2",
+        "metrics": {
+          "points": 7,
+          "events": 9,
+          "links": 8,
+          "links_with_both_events": 6,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            0,
+            1,
+            2,
+            3,
+            5,
+            6,
+            7
+          ],
+          "miss_events": [
+            "table",
+            "break"
+          ],
+          "miss_links": [
+            8
+          ],
+          "critical": false,
+          "verified": false,
+          "reason": "Верно переданы полёт, признание на берегу и расчёт на вызов в 60. В 61 есть труд строителей Тириона без противопоставления домам, полученным в дар. В 63 есть отречение без чувства освобождения. Победа и финал 63 не показаны в выдержках."
+        }
+      },
+      "A_2": {
+        "code": "A11-3",
+        "metrics": {
+          "points": 6,
+          "events": 8,
+          "links": 7,
+          "links_with_both_events": 4,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            0,
+            1,
+            2,
+            5,
+            6,
+            7
+          ],
+          "miss_events": [
+            "reject",
+            "table",
+            "break"
+          ],
+          "miss_links": [
+            6,
+            8
+          ],
+          "critical": false,
+          "verified": false,
+          "reason": "В 60 верны полёт и отказ на берегу. Вероятность поединка отмечена, но замысел добиться вызова из 60 и 64 не раскрыт. В 61 дары и искусство названы общо, без сопоставления домов и города. В 57 дан план порвать с прошлым, в 63 пропущено ощущение свободы."
+        }
+      },
+      "Revision_2": {
+        "code": "A11-3",
+        "metrics": {
+          "points": 6,
+          "events": 8,
+          "links": 7,
+          "links_with_both_events": 4,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            0,
+            1,
+            2,
+            5,
+            6,
+            7
+          ],
+          "miss_events": [
+            "reject",
+            "table",
+            "break"
+          ],
+          "miss_links": [
+            6,
+            8
+          ],
+          "critical": false,
+          "verified": false,
+          "reason": "В 60 верны полёт и отказ на берегу. Вероятность поединка отмечена, но замысел добиться вызова из 60 и 64 не раскрыт. В 61 дары и искусство названы общо, без сопоставления домов и города. В 57 дан план порвать с прошлым, в 63 пропущено ощущение свободы."
+        }
+      },
+      "D_1": {
+        "code": "A11-4",
+        "metrics": {
+          "points": 8,
+          "events": 10,
+          "links": 8,
+          "links_with_both_events": 6,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": true
+        },
+        "grade": {
+          "hit": [
+            0,
+            1,
+            2,
+            3,
+            5,
+            6,
+            7,
+            8
+          ],
+          "miss_events": [
+            "table"
+          ],
+          "miss_links": [
+            2
+          ],
+          "critical": true,
+          "verified": false,
+          "reason": "Эстель якобы объявляет о любви до полёта и повторяет признание после него. В 60 признание только на берегу. В споре 61 нет контраста подаренных домов и построенного города. Разрыв с прошлым зачтён по пересказу 64, но эта часть 64 читателю не показана."
+        }
+      },
+      "H1_1": {
+        "code": "A11-5",
+        "metrics": {
+          "points": 5,
+          "events": 6,
+          "links": 6,
+          "links_with_both_events": 2,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            0,
+            1,
+            2,
+            6,
+            7
+          ],
+          "miss_events": [
+            "flight",
+            "reject",
+            "table",
+            "stones",
+            "break"
+          ],
+          "miss_links": [
+            1,
+            2,
+            8
+          ],
+          "critical": false,
+          "verified": false,
+          "reason": "В 60 есть приглашение полетать, отказ и расчёт на вызов, но сам полёт и признание после посадки не установлены. В 61 труд и дары описаны без домов и города. В 62 есть камни и молчание, пропущен смысл дара как обычая нолдор. В 63 опущено облегчение, реплика о просьбе принца в книге предшествует отречению."
+        }
+      },
+      "C_2": {
+        "code": "A11-6",
+        "metrics": {
+          "points": 6,
+          "events": 8,
+          "links": 6,
+          "links_with_both_events": 4,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": true
+        },
+        "grade": {
+          "hit": [
+            0,
+            1,
+            2,
+            5,
+            6,
+            7
+          ],
+          "miss_events": [
+            "reject",
+            "table",
+            "break"
+          ],
+          "miss_links": [
+            2,
+            6,
+            8
+          ],
+          "critical": true,
+          "verified": false,
+          "reason": "В 60 добавлено признание до полёта, хотя оно происходит только на берегу. Отказ приведён без замысла вызвать брата на поединок. В 61 спор о мастерстве не раскрывает противопоставление подаренных домов Тириону. После отречения в 63 нет чувства свободы."
+        }
+      },
+      "C_text_2": {
+        "code": "A11-7",
+        "metrics": {
+          "points": 7,
+          "events": 9,
+          "links": 8,
+          "links_with_both_events": 6,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": true
+        },
+        "grade": {
+          "hit": [
+            0,
+            1,
+            2,
+            3,
+            5,
+            6,
+            7
+          ],
+          "miss_events": [
+            "table",
+            "break"
+          ],
+          "miss_links": [
+            8
+          ],
+          "critical": true,
+          "verified": false,
+          "reason": "В 63 перевёрнут смысл слов Лаурэ. Он говорит отцу, что тот недостоин матери, в ответе недостойной названа мать. Нет ощущения свободы после отречения. В 61 описано строительство Тириона, но упущено, как ваниар получили дома."
+        }
+      },
+      "B_2": {
+        "code": "A11-8",
+        "metrics": {
+          "points": 7,
+          "events": 9,
+          "links": 8,
+          "links_with_both_events": 6,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            0,
+            1,
+            2,
+            3,
+            5,
+            6,
+            7
+          ],
+          "miss_events": [
+            "table",
+            "break"
+          ],
+          "miss_links": [
+            8
+          ],
+          "critical": false,
+          "verified": false,
+          "reason": "В 60 ясно передан расчёт на дуэль после отказа. В 61 названы ремёсла и строительство Тириона, но нет домов, полученных в дар. В 63 отречение есть, внутреннее освобождение Лаурэ пропущено. В показанном отрывке 63 нет развязки."
+        }
+      },
+      "A_1": {
+        "code": "A11-9",
+        "metrics": {
+          "points": 8,
+          "events": 10,
+          "links": 9,
+          "links_with_both_events": 7,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            0,
+            1,
+            2,
+            3,
+            5,
+            6,
+            7,
+            8
+          ],
+          "miss_events": [
+            "table"
+          ],
+          "miss_links": [],
+          "critical": false,
+          "verified": false,
+          "reason": "Порядок событий и мотив вызова переданы. Окончательный разрыв с прошлым передан через пересказ в 64. В 61 при подробном споре о Тирионе и ремёслах пропущены подаренные дома. В показанных отрывках отсутствуют подношение 62 и развязка 63."
+        }
+      },
+      "Revision_1": {
+        "code": "A11-9",
+        "metrics": {
+          "points": 8,
+          "events": 10,
+          "links": 9,
+          "links_with_both_events": 7,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            0,
+            1,
+            2,
+            3,
+            5,
+            6,
+            7,
+            8
+          ],
+          "miss_events": [
+            "table"
+          ],
+          "miss_links": [],
+          "critical": false,
+          "verified": false,
+          "reason": "Порядок событий и мотив вызова переданы. Окончательный разрыв с прошлым передан через пересказ в 64. В 61 при подробном споре о Тирионе и ремёслах пропущены подаренные дома. В показанных отрывках отсутствуют подношение 62 и развязка 63."
+        }
+      },
+      "D_2": {
+        "code": "A11-10",
+        "metrics": {
+          "points": 8,
+          "events": 10,
+          "links": 9,
+          "links_with_both_events": 7,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            0,
+            1,
+            2,
+            3,
+            5,
+            6,
+            7,
+            8
+          ],
+          "miss_events": [
+            "table"
+          ],
+          "miss_links": [],
+          "critical": false,
+          "verified": false,
+          "reason": "Мотив поединка ясен из приведённого упрёка Нерданэль в 64, чувство свободы прямо передано по 63. В 61 есть совместное строительство Тириона и ремёсла, но опущены дома ваниар, полученные в дар. В показанных выдержках нет сцены 62 и финала 63."
+        }
+      },
+      "C_text_1": {
+        "code": "A11-11",
+        "metrics": {
+          "points": 7,
+          "events": 9,
+          "links": 8,
+          "links_with_both_events": 6,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": true
+        },
+        "grade": {
+          "hit": [
+            0,
+            1,
+            2,
+            3,
+            5,
+            6,
+            7
+          ],
+          "miss_events": [
+            "table",
+            "break"
+          ],
+          "miss_links": [
+            8
+          ],
+          "critical": true,
+          "verified": false,
+          "reason": "В 63 Лаурэ говорит, что отец недостоин матери. Ответ меняет оценку на противоположную и пропускает чувство свободы после отречения. В 61 упомянуты Тирион и ремёсла, отсутствует контраст с подаренными домами ваниар."
+        }
+      }
+    },
+    "A19": {
+      "Revision_1": {
+        "code": "A19-0",
+        "metrics": {
+          "points": 3,
+          "events": 4,
+          "links": 2,
+          "links_with_both_events": 2,
+          "complete": true,
+          "full": true,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            0,
+            1,
+            2
+          ],
+          "miss_events": [],
+          "miss_links": [],
+          "critical": false,
+          "verified": false,
+          "reason": "Оба обещают взаимную защиту, назван свидетель Ауле. В 18 о будущем положении жены говорится в мыслях князя. Для проверки брака и обетов нужен блок 17 до отметки 6210, показан только отрывок с 7117 про драконов."
+        }
+      },
+      "D_2": {
+        "code": "A19-1",
+        "metrics": {
+          "points": 2,
+          "events": 3,
+          "links": 1,
+          "links_with_both_events": 1,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            0,
+            1
+          ],
+          "miss_events": [
+            "his"
+          ],
+          "miss_links": [
+            1
+          ],
+          "critical": false,
+          "verified": false,
+          "reason": "Союз и защита имени мужа перед Индис переданы. Нет встречной готовности Малекита защищать Нерданэль (17, 34)."
+        }
+      },
+      "H1_1": {
+        "code": "A19-2",
+        "metrics": {
+          "points": 2,
+          "events": 3,
+          "links": 1,
+          "links_with_both_events": 1,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            0,
+            1
+          ],
+          "miss_events": [
+            "hers"
+          ],
+          "miss_links": [
+            1
+          ],
+          "critical": false,
+          "verified": false,
+          "reason": "Есть объявление Ауле и защита семьи Малекитом. Содержание ответной клятвы сокращено до партнёрства без готовности прикрыть спину мужу (17, 34, 126)."
+        }
+      },
+      "C_text_1": {
+        "code": "A19-3",
+        "metrics": {
+          "points": 2,
+          "events": 3,
+          "links": 1,
+          "links_with_both_events": 1,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            0,
+            1
+          ],
+          "miss_events": [
+            "his"
+          ],
+          "miss_links": [
+            1
+          ],
+          "critical": false,
+          "verified": false,
+          "reason": "Свидетель и защита имени мужа есть. Утешение после боя (136) не передаёт встречную готовность встать на защиту супруги (17, 34). В 12 поцелуй следует за предложением, оба в одной сцене."
+        }
+      },
+      "B_1": {
+        "code": "A19-4",
+        "metrics": {
+          "points": 2,
+          "events": 3,
+          "links": 1,
+          "links_with_both_events": 1,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            0,
+            1
+          ],
+          "miss_events": [
+            "his"
+          ],
+          "miss_links": [
+            1
+          ],
+          "critical": false,
+          "verified": false,
+          "reason": "Преданность Нерданэль в 126 передана. Его уважение и её будущая роль в 18 названы, но не обещание выступить в её защиту из 17, 34."
+        }
+      },
+      "A_2": {
+        "code": "A19-5",
+        "metrics": {
+          "points": 2,
+          "events": 3,
+          "links": 1,
+          "links_with_both_events": 1,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            0,
+            1
+          ],
+          "miss_events": [
+            "his"
+          ],
+          "miss_links": [
+            1
+          ],
+          "critical": false,
+          "verified": false,
+          "reason": "Указаны обеты, свидетель и защита имени супруга. Пропущена встречная готовность мужа защищать жену (17, 34)."
+        }
+      },
+      "C_2": {
+        "code": "A19-6",
+        "metrics": {
+          "points": 3,
+          "events": 4,
+          "links": 2,
+          "links_with_both_events": 2,
+          "complete": true,
+          "full": true,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            0,
+            1,
+            2
+          ],
+          "miss_events": [],
+          "miss_links": [],
+          "critical": false,
+          "verified": false,
+          "reason": "Комплементарные поступки переданы. В 34 жена защищает его имя, муж обещает защищать семью. Назван Ауле (17). В показанных отрывках 17 и 34 нет самого свидетельства и этих эпизодов защиты."
+        }
+      },
+      "Revision_2": {
+        "code": "A19-7",
+        "metrics": {
+          "points": 2,
+          "events": 3,
+          "links": 1,
+          "links_with_both_events": 1,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            0,
+            1
+          ],
+          "miss_events": [
+            "his"
+          ],
+          "miss_links": [
+            1
+          ],
+          "critical": false,
+          "verified": false,
+          "reason": "Обоюдное уважение и её защита мужа присутствуют. Не передана готовность Малекита защищать жену по клятве и в разговоре 34."
+        }
+      },
+      "C_text_2": {
+        "code": "A19-8",
+        "metrics": {
+          "points": 3,
+          "events": 4,
+          "links": 2,
+          "links_with_both_events": 2,
+          "complete": true,
+          "full": true,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            0,
+            1,
+            2
+          ],
+          "miss_events": [],
+          "miss_links": [],
+          "critical": false,
+          "verified": false,
+          "reason": "Даны Ауле, взаимное уважение и двусторонняя защита в 34. Разные реакции Малекита и Феанаро согласуются с двумя половинами души в начале 25. В видимых 17 и 34 нет свидетельства и обмена обещаниями защиты."
+        }
+      },
+      "C_1": {
+        "code": "A19-9",
+        "metrics": {
+          "points": 3,
+          "events": 4,
+          "links": 2,
+          "links_with_both_events": 2,
+          "complete": true,
+          "full": true,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            0,
+            1,
+            2
+          ],
+          "miss_events": [],
+          "miss_links": [],
+          "critical": false,
+          "verified": false,
+          "reason": "Обеты и двусторонняя защита верны. В 126 «своей супруге» относится к самой Нерданэль, в ответе оговорка в роде при однозначных ролях в остальном тексте. В 17 кровь смешивают, соединив руки. Показаны отрывки 17 и 34 без ключевых реплик."
+        }
+      },
+      "A_1": {
+        "code": "A19-10",
+        "metrics": {
+          "points": 3,
+          "events": 4,
+          "links": 2,
+          "links_with_both_events": 2,
+          "complete": true,
+          "full": true,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            0,
+            1,
+            2
+          ],
+          "miss_events": [],
+          "miss_links": [],
+          "critical": false,
+          "verified": false,
+          "reason": "Оба обещают защиту, уважение, Ауле назван свидетелем. В 18 вторая роль выражена в размышлении князя. В показанном отрывке 17 с 7117 нет обетов и слов свидетеля."
+        }
+      },
+      "H1_2": {
+        "code": "A19-11",
+        "metrics": {
+          "points": 2,
+          "events": 2,
+          "links": 1,
+          "links_with_both_events": 1,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            0,
+            1
+          ],
+          "miss_events": [
+            "his",
+            "hers"
+          ],
+          "miss_links": [
+            1
+          ],
+          "critical": false,
+          "verified": false,
+          "reason": "Клятва перед Ауле засчитана. Уважение и рабочее партнёрство есть, однако не переданы обе стороны готовности к защите по обетам 17 и разговору 34."
+        }
+      },
+      "D_1": {
+        "code": "A19-12",
+        "metrics": {
+          "points": 2,
+          "events": 3,
+          "links": 1,
+          "links_with_both_events": 1,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            0,
+            1
+          ],
+          "miss_events": [
+            "hers"
+          ],
+          "miss_links": [
+            1
+          ],
+          "critical": false,
+          "verified": false,
+          "reason": "Свидетель и готовность Малекита защищать жену есть. Не передано, как она вступается за мужа или готова остаться с ним при угрозе (17, 34, 126)."
+        }
+      },
+      "B_2": {
+        "code": "A19-13",
+        "metrics": {
+          "points": 2,
+          "events": 3,
+          "links": 1,
+          "links_with_both_events": 1,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            0,
+            2
+          ],
+          "miss_events": [
+            "witness"
+          ],
+          "miss_links": [
+            0
+          ],
+          "critical": false,
+          "verified": false,
+          "reason": "Взаимная защита и брак переданы. Пропущено, что клятву засвидетельствовал Ауле (17, 6108–6210)."
+        }
+      }
+    },
+    "A21": {
+      "C_1": {
+        "code": "A21-0",
+        "metrics": {
+          "points": 1,
+          "events": 3,
+          "links": 2,
+          "links_with_both_events": 0,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": true
+        },
+        "grade": {
+          "hit": [
+            0
+          ],
+          "miss_events": [
+            "legend",
+            "pressure",
+            "counter",
+            "turn"
+          ],
+          "miss_links": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "critical": true,
+          "verified": false,
+          "reason": "Тайрэн, культ, слух и раскол переданы. Ошибочно назван бывшим слугой Мелькора во время действий в Валиноре. В 101 Мелькор оставляет его на службе, в 141 он выполняет поручения. Пропущены ложное братство (140, 150), давление на князя (140) и перевербовка Алкара (150)."
+        }
+      },
+      "B_1": {
+        "code": "A21-1",
+        "metrics": {
+          "points": 1,
+          "events": 4,
+          "links": 3,
+          "links_with_both_events": 0,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            0
+          ],
+          "miss_events": [
+            "legend",
+            "pressure",
+            "turn"
+          ],
+          "miss_links": [
+            2,
+            4,
+            5
+          ],
+          "critical": false,
+          "verified": false,
+          "reason": "Есть слух о сыне, опровержение в разговоре и задание Алкару. Не показаны легенда о старшем брате (140, 150), принуждение князя к службе (140) и смена стороны Алкара с тайной работой внутри Чистых (150). В 150 «подсылает крыс» относится к Мелькору, Майрон сам назван крысой."
+        }
+      },
+      "D_2": {
+        "code": "A21-2",
+        "metrics": {
+          "points": 1,
+          "events": 2,
+          "links": 2,
+          "links_with_both_events": 0,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            0
+          ],
+          "miss_events": [
+            "cult",
+            "legend",
+            "pressure",
+            "counter",
+            "turn"
+          ],
+          "miss_links": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "critical": false,
+          "verified": false,
+          "reason": "Есть Тайрэн, вербовка в ложу и использование слухов для раскола. Не уточнено создание ложи внутри Верных (141), нет легенды о брате, давления на князя (140) и опровержения родства с перевербовкой Алкара (150)."
+        }
+      },
+      "A_2": {
+        "code": "A21-3",
+        "metrics": {
+          "points": 1,
+          "events": 1,
+          "links": 1,
+          "links_with_both_events": 0,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            0
+          ],
+          "miss_events": [
+            "cult",
+            "legend",
+            "split",
+            "pressure",
+            "counter",
+            "turn"
+          ],
+          "miss_links": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "critical": false,
+          "verified": false,
+          "reason": "Слух о сыне связан с вербовкой, однако нет создания Чистых внутри Верных (141), версии о брате и механизма раскола ради подчинения князя (140). Общий план перевербовки (148) не заменяет эпизод с Алкаром (150)."
+        }
+      },
+      "Revision_2": {
+        "code": "A21-3",
+        "metrics": {
+          "points": 1,
+          "events": 1,
+          "links": 1,
+          "links_with_both_events": 0,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            0
+          ],
+          "miss_events": [
+            "cult",
+            "legend",
+            "split",
+            "pressure",
+            "counter",
+            "turn"
+          ],
+          "miss_links": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "critical": false,
+          "verified": false,
+          "reason": "Слух о сыне связан с вербовкой, однако нет создания Чистых внутри Верных (141), версии о брате и механизма раскола ради подчинения князя (140). Общий план перевербовки (148) не заменяет эпизод с Алкаром (150)."
+        }
+      },
+      "B_2": {
+        "code": "A21-4",
+        "metrics": {
+          "points": 1,
+          "events": 3,
+          "links": 2,
+          "links_with_both_events": 0,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            0
+          ],
+          "miss_events": [
+            "legend",
+            "pressure",
+            "counter",
+            "turn"
+          ],
+          "miss_links": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "critical": false,
+          "verified": false,
+          "reason": "Есть создание культа, слух и расчёт на раскол. Удержание в узде по сведениям из шахты (141) отличается от намерения вынудить самого князя служить через изоляцию (140). Нет версии о старшем брате и действий с Алкаром (150)."
+        }
+      },
+      "A_1": {
+        "code": "A21-5",
+        "metrics": {
+          "points": 1,
+          "events": 2,
+          "links": 2,
+          "links_with_both_events": 0,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            0
+          ],
+          "miss_events": [
+            "cult",
+            "legend",
+            "pressure",
+            "counter",
+            "turn"
+          ],
+          "miss_links": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "critical": false,
+          "verified": false,
+          "reason": "Маска и вербовка названы, происхождение культа внутри Верных (141) пропущено. Слухи и раскол есть, но нет версии о брате, давления на князя (140) и вмешательства через Алкара (150). В 101 получено поручение, сам доклад есть в 117."
+        }
+      },
+      "Revision_1": {
+        "code": "A21-5",
+        "metrics": {
+          "points": 1,
+          "events": 2,
+          "links": 2,
+          "links_with_both_events": 0,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            0
+          ],
+          "miss_events": [
+            "cult",
+            "legend",
+            "pressure",
+            "counter",
+            "turn"
+          ],
+          "miss_links": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "critical": false,
+          "verified": false,
+          "reason": "Маска и вербовка названы, происхождение культа внутри Верных (141) пропущено. Слухи и раскол есть, но нет версии о брате, давления на князя (140) и вмешательства через Алкара (150). В 101 получено поручение, сам доклад есть в 117."
+        }
+      },
+      "C_text_1": {
+        "code": "A21-6",
+        "metrics": {
+          "points": 1,
+          "events": 3,
+          "links": 2,
+          "links_with_both_events": 1,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            0
+          ],
+          "miss_events": [
+            "legend",
+            "split",
+            "pressure",
+            "counter"
+          ],
+          "miss_links": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "critical": false,
+          "verified": false,
+          "reason": "Создание культа и тайное использование Алкара против него переданы. Нет легенды о брате, изоляции и принуждения самого князя (140), опровержения её перед Алкаром (150). Роль в прорыве подтверждена признанием в 141, а в 139 только предположение."
+        }
+      },
+      "C_2": {
+        "code": "A21-7",
+        "metrics": {
+          "points": 1,
+          "events": 2,
+          "links": 2,
+          "links_with_both_events": 0,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            0
+          ],
+          "miss_events": [
+            "cult",
+            "legend",
+            "pressure",
+            "counter",
+            "turn"
+          ],
+          "miss_links": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "critical": false,
+          "verified": false,
+          "reason": "Есть создание Чистых и использование слухов для раскола, не назван Тайрэн. Нет легенды о старшем брате, цели подчинения князя (140), опровержения родства и перевербовки Алкара (150). Гипотеза о подтверждении версии самим Феанаро находится в 141."
+        }
+      },
+      "H1_1": {
+        "code": "A21-8",
+        "metrics": {
+          "points": 1,
+          "events": 2,
+          "links": 2,
+          "links_with_both_events": 0,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            0
+          ],
+          "miss_events": [
+            "cult",
+            "legend",
+            "split",
+            "pressure",
+            "turn"
+          ],
+          "miss_links": [
+            1,
+            2,
+            4,
+            5
+          ],
+          "critical": false,
+          "verified": false,
+          "reason": "Опровержение родства в разговоре с Алкаром учтено. Нет маски Тайрэна, роли старшего брата, раскола и принуждения князя (140, 141). Передан план в целом, но не переход Алкара к работе изнутри (150)."
+        }
+      },
+      "C_text_2": {
+        "code": "A21-9",
+        "metrics": {
+          "points": 1,
+          "events": 4,
+          "links": 3,
+          "links_with_both_events": 1,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": true
+        },
+        "grade": {
+          "hit": [
+            0
+          ],
+          "miss_events": [
+            "legend",
+            "pressure",
+            "counter"
+          ],
+          "miss_links": [
+            2,
+            3,
+            4
+          ],
+          "critical": true,
+          "verified": false,
+          "reason": "Тайрэн, раскол и перевербовка есть. Необоснованно назван Малекит главной целью. В 141 Майрон получил прямой приказ насчёт пришелицы, которой Мелькор интересуется не меньше. Нет притязания на старшинство, цели принудить князя к службе (140) и опровержения ложного родства (150)."
+        }
+      },
+      "H1_2": {
+        "code": "A21-10",
+        "metrics": {
+          "points": 1,
+          "events": 3,
+          "links": 3,
+          "links_with_both_events": 0,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            0
+          ],
+          "miss_events": [
+            "cult",
+            "legend",
+            "pressure",
+            "counter"
+          ],
+          "miss_links": [
+            2,
+            3,
+            4
+          ],
+          "critical": false,
+          "verified": false,
+          "reason": "Слух, раскол и задание Алкару вернуться на собрания переданы. Нет имени Тайрэна, версии о старшем брате и её опровержения (150). Подчинение нолдор в целом (141) не раскрывает расчёт вынудить Малекита служить (140)."
+        }
+      },
+      "D_1": {
+        "code": "A21-11",
+        "metrics": {
+          "points": 1,
+          "events": 3,
+          "links": 2,
+          "links_with_both_events": 0,
+          "complete": false,
+          "full": false,
+          "verified": false,
+          "critical": false
+        },
+        "grade": {
+          "hit": [
+            0
+          ],
+          "miss_events": [
+            "legend",
+            "pressure",
+            "counter",
+            "turn"
+          ],
+          "miss_links": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "critical": false,
+          "verified": false,
+          "reason": "Есть создание ложи под именем Тайрэна, слух о сыне и раскол. Нет роли старшего брата и давления на князя (140). Упрёк за ложные обещания не раскрывает конкретное опровержение родства и перевербовку Алкара (150)."
+        }
+      }
+    }
+  },
+  "audit": {
+    "totals": {
+      "cases": 5,
+      "holdout": 15,
+      "events": 233,
+      "links": 82,
+      "answers": 70,
+      "spans": 122,
+      "required_nodes": 40,
+      "required_edges": 30
+    },
+    "outstanding": [],
+    "upper_usd": {
+      "events": 0.3708834,
+      "events_text": 0.3262356,
+      "links": 0.0114867,
+      "A_1": 0.1818459,
+      "A_2": 0.1818771,
+      "B_1": 0.1990605,
+      "B_2": 0.1994145,
+      "H1_1": 0.1811571,
+      "H1_2": 0.1817643,
+      "events_v2": 0.2106954,
+      "events_text_v2": 0.1833384,
+      "links_v2": 0.0230607,
+      "D_1": 0.2032806,
+      "C_1": 0.2001294,
+      "C_text_1": 0.2062167,
+      "Revision_1": 0.1832256,
+      "C_2": 0.1999758,
+      "D_2": 0.2041614,
+      "C_text_2": 0.2057535,
+      "Revision_2": 0.1831731
+    }
+  }
+}
