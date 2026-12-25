@@ -165,7 +165,8 @@ class OpenSearchStore:
         pickle_documents_path = settings.ES_PICKLE_DOCUMENTS_PATH
         
         # Загружаем документы если не предоставлены
-        if not documents and pickle_documents_path and os.path.exists(pickle_documents_path):
+        if (not settings.SCENE20_ENABLED and not documents and pickle_documents_path
+                and os.path.exists(pickle_documents_path)):
             try:
                 with open(pickle_documents_path, "rb") as f:
                     documents = pickle.load(f)
@@ -197,15 +198,20 @@ class OpenSearchStore:
         
         # Настраиваем векторный ретривер
         try:
+            # Scene20 has a separate lexical search over the active snapshot.
+            k = (
+                settings.PHASE_A_RECALL_K
+                if settings.SCENE20_ENABLED else settings.ES_RETRIEVER_K
+            )
             es_retriever = self._vector_store.as_retriever(
                 search_type="similarity_score_threshold",
                 search_kwargs={
-                    "k": settings.ES_RETRIEVER_K,
+                    "k": k,
                     "score_threshold": settings.ES_SIMILARITY_THRESHOLD,
                 },
             )
             logger.debug(
-                f"Vector retriever initialized with k={settings.ES_RETRIEVER_K}, "
+                f"Vector retriever initialized with k={k}, "
                 f"threshold={settings.ES_SIMILARITY_THRESHOLD}"
             )
         except Exception as e:

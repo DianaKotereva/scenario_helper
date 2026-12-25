@@ -246,6 +246,81 @@ def test_followup_respects_batch_limit(
     assert generator.call_count == 1
 
 
+@pytest.mark.parametrize("enabled,summaries", [(True, True), (False, True), (True, False)])
+def test_scene20_live_graph_and_fallback(
+    monkeypatch: pytest.MonkeyPatch, generator: Mock, enabled: bool, summaries: bool,
+) -> None:
+    book = {i: f"Запись {i}" for i in range(32)}
+    data = {"chapters": [{"chapter_id": i, "text": t} for i, t in book.items()]}
+    if summaries:
+        data["chapter_summaries"] = [
+            {"chapter_id": i, "summary": "Пожар маяка" if i == 30 else "Дорога"}
+            for i in book
+        ]
+    monkeypatch.setattr(nodes, "snapshot", lambda: ("full", data))
+    monkeypatch.setattr(nodes.settings, "SCENE20_ENABLED", enabled)
+    calls: list[list[int]] = []
+
+    def run_tool(tool_name: str, **kwargs: Any) -> dict[str, Any]:
+        if tool_name == "semantic_search":
+            return {"hints": {"chapter_ids": [1, 3, 5, 7, 9, 11]}}
+        if tool_name == "fulltext_keyword_search":
+            return {"hints": {"chapter_ids": list(range(0, 27, 2))}}
+        if tool_name == "chapter_fetch":
+            ids = kwargs["chapter_ids"]
+            calls.append(ids)
+            assert kwargs["max_chapters"] == len(ids)
+            return {
+                "selected_items": [{"chapter_id": i, "snippet": book[i]} for i in ids],
+                "context": {"chapters_text": "\n".join(book[i] for i in ids)},
+            }
+        if tool_name == "deterministic_entity_search":
+            return {"selected_items": [{"chapters": [30, 30]}],
+                    "context": {"entities_text": "Карточка смотрителя"}}
+        if tool_name == "deterministic_graph_expand":
+            return {"selected_items": {
+                "relations": [{"chapter_id": i} for i in [3, 27, 28, 29, 30]],
+                "chapters": [{"chapter_id": 3, "snippet": book[3]}],
+            }, "context": {"relations_text": "Свидетели пожара"}}
+        return {}
+
+    monkeypatch.setattr(nodes.retrieve_agent, "run_tool", run_tool)
+    state = app.invoke({"user_question": "Где произошёл пожар маяка?"})
+    first, second = calls
+    assert first == list(range(12))
+    assert state["read_chapter_ids"] == first + second
+    assert len(set(first + second)) == len(first + second)
+    context = str(generator.call_args.kwargs["context"])
+    assert "Карточка смотрителя" in context and "Свидетели пожара" in context
+    if enabled and summaries:
+        assert state["reading_policy"] == "Scene20"
+        assert len(second) == 8 and second[0] == 30
+        assert book[30] in context
+    else:
+        assert state["reading_policy"] == "graph"
+        assert second == [27, 28, 29]
+    assert generator.call_count == 1
+
+
+@pytest.mark.parametrize("enabled", [True, False])
+def test_scene20_vector_profile(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, enabled: bool,
+) -> None:
+    store = OpenSearchStore.__new__(OpenSearchStore)
+    store._vector_store = Mock()
+    path = tmp_path / "legacy.pkl"
+    path.touch()
+    monkeypatch.setattr(nodes.settings, "ES_PICKLE_DOCUMENTS_PATH", str(path))
+    monkeypatch.setattr(nodes.settings, "SCENE20_ENABLED", enabled)
+    monkeypatch.setattr(nodes.settings, "PHASE_A_RECALL_K", 20)
+    monkeypatch.setattr(nodes.settings, "ES_RETRIEVER_K", 50)
+    with patch("src.agent.vector_store.retriever.pickle.load", return_value=[]) as load:
+        store._setup_retriever()
+    assert load.call_count == int(not enabled)
+    params = store._vector_store.as_retriever.call_args.kwargs
+    assert params["search_kwargs"]["k"] == (20 if enabled else 50)
+
+
 def test_model_reports_insufficient_evidence(generator: Mock) -> None:
     generator.return_value = {"final_answer": "Подтверждения нет.", "has_evidence": False}
     state = nodes.final_answer_node({"user_question": "Когда?", "context": [{"text": "Поле."}]})

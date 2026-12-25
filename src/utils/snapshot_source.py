@@ -15,7 +15,7 @@ Snapshot = dict[str, list[dict[str, Any]]]
 Mode = Literal["full", "text_only", "unavailable"]
 _FILES = (
     "chapters", "entities_merged", "entities",
-    "relations_merged", "relations", "entity_chapter_index",
+    "relations_merged", "relations", "entity_chapter_index", "chapter_summaries",
 )
 
 
@@ -156,6 +156,22 @@ def _load(
         logger.warning("Text-only snapshot at %s: %s", base, exc)
         return "text_only", data
     data.update(graph)
+    if "chapter_summaries" in names:
+        try:
+            summaries = _rows(base / "chapter_summaries.jsonl")
+            seen: set[int] = set()
+            for row in summaries:
+                cid = row.get("chapter_id")
+                if (type(cid) is not int or cid not in known or cid in seen
+                        or not isinstance(row.get("summary"), str)
+                        or not row["summary"].strip()):
+                    raise ValueError("Invalid or duplicate chapter summary")
+                seen.add(cid)
+            if seen != known:
+                raise ValueError("Incomplete chapter summaries")
+            data["chapter_summaries"] = summaries
+        except (OSError, ValueError) as exc:
+            logger.warning("Cannot use Scene20 summaries at %s: %s", base, exc)
     return "full", data
 
 

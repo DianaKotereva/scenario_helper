@@ -33,6 +33,8 @@ CHAPTERS_INDEX_NAME: str = os.getenv("CHAPTERS_INDEX_NAME", f"{ES_INDEX_NAME}cha
 INCLUDE_FULL_CHAPTERS: bool = os.getenv("INCLUDE_FULL_CHAPTERS", "True") == "True"
 MAX_CHAPTERS_IN_CONTEXT: int = int(os.getenv("MAX_CHAPTERS_IN_CONTEXT", "3"))
 MAX_CHAPTER_TOKENS: int = int(os.getenv("MAX_CHAPTER_TOKENS", "15000"))
+# Retrieval policy, independent of optional generator-side context packing.
+SCENE20_ENABLED: bool = os.getenv("SCENE20_ENABLED", "true").lower() == "true"
 # Optional P0 comparison. Full retrieved blocks remain the default.
 GENERATOR_SCENES: bool = os.getenv("GENERATOR_SCENES", "false").lower() == "true"
 GENERATOR_SCENE_RADIUS: int = int(os.getenv("GENERATOR_SCENE_RADIUS", "1800"))

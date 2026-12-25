@@ -6,7 +6,7 @@ import sys
 from collect import book, _append_context_from_tool, answer_agent
 from planning import summaries
 from profiles import ROOT as PREV, dump, read, sha
-from src.agent.services.expanded_reading import ReadingPolicy, expanded_reading
+from src.agent.services.expanded_reading import SCENE20, ReadingPolicy, expanded_reading
 from src.agent.services.search_experiment import size
 
 ROOT = Path(__file__).resolve().parent
@@ -14,7 +14,7 @@ POLICIES = dict(
     B0=ReadingPolicy("initial", graph_extra=3),
     Graph10=ReadingPolicy("initial", graph_extra=10),
     Mix20=ReadingPolicy("mixed", 20),
-    Scene20=ReadingPolicy("episode", 20),
+    Scene20=SCENE20,
     Both30=ReadingPolicy("episode", 20, 10),
     Window30=ReadingPolicy("episode", 20, 10, 18000),
 )

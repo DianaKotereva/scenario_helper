@@ -1,4 +1,4 @@
-"""Selectable evidence budgets for book retrieval experiments."""
+"""Scene20 reading policy shared by the live agent and retrieval experiments."""
 
 from __future__ import annotations
 
@@ -21,6 +21,39 @@ class ReadingPolicy:
     primary_target: int = 0
     graph_extra: int = 0
     window_chars: int = 0
+
+
+SCENE20 = ReadingPolicy("episode", 20)
+INITIAL_READS = 12
+
+
+def scene20_followup(
+    question: str, observations: list[Row], snapshot: dict[str, list[Row]],
+) -> list[int] | None:
+    """Return one additional batch. None requests the legacy graph fallback."""
+    summaries = {
+        r["chapter_id"]: r["summary"] for r in snapshot.get("chapter_summaries", [])
+    }
+    if not summaries:
+        return None
+    by_tool = {r["tool_name"]: r for r in observations}
+    required = (
+        "semantic_search", "fulltext_keyword_search", "chapter_fetch",
+        "async_chapter_analysis", "deterministic_entity_search",
+        "deterministic_graph_expand",
+    )
+    if any(name not in by_tool or by_tool[name].get("error") for name in required):
+        return None
+    rows = [by_tool[name] for name in required]
+    book = {r["chapter_id"]: r["text"] for r in snapshot["chapters"]}
+    if not set(rows[2]["input"]["chapter_ids"]) <= summaries.keys():
+        return None
+    if not isinstance(rows[-1].get("selected_items"), dict):
+        return None
+    if not isinstance(rows[-2].get("selected_items"), list):
+        return None
+    selection = expanded_reading(question, rows, book, summaries, [], SCENE20)
+    return selection["full"][len(selection["first"]):]
 
 
 def expanded_reading(

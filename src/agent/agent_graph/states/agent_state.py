@@ -32,6 +32,7 @@ class AgentState(TypedDict):
     read_chapter_ids: List[int]
     missing_chapter_ids: List[int]
     graph_chapter_ids: List[int]
+    reading_policy: str
     failed_tools: List[str]
     source_fragments: List[Dict[str, Any]]
     scene_trace: List[Dict[str, Any]]

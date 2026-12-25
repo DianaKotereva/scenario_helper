@@ -13,6 +13,7 @@ from src.agent.agent_graph.states.agent_state import AgentState
 from src.agent.prompts import answer_agent, retrieve_agent
 from src.agent.prompts.final_answer_prompt import AnswerFormatError
 from src.agent.prompts.output_models import FinalAnswerOutput
+from src.agent.services.expanded_reading import INITIAL_READS, scene20_followup
 from src.agent.services.scene_context import scene_context
 from src.utils.snapshot_source import snapshot, snapshot_mode
 
@@ -165,26 +166,38 @@ def _prepare_next_tool_call(state: AgentState) -> None:
         }
         reason = "coverage safety-net over raw chapter texts"
     else:
-        # A graph pass gets a single bounded follow-up batch, even when its
-        # result contains substantially more sources than fit in that batch.
+        # Both policies perform at most one follow-up after graph expansion.
         if state.get("last_tool_name") in {"chapter_fetch", "chapter_lookup"}:
             state["final_ready"] = True
             state["pending_tool_call"] = {}
-            state["route_reason"] = "graph reading budget consumed"
+            state["route_reason"] = "follow-up reading complete"
             return
         already_requested = set(state["requested_chapter_ids"])
-        ids = [
-            cid for cid in state["graph_chapter_ids"]
-            if cid not in already_requested
-        ][:max(0, settings.MAX_CHAPTERS_IN_CONTEXT)]
+        followup = None
+        if settings.SCENE20_ENABLED and state.get("snapshot_mode") == "full":
+            try:
+                followup = scene20_followup(
+                    state["user_question"], state["observations"], snapshot()[1],
+                )
+            except (KeyError, TypeError, ValueError) as exc:
+                logger.warning("Scene20 unavailable, using graph follow-up: %s", exc)
+        if followup is None:
+            ids = [
+                cid for cid in state["graph_chapter_ids"]
+                if cid not in already_requested
+            ][:max(0, settings.MAX_CHAPTERS_IN_CONTEXT)]
+            reason = "ground new graph sources"
+        else:
+            ids = [cid for cid in followup if cid not in already_requested]
+            reason = "Scene20: read ranked episode sources"
+        state["reading_policy"] = "Scene20" if followup is not None else "graph"
         if not ids:
             state["final_ready"] = True
             state["pending_tool_call"] = {}
-            state["route_reason"] = "no new graph sources within budget"
+            state["route_reason"] = "no new sources within reading budget"
             return
         tool_name = "chapter_fetch"
         tool_input = {"chapter_ids": ids, "max_chapters": len(ids)}
-        reason = "ground new graph sources"
 
     state["pending_tool_call"] = {"tool_name": tool_name, "input": tool_input}
     state["route_reason"] = reason
@@ -302,7 +315,9 @@ def pre_react_bootstrap_node(state: AgentState) -> AgentState:
         "semantic_search", "semantic graph retrieval",
         query=query, hints=state["hints"], k=settings.PHASE_A_RECALL_K,
     ) if full else []
-    limit = max(12, settings.MAX_CHAPTERS_IN_CONTEXT * 2)
+    limit = INITIAL_READS if settings.SCENE20_ENABLED else max(
+        INITIAL_READS, settings.MAX_CHAPTERS_IN_CONTEXT * 2,
+    )
     fulltext_ids = execute(
         "fulltext_keyword_search", "literal text evidence",
         query=query, hints=state["hints"], max_hits=max(20, limit),

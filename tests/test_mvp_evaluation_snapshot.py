@@ -80,6 +80,30 @@ def write(path: Path, rows: list[dict[str, Any]]) -> None:
     path.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
 
 
+def test_summary_cache_tracks_active_edition_and_rejects_invalid_sets(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(settings, "SNAPSHOT_DIR", str(tmp_path))
+    write(tmp_path / "chapters.jsonl", [
+        {"chapter_id": i, "text": f"Текст {i}"} for i in (0, 1)
+    ])
+    write(tmp_path / "entities.jsonl", [{"entity_id": "p", "main_name": "A"}])
+    write(tmp_path / "entity_chapter_index.jsonl", [{"entity_id": "p"}])
+    write(tmp_path / "relations.jsonl", [])
+    assert "chapter_summaries" not in load_snapshot("")
+    path = tmp_path / "chapter_summaries.jsonl"
+    rows = [{"chapter_id": i, "summary": f"Сцена {i}"} for i in (0, 1)]
+    write(path, rows)
+    assert load_snapshot("")["chapter_summaries"] == rows
+    for bad in (rows[:1], rows + rows, rows + [{"chapter_id": 4, "summary": "Чужая"}]):
+        write(path, bad)
+        assert snapshot_mode() == "full"
+        assert "chapter_summaries" not in load_snapshot("")
+    path.write_text("{", encoding="utf-8")
+    assert snapshot_mode() == "full"
+    assert "chapter_summaries" not in load_snapshot("")
+
+
 def test_same_edition_even_when_cwd_contains_other_snapshots(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:

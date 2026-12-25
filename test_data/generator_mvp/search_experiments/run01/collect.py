@@ -32,6 +32,7 @@ os.environ.update(
     DEEPSEEK_API_KEY="offline",
     PYTHON_DOTENV_DISABLED="1",
     ES_RETRIEVER_K="20",
+    SCENE20_ENABLED="false",  # Historical B0 baseline, before Scene20 expansion.
     OPENAI_API_BASE="http://127.0.0.1:1",
 )
 old_vectors = dict(
