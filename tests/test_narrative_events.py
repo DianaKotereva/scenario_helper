@@ -57,18 +57,23 @@ def test_unknown_ids_and_incomplete_rows_are_isolated() -> None:
     role = dict(person="Даль", role="автор", entity_id="C1")
     alternatives = dict(role, entity_id=None, alternatives=["C1", "C2"])
     accepted = [event(roles=[role]), event(roles=[alternatives])]
-    bad = [
+    uncertain = [
         event(roles=[dict(role, entity_id="C3")]),
         event(roles=[dict(role, alternatives=["C1"])]),
         event(roles=[dict(alternatives, alternatives=["C3"])]),
+    ]
+    bad = [
         event(block=False), event(block=33), event(kind="invalid"),
         event(roles=None), event(roles=[None]), event(description=" "),
         event(paragraphs=[]), event(paragraphs=[True]),
         event(paragraphs=[2, 99]), event(paragraphs=[0]),
     ]
-    data = parse_events(json.dumps({"events": accepted + bad}), BOOK, hints)
+    data = parse_events(json.dumps({"events": accepted + uncertain + bad}), BOOK, hints)
     assert len(data["rejected"]) == len(bad)
-    a, b = data["events"]
+    a, b, *retained = data["events"]
+    assert len(retained) == len(data["unresolved"]) == 3
+    for row in retained:
+        assert row["roles"] == [dict(role, entity_id=None, alternatives=[])]
     assert a["roles"][0]["entity_id"] == "a"
     assert b["roles"][0]["alternatives"] == ["a", "b"]
     assert "invalid" not in render_events(data)
@@ -87,8 +92,11 @@ def test_local_card_ids_round_trip_and_are_block_scoped() -> None:
     ]})
     result = parse_events(sample, BOOK, dict(reversed(list(hints.items()))))
     assert result["card_ids"] == {0: {"C2": "idB"}, 17: {"C1": "idA", "C2": "idB"}}
-    assert len(result["rejected"]) == 1
-    assert [r["roles"][0]["entity_id"] for r in result["events"]] == ["idB", "idB"]
+    assert len(result["unresolved"]) == 1
+    assert not result["rejected"]
+    assert [r["roles"][0]["entity_id"] for r in result["events"]] == [
+        "idB", "idB", None,
+    ]
 
 
 def test_links_only_between_admitted_nodes_with_original_evidence() -> None:

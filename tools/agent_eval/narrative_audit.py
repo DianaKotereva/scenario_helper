@@ -22,6 +22,42 @@ def require(condition: bool, path: Path) -> None:
         raise ValueError(f"Inconsistent artifact {path}")
 
 
+def replay_stage(run: Path, q: str, stage: str, data: dict[str, Any]) -> None:
+    """Rebuild the accepted intermediate and its exact downstream context."""
+    from src.agent.services.narrative_events import (
+        event_prompt, link_prompt, parse_events, parse_links, render_events, render_links,
+    )
+
+    loc = run / "calls" / data["attempts"][-1] / q
+    require(read(loc / "response.json")["choices"][0]["finish_reason"] == "stop", loc)
+    raw = (loc / "raw.txt").read_text(encoding="utf-8")
+    case = read(run / f"frozen/{q}.json")
+    request = read(loc / "request.json")
+    if stage == "links":
+        events = read(run / f"parsed/events/{q}.json")
+        prompt = link_prompt(case["question"], events)
+        parsed = parse_links(raw, events)
+        extra = render_links(parsed)
+        source, target = "C", "D"
+    else:
+        book = {int(k): v for k, v in case["book"].items()}
+        summaries = {int(k): v for k, v in case["summaries"].items()}
+        hints = {int(k): v for k, v in case["hints"].items()} if stage == "events" else None
+        prompt = event_prompt(case["question"], book, summaries, hints)
+        parsed = parse_events(raw, book, hints)
+        extra = render_events(parsed)
+        source, target = "A", "C" if hints is not None else "C_text"
+    msg = read(run / f"inputs/{stage}/{q}.json")
+    require(msg == dict(id=q, **prompt), loc)
+    require(request == request_body(msg, request["max_tokens"]), loc)
+    # JSON object keys (including numeric block IDs) are always strings.
+    serialized = json.loads(json.dumps(parsed, ensure_ascii=False))
+    require(data == dict(serialized, id=q, attempts=data["attempts"]), loc)
+    base = read(run / f"inputs/{source}/{q}.json")
+    result = read(run / f"inputs/{target}/{q}.json")
+    require(result == dict(base, user=base["user"] + "\n\n" + extra), loc)
+
+
 def audit(run: Path, repeats: int = 2) -> dict[str, Any]:
     gold = read(run / "evaluation/gold.json")
     reserve = read(run / "evaluation/holdout.json")
@@ -70,6 +106,7 @@ def audit(run: Path, repeats: int = 2) -> dict[str, Any]:
                 pending.append(f"{stage}/{q}")
                 continue
             data = read(path)
+            replay_stage(run, q, stage, data)
             if stage == "links":
                 for link in data["links"]:
                     require({link["source"], link["target"]} <= ids, path)
@@ -99,6 +136,7 @@ def audit(run: Path, repeats: int = 2) -> dict[str, Any]:
                     require(msg["user"].startswith(base["user"]), target)
                 require(msg["system"] == base["system"], target)
                 call = run / "calls" / row["attempts"][-1] / q
+                require(read(call / "call.json")["finish_reason"] == "stop", call)
                 require(request_body(msg) == read(call / "request.json"), target)
                 raw = (call / "raw.txt").read_text(encoding="utf-8").strip()
                 if raw.startswith("```"):

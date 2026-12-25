@@ -9,6 +9,8 @@ import pytest
 
 from src.agent.services.narrative_events import event_prompt
 from tools.agent_eval.generator_replay import MODEL
+from tools.agent_eval.narrative_audit import replay_stage
+from tools.agent_eval.narrative_metrics import score
 from tools.agent_eval.narrative_p0 import ARMS, Trial, freeze, read
 
 
@@ -19,7 +21,7 @@ def test_trial_end_to_end_and_restart(tmp_path: Path) -> None:
     summaries = {7: "Лея передала записку."}
     hints = {7: "[person-123] Лея — нашла и отдала записку."}
     freeze(tmp_path / f"frozen/{case}.json", dict(
-        book=book, question=question, hints=hints,
+        book=book, question=question, hints=hints, summaries=summaries,
     ))
     for arm, cards in (("events", hints), ("events_text", None)):
         prompt = event_prompt(question, book, summaries, cards)
@@ -69,6 +71,12 @@ def test_trial_end_to_end_and_restart(tmp_path: Path) -> None:
     with httpx.Client(transport=httpx.MockTransport(respond)) as client:
         trial = Trial(tmp_path, client, 1)
         run(trial)
+        for stage in ("events", "events_text", "links"):
+            record = read(tmp_path / f"parsed/{stage}/{case}.json")
+            replay_stage(tmp_path, case, stage, record)
+            record[stage if stage == "links" else "events"].clear()
+            with pytest.raises(ValueError, match="Inconsistent"):
+                replay_stage(tmp_path, case, stage, record)
         count = len(requests)
         assert count == len(ARMS) + 4
         budget = trial.budget.totals()
@@ -85,13 +93,13 @@ def test_trial_end_to_end_and_restart(tmp_path: Path) -> None:
         assert "person-123" in c_prompt
         assert "person-123" not in read(inputs / f"C_text/{case}.json")["user"]
         assert answer_text in read(inputs / f"Revision_1/{case}.json")["user"]
-        assert events["attempts"] == ["events_1", "events_2"]
+        assert events["attempts"] == ["events_v2_1", "events_v2_2"]
         assert events["events"][0]["roles"][0]["entity_id"] == "person-123"
         for event in events["events"]:
             for span in event["evidence"]:
                 assert book[7][span["start"]:span["end"]] == span["quote"]
         calls = tmp_path / "calls"
-        assert (calls / f"events_1/{case}/raw.txt").read_bytes() == (
+        assert (calls / f"events_v2_1/{case}/raw.txt").read_bytes() == (
             b"  {broken response\r\n"
         )
         for target in calls.glob(f"*/{case}"):
@@ -112,3 +120,24 @@ def test_trial_end_to_end_and_restart(tmp_path: Path) -> None:
         with pytest.raises(ValueError, match="Changed request"):
             restarted.invoke("A_1", tampered, json.loads)
         assert len(requests) == count
+
+
+def test_score_requires_transitions_and_valid_evidence(tmp_path: Path) -> None:
+    ref = dict(required=["Действие"], narrative=dict(
+        events={"act": dict(status="required"), "result": dict(status="required")},
+        directed_links=[dict(status="optional"),
+                        dict(status="required", source="act", target="result")],
+    ))
+    grade = dict(hit=[0], miss_events=[], miss_links=[1], reason="Нет перехода",
+                 critical=False, verified=False)
+    metrics = score(grade, ref, tmp_path)
+    assert metrics["complete"] and not metrics["full"]
+    assert metrics["events"] == 2 and metrics["links"] == 0
+    partial = score(dict(grade, miss_links=[], miss_events=["result"]), ref, tmp_path)
+    assert partial["links"] == 1 and partial["links_with_both_events"] == 0
+    with pytest.raises(ValueError):
+        score(dict(grade, verified=True), ref, tmp_path)
+    with pytest.raises(ValueError):
+        score(dict(grade, miss_links=[0]), ref, tmp_path)
+    assert not score(dict(grade, critical=True), ref, tmp_path)["complete"]
+    assert score(dict(grade, miss_links=[]), ref, tmp_path)["full"]

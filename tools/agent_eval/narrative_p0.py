@@ -117,16 +117,17 @@ class Trial:
     def invoke(self, stage: str, message: Row, parser: Callable[[str], Row],
                tokens: int = MAX_OUTPUT) -> Row:
         q = message["id"]
-        payload = request_body(message, tokens)
         attempts = []
         for attempt in range(1, 3):
+            output = tokens * attempt if tokens > MAX_OUTPUT else tokens
+            payload = request_body(message, output)
             folder = self.run / "calls" / f"{stage}_{attempt}"
             folder.mkdir(exist_ok=True, parents=True)
             loc = folder / q
             attempts.append(folder.name)
             if not loc.exists():
                 run_call(message, folder, self.budget, self.client,
-                         max_output=tokens, archive_response=True)
+                         max_output=output, archive_response=True)
             if payload != read(loc / "request.json"):
                 raise ValueError(f"Changed request for {stage}/{q}")
             if not (loc / "call.json").exists():
@@ -152,7 +153,8 @@ class Trial:
             int(c): t for c, t in case["hints"].items()
         }
         msg = read(self.run / f"inputs/{stage}/{q}.json")
-        events = self.invoke(stage, msg, lambda s: parse_events(s, book, hints), 8192)
+        events = self.invoke(stage + "_v2", msg,
+                             lambda s: parse_events(s, book, hints), 16384)
         freeze(self.run / f"parsed/{stage}/{q}.json", events)
         base = read(self.run / f"inputs/A/{q}.json")
         context = base["user"] + "\n\n" + render_events(events)
@@ -161,7 +163,7 @@ class Trial:
         if hints is not None:
             prompt = dict(id=q, **link_prompt(case["question"], events))
             freeze(self.run / f"inputs/links/{q}.json", prompt)
-            links = self.invoke("links", prompt, lambda s: parse_links(s, events), 4096)
+            links = self.invoke("links_v2", prompt, lambda s: parse_links(s, events), 8192)
             freeze(self.run / f"parsed/links/{q}.json", links)
             freeze(self.run / f"inputs/D/{q}.json",
                    dict(base, user=context + "\n\n" + render_links(links)))

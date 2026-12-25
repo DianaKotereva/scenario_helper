@@ -36,6 +36,9 @@ null и перечисли возможные ID в alternatives. Без кар�
 kind выбирай из action, state, decision, plan, order, speech, belief,
 dream, report, memory. Укажи источник версии и степень уверенности в
 описании. Пиши кратко, по-русски. Не составляй ответ читателю.
+Оставляй только эпизоды, которые необходимы для ответа на этот вопрос.
+Не перечисляй посторонние приключения участников, обстановку и фон.
+Приводи минимальные достаточные номера абзацев. Не копируй ID из других блоков.
 Верни только JSON следующей формы, при отсутствии событий верни пустой список.
 {"events":[{"block":0,"kind":"action","description":"что произошло",
 "roles":[{"person":"местное имя","role":"функция","entity_id":null,
@@ -108,7 +111,8 @@ def _value(row: Row, key: str) -> str:
     return value.strip()
 
 
-def _role(item: Any, allowed: dict[str, str]) -> Row:
+def _role(item: Any, allowed: dict[str, str], unresolved: list[Row],
+          event_id: str) -> Row:
     if not isinstance(item, dict):
         raise ValueError("Malformed role")
     person = _value(item, "person")
@@ -117,11 +121,12 @@ def _role(item: Any, allowed: dict[str, str]) -> Row:
     alternatives = item.get("alternatives", [])
     if not isinstance(alternatives, list):
         raise ValueError("Malformed alternatives")
-    if entity_id is not None and alternatives:
-        raise ValueError("Both resolved and unresolved entity IDs")
     ids = alternatives if entity_id is None else [entity_id]
-    if any(not isinstance(i, str) or i not in allowed for i in ids):
-        raise ValueError("Entity ID missing from block hints")
+    if ((entity_id is not None and alternatives)
+            or any(not isinstance(i, str) or i not in allowed for i in ids)):
+        unresolved.append(dict(event=event_id, raw_role=item,
+                               reason="Ambiguous or out-of-block ID"))
+        return dict(person=person, role=role, entity_id=None, alternatives=[])
     return dict(person=person, role=role, entity_id=allowed.get(entity_id),
                 alternatives=[allowed[i] for i in alternatives])
 
@@ -138,6 +143,7 @@ def parse_events(
     }
     events: list[Row] = []
     rejected: list[Row] = []
+    unresolved: list[Row] = []
     for index, item in enumerate(_rows(raw, "events")):
         try:
             if not isinstance(item, dict):
@@ -160,15 +166,18 @@ def parse_events(
                 dict(block=block, paragraph=p, **sources[block][p])
                 for p in sorted(set(refs))
             ]
+            event_id = f"E{index + 1}"
+            issues: list[Row] = []
             events.append(dict(
-                id=f"E{index + 1}", block=block, kind=kind,
+                id=event_id, block=block, kind=kind,
                 description=_value(item, "description"),
-                roles=[_role(r, cards.get(block, {})) for r in roles],
+                roles=[_role(r, cards.get(block, {}), issues, event_id) for r in roles],
                 evidence=evidence,
             ))
+            unresolved.extend(issues)
         except ValueError as exc:
             rejected.append(dict(index=index, reason=str(exc), item=item))
-    return dict(events=events, rejected=rejected, card_ids=cards)
+    return dict(events=events, rejected=rejected, card_ids=cards, unresolved=unresolved)
 
 
 def _compact(value: Any) -> str:
